@@ -105,7 +105,7 @@ zuvorkommt.
       weitere Datei in ein vorhandenes `evidence/` oder ein neues Verzeichnis;
       keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind von der nächsten
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind von der nächsten
       Welle-Closure geprüft.
 
 ## 3. Plan (vor Code)
@@ -250,7 +250,20 @@ Untergrenze-Fortschritt am Unterkommando eingetreten.
   [`make full-smoke`](../../../../harness/sensors/full-smoke.md); die
   Commits dieser Closure triggern einen eigenen `ci`-Lauf am frischen Klon
   je [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions).
-- **Drei Paarungen:** *(nach dem `git mv` ergänzt — sie suchen in `done/`)*
+- **Drei Paarungen:** geprüft am 2026-11-28, nach dem `git mv` — (a) Anker:
+  kein Steering-Loop-Eintrag mit `liegt in` getragen (gezählt statt
+  verkörpert, §7) — die Anker-Paarung prüft keinen Zielort; (b) Folge-Slice:
+  keiner neu angelegt — `ls
+  docs/plan/planning/*/slice-traeger-tag-nachzug-untergrenze-v1.md` → genau
+  eine Datei, in `done/`; die F-1-Adressierung ist der Folge-ADR der
+  Festlegungs-Naht, ein Architect-Gegenstand, kein Slice dieses Laufs;
+  (c) Register: die berührten Verzeichnisse existieren mit nicht leerem
+  `evidence/` — `BEO-ALL/ci-rennt-gegen-die-publikation-des-gepinnten-releases`
+  trägt 6 Belege; zweite Hälfte: 1 Verzeichnis ohne Beleg, namentlich
+  `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab`
+  (`for d in docs/plan/planning/observations/BEO-*/*/; do …; done`,
+  [`ADR-0069`](../../adr/0069-beleglose-register-verzeichnisse-sind-ein-befund-der-paarung-keine-ausnahme.md)
+  Festlegung 2) — nicht als getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
