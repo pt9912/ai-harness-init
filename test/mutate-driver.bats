@@ -1651,3 +1651,67 @@ DD
   [ "$status" -ne 0 ]
   grep -qF 'BEFUND 1-praefix — Mutation hat nicht gegriffen bei: a.txt — ' <<<"$output"
 }
+
+# --- env-Auszug am inneren make-Zug --------------------------------------------
+# Der WAECHTER UEBER DEM REALEN TEILLAUF (ADR-0114 Festlegung 2): der Treiber laeuft
+# als eigener Prozess ueber ein kleines Fixture-Repo mit REALEM make — kein make-Stub.
+# Das Ziel `test-bats` des Fixtures faehrt eine Leack-Probe mit drei Zuegen: (1) keine
+# der vier treiber-eigenen Lauf-Variablen steht in der Umgebung des make-Zugs, (2) der
+# geschachtelte greift-Zug (greift_main liest MUTATE_CASES) liest die Umgebungs-Auswahl
+# nicht — der einzige Konsument, an dem die Leack-Klasse B-1 greift, und (3) die
+# Mutations-Zieldatei des Fixture-Falls ist unmutiert. Unter dem env-Auszug schliesst
+# der Vorlauf des Fixtures gruen und der Fixture-Fall faerbt seine Probe rot; entzieht
+# man den Auszug (test/mutations/825), erreicht die Umgebungs-Auswahl die Probe und der
+# Vorlauf der Kopie bricht — der Fall faerbt diesen Waechter rot.
+#
+# Grenze: das environment-check-Ziel des Fixtures ist ein Rumpf (`true`) — die echte
+# Umgebungs-Vorbedingung ist nicht Gegenstand dieser Messung, sie traegt make gates.
+@test "driver: MUTATE_CASES erreicht den inneren make-Zug nicht (Teillauf der Leack-Probe, ADR-0114 Festlegung 2)" {
+  local root
+  root="$BATS_TEST_TMPDIR/leack-teillauf"
+  mkdir -p "$root/repo/harness/tools" "$root/repo/test/mutations" "$root/tmp"
+  cp "$DRIVER" "$root/repo/harness/tools/mutate.sh"
+  printf '%s\n' \
+    '#!/usr/bin/env bash' \
+    '# files: datei.txt' \
+    '# expect: leack: die Datei ist unmutiert' \
+    '# verify: test-bats' \
+    'set -euo pipefail' \
+    'sed -i "s/inhalt/mutiert/" datei.txt' \
+    >"$root/repo/test/mutations/01-leack.sh"
+  printf 'inhalt\n' >"$root/repo/datei.txt"
+  printf '%s\n' 'environment-check:' $'\ttrue' 'test-bats:' $'\tbats test/leack.bats' \
+    >"$root/repo/Makefile"
+  cat >"$root/repo/test/leack.bats" <<'LEACK'
+setup() { REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
+
+@test "leack: keine treiber-eigene Lauf-Variable erreicht den inneren make-Zug" {
+  local v
+  for v in MUTATE_CASES MUTATE_FORCE MUTATE_JOBS MUTATE_STALL_SECONDS; do
+    [ -z "$(printenv "$v" || true)" ] || { printf 'geleakt: %s\n' "$v"; return 1; }
+  done
+}
+
+@test "leack: greift_main liest MUTATE_CASES nicht aus der Umgebung" {
+  local t
+  t="$(mktemp -d)"
+  run bash -c "source '$REPO/harness/tools/mutate.sh' 2>/dev/null || true; greift_main '$t/cases' '$t'"
+  rm -rf "$t"
+  [ "$status" -ne 0 ]
+  grep -qF 'mutate-greift: keine Faelle' <<<"$output"
+}
+
+@test "leack: die Datei ist unmutiert" {
+  [ "$(cat "$REPO/datei.txt")" = 'inhalt' ]
+}
+LEACK
+  # Der Treiber unter der Umgebungs-Auswahl, wie sie ein dokumentierter Teillauf
+  # stellt; das Fixture kopiert "$DRIVER" — der Zug misst also den Stand der
+  # realen Quelle, mutiert oder nicht.
+  run env MUTATE_JOBS=1 "TMPDIR=$root/tmp" MUTATE_CASES='01-leack' \
+    bash "$root/repo/harness/tools/mutate.sh"
+  [ "$status" -eq 0 ] || { echo "$output" | tail -25; return 1; }
+  grep -qF -- '-> leack: die Datei ist unmutiert rot' <<<"$output"
+  ! grep -qF 'nennt einen unbekannten Fall' <<<"$output"
+  rm -rf "$root"
+}
