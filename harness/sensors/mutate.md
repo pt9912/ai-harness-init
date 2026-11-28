@@ -147,7 +147,7 @@ Umgebung — sie tritt in `test/mutate-driver.bats` nur, wo ein Fall sie ausdrü
 Gehalten wird der Zug vom Fall
 `825-teillauf-selektor-erreicht-den-inneren-make-zug-nicht` (seine Mutation entzieht den
 Auszug; der Teillauf bricht dann am Grün-Vorlauf der Leack-Probe im Wächter) und von den
-Blöcken „Teillauf: MUTATE_CASES". **Grenze:** den Wrapper-Fällen dieser bats-Datei trägt der
+Blöcken „Teillauf: MUTATE_CASES". **Grenze:** die Wrapper-Fälle dieser bats-Datei trägt der
 Suite-Einstieg; ein bats-Aufruf über eine Suite ohne solchen Einstieg nimmt ihre
 Umgebungs-Variablen ungehindert auf, und der Treiber-Zug misst das nicht — er kann es nicht,
 seine make-Züge führen den Auszug schon im Bestand.
