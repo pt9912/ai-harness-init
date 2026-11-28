@@ -33,7 +33,7 @@ Spec-Stelle; die Form der Werkzeug-Aussage trägt
 [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md).
 Der Verweis zeigt **aufwärts**: Die Spec nennt diesen Slice nie.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-mutate-cases-leakt-nicht-am-teillauf)
 
 **Autor:** pt9912 (Rolle Planner, Übergabe des Verify-Befunds B-1 aus
 `slice-stamp-records-konsum-v1`). **Datum:** 2026-11-28.
