@@ -157,8 +157,9 @@ zählen nicht mit.
       Beobachtung angelegt (§7).
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen). — 2× entfallen, 2× weiter offen (§7).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft
-      — Repo ohne Wellen-Betrieb, nach dem `git mv`.
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft
+      — Repo ohne Wellen-Betrieb, nach dem `git mv` (2026-11-28, Ergebnis
+      je §7).
 
 ## 3. Plan (vor Code)
 
@@ -323,8 +324,22 @@ Ausgang; die Liefer-Punkte der DoD bleiben leer
   (Zählbasis je ADR-0113) · 4 *weiter offen* → Register
   `runner-toolchain-liegt-ausserhalb-jedes-repo-pins` (derselbe Vorgang wie
   Risiko 2).
-- **Drei Paarungen:** geprüft nach dem `git mv` — getragen vom Nachzug-Commit
-  dieses Slices.
+- **Drei Paarungen:** geprüft am 2026-11-28, nach dem `git mv` — (a) Anker:
+  kein Eintrag dieser Closure trägt `liegt in <Zielort>` (der Lerneintrag ist
+  gezählt statt verkörpert), daher nichts zu prüfen. (b) Folge-Slice: keine
+  genannt; die zwei weiter-offen-Ausgänge tragen die Re-Evaluierungs-Trigger
+  1/2 bzw. 3 der
+  [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
+  (Trigger-Audit je Closure). (c) Register: die zwei berührten Verzeichnisse
+  existieren mit nicht leerem `evidence/`
+  (`BEO-ALL/fitness-zeile-einer-angenommenen-adr-ist-nach-dem-vertrag-tot`
+  2 Belege, `BEO-ALL/runner-toolchain-liegt-ausserhalb-jedes-repo-pins` 2
+  Belege) — zweite Hälfte: 1 Verzeichnis ohne Beleg, namentlich
+  `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab`
+  (`for d in docs/plan/planning/observations/BEO-ALL/*/; do n=$(ls
+  "$d"evidence/*.md 2>/dev/null | wc -l); [ "$n" -eq 0 ] && echo "$d"; done`,
+  [ADR-0069](../../adr/0069-beleglose-register-verzeichnisse-sind-ein-befund-der-paarung-keine-ausnahme.md)
+  Festlegung 2) — nicht als getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
