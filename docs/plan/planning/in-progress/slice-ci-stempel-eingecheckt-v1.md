@@ -84,7 +84,7 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
 
 ## 2. Definition of Done
 
-- [ ] **Liefer-Punkt 1:** die **gitignore-Umstellung** — der
+- [x] **Liefer-Punkt 1:** die **gitignore-Umstellung** — der
       `.harness/state/`-Eintrag in der Pflicht-Form mit zwei Ausnahme-Blöcken
       (`/.harness/state/*` plus `!.harness/state/gates-passed-*.key` und
       `!.harness/state/full-smoke-passed.key`,
@@ -99,7 +99,13 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
       fail-closed-Form. Dazu der Mutations-Fall: die gitignore-Ausnahme fällt
       still weg → Wächter rot
       ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
-- [ ] **Liefer-Punkt 2:** die **CI-Fassung der gates-Kante** — der
+
+  Beleg: je `888b1867`; die heutige Form steht je `ADR-0113` Festlegung 5
+  (`!.harness/state/gates-passed-*.key`, `!.harness/state/full-smoke-passed-*.key`);
+  Hash-Ausnahme fail-closed je Negativbefund-Prüfung des Review-Reports
+  (Grenz-Sonden fail-closed, deklarierte Klassen decken exakt); Anlage 821
+  (gitignore-Ausnahme fällt still weg → Wächter rot), Fall 791 umgeankert.
+- [x] **Liefer-Punkt 2:** die **CI-Fassung der gates-Kante** — der
       push-`main`-Job konsultiert die transportierten Keys über unverändertes
       `make gates` (der Fast-Pfad greift am frischen Klon durch die
       committeten Keys von selbst), die `pull_request`-Jobs fahren
@@ -109,7 +115,13 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
       [`MR-003`](../../../../harness/conventions.md#mr-003--härtung-inhaltsbasierter-nachweis-und-sub-shell-prüfung)-Form).
       Dazu der Mutations-Fall: der Transport-Key wird in der Klassifikation
       still nicht mehr konsultiert → Wächter rot am benannten Grund.
-- [ ] **Liefer-Punkt 3:** der **E2E-Stempel** — der Schreiber-Zug am
+
+  Beleg: Verdrahtung je `227c24b5`, Anlage 822; der frisch-gedeckte Stand
+  SKIPpt voll vom Klon — Log-Zeile „gates: SKIP — der je-Check-Stempel deckt
+  den vollständigen Satz" je push-main-Lauf an `956c76d4` —, ein
+  Teildrift-Stand fährt die Drift-Menge frisch je push-main-Lauf an
+  `883b8ba4`; die `pull_request`-Jobs fahren `GATES_FORCE=1` voll.
+- [x] **Liefer-Punkt 3:** der **E2E-Stempel** — der Schreiber-Zug am
       [`harness/tools/full-smoke.sh`](../../../../harness/tools/full-smoke.sh)
       (die zwei Zeilen nach grünem Ende), der CI-Skip-Griff am E2E-Job (liest
       das eine Festlegung-4-Feld, vergleicht gegen den frischen Baum-Hash,
@@ -117,21 +129,34 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
       der E2E-Skip liest ein fremdes Feld oder einen falschen Baum-Hash →
       Wächter rot.
 
+  Beleg: der E2E-Stempel reist als je-Varianten-Datei — 7 committete Keys je
+  `ADR-0113` (Festlegung-4-Revision); CI-Skip-Griff je `227c24b5`, Anlage 823
+  (dreimal je Emit-Fassung umgeankert, zuletzt je `bdfa8de6`); hermetische
+  Wächter-Fälle je `test/ci-stempel-committed.bats`. LP1–LP3 von der
+  Verifikation bestätigt; CI-Beleg: push-main-Lauf `46183497888` je HEAD
+  `883b8ba4` vollgrün.
+
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Ziel-Form: Slice — **≤ 3 Liefer-Punkte**; Gate-Läufe und die Closure-Pflichten
 zählen nicht mit.
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
-      (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+- [x] `make gates` grün. — CI push-main-Lauf `46183497888` je HEAD `883b8ba4`
+      vollgrün (gates · smoke · adr-immutable · full-smoke).
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`../../../reviews/2026-11-28-slice-ci-stempel-eingecheckt-v1.md`)
+      — 0 HIGH / 0 MEDIUM / 4 LOW / 1 INFO, merge-blockierend nein;
+      kein Self-Review (Modul 8).
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist. — je
+      `17e8622c` (harness/README-Sensors-Zellen, je `ADR-0111`/`ADR-0113`).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag. — je §7, Inhalt-Commit
+      dieses Slices.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
       `evidence/`-Datei ergänzen, wo eine Beobachtung anfiel; keine
       Beobachtung anfallen ist ebenfalls eine Antwort und wird in §7
-      notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
-      weiter offen).
+      notiert. — zwei Beleg-Dateien in vorhandene Einträge, keine neue
+      Beobachtung angelegt (§7).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+      weiter offen). — 2× entfallen, 2× weiter offen (§7).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft
       — Repo ohne Wellen-Betrieb, nach dem `git mv`.
 
@@ -182,22 +207,29 @@ Lerneintrag geschrieben.
 - **Ein Push mit vergessenen Keys fährt mehr als nötig** — die
   fail-closed-Richtung, bezahlt in Minuten, nicht in Behauptungen
   ([`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
-  §Verglichene Alternativen F). — **Ausgang (vorgesehen):** entfallen mit
-  Grund — der Preis ist der gewählte, der rot färbt statt still zu Skippen.
+  §Verglichene Alternativen F). — **Ausgang:** *entfallen* mit Grund — der
+  Preis ist der gewählte, der rot färbt statt still zu Skippen: ein Push
+  ohne (frisch gedeckte) Keys fährt voll, nicht leer (belegt je
+  `pull_request`-Zwang `GATES_FORCE=1` und der SKIP-Meldung mit benanntem
+  Rest).
 - **Die Schreiber-Ketten-Integrität am main-Push bleibt benannt** (Runner-
-  und Netz-Fassung) — Rest aus Festlegungen 2 und 4 der ADR. — **Ausgang
-  (vorgesehen):** weiter offen · benannt, nicht geschlossen
-  ([`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
-  Konsequenzen/Rest); greift der Fall real, Re-Evaluierung der ADR, nicht
-  ein stiller Edit.
+  und Netz-Fassung) — Rest aus Festlegungen 2 und 4 der ADR. — **Ausgang:**
+  *weiter offen* — benannt, nicht geschlossen, und gezielt nicht
+  „entfallen“: der CI-Mutations-Ausfall je Lauf `46158137040` und der offene
+  Fall je `slice-traeger-tag-nachzug-untergrenze-v1` brechen die
+  Entfallen-Form; gezählt je Register
+  `BEO-ALL/runner-toolchain-liegt-ausserhalb-jedes-repo-pins`; Träger die
+  Re-Evaluierungs-Trigger 1/3 der
+  [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md);
+  greift der Fall real, Re-Evaluierung der ADR, nicht ein stiller Edit.
 - **Die `varianten`-Lesart des E2E-Stempels** — [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
   Festlegung 4 nennt „die Anzahl der E2E-Varianten", keine Zählbasis; die
   implementierte Lesart (top-level Zusagen-Zeilen
   `^echo "full-smoke: OK —` des Abschnitts-Satzes, gezahlt am Skript-Inhalt)
   steht am Stempel-Schreiber-Kommentar
   ([`harness/tools/full-smoke.sh`](../../../../harness/tools/full-smoke.sh),
-  der `Der E2E-Stempel`-Kommentar vor dem Schreiber-Zug). — **Ausgang
-  (vorgesehen):** entfallen mit Grund — die Zählbasis-Frage trägt
+  der `Der E2E-Stempel`-Kommentar vor dem Schreiber-Zug). — **Ausgang:**
+  *entfallen* — die Zählbasis-Frage trägt
   [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)
   als Revision von Festlegung 4: die `varianten`-Zeile entfällt mit der
   einen Stempel-Datei, die Varianten-Menge steht als Tafel des
@@ -207,8 +239,12 @@ Lerneintrag geschrieben.
   Netz-Varianten der Werkzeuge können von der Host-Fassung abweichen; der
   Transport-Key rechnet gegen denselben Satzerzeuger am Runner
   ([`ADR-0108`](../../adr/0108-stempel-synthese-je-check-pruefgegenstand.md)
-  Festlegungen 2/3). — **Ausgang (vorgesehen):** weiter offen; der Träger
-  steht im Rest-Abschnitt der ADR, nicht in diesem Slice.
+  Festlegungen 2/3). — **Ausgang:** *weiter offen* — der Träger steht in den
+  Re-Evaluierungs-Trigger 1/2 der
+  [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
+  (Tafel-Lesung und Runner-Verdikt), nicht in diesem Slice; gezählt je
+  Register `BEO-ALL/runner-toolchain-liegt-ausserhalb-jedes-repo-pins`
+  (derselbe Vorgang wie Risiko 2).
 
 ## 7. Closure-Notiz
 
@@ -229,13 +265,66 @@ Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <…>
-- **Beobachtungs-Register (`../observations/`):** <…>
-- **Folge-Slices:** <…>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <nur im Repo ohne Wellen-Betrieb — Anker · Folge-Slice · Register, Ergebnis>
+- **Was hat funktioniert:** Der transportierte Satz je Check — 13 committete
+  je-Check-Keys — trägt die CI-Kante je Push über unverändertes `make gates`
+  ([`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
+  Festlegungen 1–3): Der frisch-gedeckte Stand SKIPpt voll vom Klon
+  (Log-Zeile „gates: SKIP — der je-Check-Stempel deckt den vollständigen
+  Satz", push-main-Lauf an `956c76d4`), ein Teildrift-Stand fährt die
+  Drift-Menge frisch am selben Satzerzeuger (push-main-Lauf je `883b8ba4`).
+  Der Beleg-Lauf je HEAD `883b8ba4` (`46183497888`) ist vollgrün über gates,
+  smoke, adr-immutable und full-smoke — der E2E-Stempel reist je Variante
+  als committete Datei (7 Keys, Fassung je
+  [`ADR-0113`](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)),
+  der E2E-Griff liest fail-closed gegen den frischen Baum-Hash. Die
+  Mutations-Fälle färben an ihren benannten Gründen rot gegen die reale
+  Quelle (821 gitignore-Ausnahme · 822 Transport-Key-Konsultation · 823
+  E2E-Skip-Griff · 832/834 je Nachfolger-Slice) — Anlage-Disziplin je
+  `MR-071`/`MR-090`. Verifikation bestätigt LP1–LP3; Review 0 HIGH /
+  0 MEDIUM.
+- **Was ging anders als geplant:** Zwei Züge: (a) Die Festlegung-4-Fassung
+  der Skizze — ein Ein-Schlüssel-E2E-Stempel mit `varianten`-Zähler — ist je
+  [`ADR-0113`](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)
+  revidiert: je-Varianten-Stempel statt dem einen Feld; Plan §3 trägt die
+  Form je Nachzug (`9ec2020d`). (b) Mutations-Fall 823 bindet denselben
+  Wächter und dieselbe Quell-Stelle wie Fall 832 (Review F-2) — er wurde je
+  Emit-Fassung dreimal umgeankert (`227c24b5`, zuletzt je `bdfa8de6` auf den
+  heutigen Konsum); eine Rücknahme verträgt der zuständige Zug, sie ist
+  nicht Angelegenheit dieser Closure. Dazu der Beleg-Weg: der vollgrüne
+  push-main-Lauf kam erst über zwei Infra-Naht-Läufe (`46180232824`,
+  `46181905066`), und drei Commits des Slices tragen die Kennung falsch
+  geschrieben — `eintecheckt` statt `eingecheckt` (je `ef999aa0`,
+  `7c490012`, `c64de92a`; Review F-4): beide Commit-Wächter halten
+  Anwesenheit einer Kennung, nicht ihre Auflösung.
+- **Steering-Loop-Eintrag:** benannte Lücke, gezählt statt verkörpert — die
+  F-1-Naht des Review (§Fitness Function von
+  [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
+  nennt `test/ci-stempel-committed.bats` als Träger der SKIP-/Teildrift-
+  Klassifikation; Träger ist das unveränderte `test/gates-fastpfad.bats`
+  nebst dem realen CI-Lauf) zählt je bestehendem Register-Eintrag
+  [`fitness-zeile-einer-angenommenen-adr-ist-nach-dem-vertrag-tot`](../observations/BEO-ALL/fitness-zeile-einer-angenommenen-adr-ist-nach-dem-vertrag-tot/observation.md)
+  — jetzt 2 Belege, `offen`. Kein Zielort, kein `liegt in`: die ADR steht ab
+  `Accepted` unveränderlich (AGENTS.md §3.4), die Naht bleibt benannt, bis
+  ein Folge-ADR sie nennt. Nichts hat 3× erreicht; nichts wird hier
+  verkörpert.
+- **Beobachtungs-Register (`../observations/`):** zwei berührte Einträge, je
+  eine Beleg-Datei neu —
+  [`fitness-zeile-einer-angenommenen-adr-ist-nach-dem-vertrag-tot`](../observations/BEO-ALL/fitness-zeile-einer-angenommenen-adr-ist-nach-dem-vertrag-tot/observation.md)
+  (der F-1-Fund) und
+  [`runner-toolchain-liegt-ausserhalb-jedes-repo-pins`](../observations/BEO-ALL/runner-toolchain-liegt-ausserhalb-jedes-repo-pins/observation.md)
+  (der weiter-offen-Rest aus §6, Risiken 2 und 4 als ein Vorgang). Keine
+  neue Beobachtung angelegt. Der §8-Treffer
+  `mutate-cases-leakt-in-den-bats-gruen-vorlauf` fiel nicht an — keine
+  Beleg-Datei dort; keine Treffer sonst an der berührten Ebene.
+- **Folge-Slices:** keine.
+- **Risiken aus §6:** je ein Ausgang, ausgeführt bei §6 — 1 *entfallen* (der
+  fail-closed-Preis ist der gewählte) · 2 *weiter offen* → Register
+  `runner-toolchain-liegt-ausserhalb-jedes-repo-pins` · 3 *entfallen*
+  (Zählbasis je ADR-0113) · 4 *weiter offen* → Register
+  `runner-toolchain-liegt-ausserhalb-jedes-repo-pins` (derselbe Vorgang wie
+  Risiko 2).
+- **Drei Paarungen:** geprüft nach dem `git mv` — getragen vom Nachzug-Commit
+  dieses Slices.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
