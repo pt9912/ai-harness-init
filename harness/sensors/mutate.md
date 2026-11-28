@@ -138,6 +138,20 @@ Namen), ein unbekannter und ein doppelt genannter Name enden mit
 (Skript 1, über `make` 2; `select_cases` in `harness/tools/mutate.sh`). Die Vollständigkeits-Prüfung
 gilt über der gewählten Menge.
 
+**Die Auswahl erreicht nur die Fall-Wahl.** Vorlauf- und Fall-Sensor-Zug laufen ohne eine
+treiber-eigene Lauf-Variable (`MUTATE_CASES`, `MUTATE_FORCE`, `MUTATE_JOBS`,
+`MUTATE_STALL_SECONDS`): der env-Auszug an jedem inneren make-Zug
+([`ADR-0114`](../../docs/plan/adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md) Festlegung 2),
+und die geschachtelten greift-Züge der bats-Suite lesen die Auswahl nicht still aus der
+Umgebung — sie tritt in `test/mutate-driver.bats` nur, wo ein Fall sie ausdrücklich setzt.
+Gehalten wird der Zug vom Fall
+`825-teillauf-selektor-erreicht-den-inneren-make-zug-nicht` (seine Mutation entzieht den
+Auszug; der Teillauf bricht dann am Grün-Vorlauf der Leack-Probe im Wächter) und von den
+Blöcken „Teillauf: MUTATE_CASES". **Grenze:** den Wrapper-Fällen dieser bats-Datei trägt der
+Suite-Einstieg; ein bats-Aufruf über eine Suite ohne solchen Einstieg nimmt ihre
+Umgebungs-Variablen ungehindert auf, und der Treiber-Zug misst das nicht — er kann es nicht,
+seine make-Züge führen den Auszug schon im Bestand.
+
 **Der Beleg-Slot bleibt unberührt.** Der Slot trägt die Aussage „der letzte **volle** Lauf über
 diesem Prüfgegenstand war grün"; nur ein voller Lauf schreibt sie, nur ein voller Lauf löscht sie.
 Ein Teillauf fährt auch dann, wenn ein Beleg zum aktuellen Schlüssel steht (der Filter ist eine
