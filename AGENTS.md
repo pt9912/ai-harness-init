@@ -273,7 +273,7 @@ zwei Logs derselben Sache driften.
 
 **Begründung:** Die Abwägung gehört in die ADR, die Historie in `git`, die
 Herkunft in **ein** auflösbares Feld ([`LH-*`](spec/lastenheft.md),
-[`ADR-*`](docs/plan/adr/), `· seit welle-<Kennung>`, wellenlos `· seit slice-<Kennung>`).
+[`ADR-*`](docs/plan/adr/), `· seit wave-<Kennung>`, wellenlos `· seit slice-<Kennung>`).
 Was daneben steht, liest jeder Lauf mit und bezahlt es zweifach: mit Kontext, und
 mit dem Risiko, als Quelle gelesen zu werden, die in keinem Rang steht.
 

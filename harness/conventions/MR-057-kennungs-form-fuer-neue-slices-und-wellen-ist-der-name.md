@@ -2,6 +2,7 @@
 
 > **ÜBERHOLT: die Zahl neben dem `grep -c 'slice-NNN'`-Kommando im Feld `Löst auf` → [`MR-058`](../conventions.md#mr-058--eine-messung-die-ihr-eigener-vorgang-bewegt-wird-nach-dem-vorgang-genommen).** Das Kommando, die Aussage daneben und alle drei Setzungen dieses Eintrags gelten fort; gestrichen ist allein der Betrag.
 > **ÜBERHOLT: die namentliche Fundmenge samt ihrem Kommando im Feld `Grenze` → [`MR-059`](../conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang).** Die Eigenschaft, die jene Stelle setzt, gilt fort und steht dort ausgeschrieben; die Setzungen 1 bis 3, der Geltungsbereich und der Auflösungs-Trigger dieses Eintrags bleiben unberührt.
+> **BERICHTIGT je [ADR-0117](../../docs/plan/adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md): die Fassung der Welle-Klasse.** Die Namens-Form (Setzung 1 und 3) gilt unverändert; neu vergebene Welle-Kennungen tragen die Baseline-Fassung `wave-<name>`, die `welle-`-Fassung bleibt Bestand in ihren Ablagen. Die Form-Beispiele und das Bestands-Kommando der Setzung 2 sind auf beide Fassungen gesetzt.
 
 - **Datum:** 2026-09-13
 - **Wirksamkeits-Anlass:** slice-225 — der Architect-Teil. Wirksam wird die Deklaration mit dem
@@ -63,11 +64,17 @@
   Gebunden ist die Kennung, die **vergeben** wird. Bestehende `slice-<NNN>` und `welle-<NN>`
   behalten ihre Nummer; aus dieser Setzung folgt **kein** Umbenennungs-Auftrag, und eine Kennung,
   die vor diesem Eintrag vergeben wurde, ist nicht falsch — namentlich `slice-226` und
-  `slice-227`, am Tag davor geschnitten. Der Bestand ist gemessen, nicht geschätzt:
+  `slice-227`, am Tag davor geschnitten. Neu vergebene Welle-Kennungen tragen die
+  Baseline-Fassung `wave-<name>`
+  ([ADR-0117](../../docs/plan/adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md));
+  `welle-<NN>` ist die Bestands-Fassung und wandert nicht. Der Bestand ist gemessen, nicht
+  geschätzt:
 
   ```sh
-  ls docs/plan/planning/*/slice-*.md | wc -l                                    # 224
-  ls docs/plan/planning/welle-*.md docs/plan/planning/done/welle-*.md | wc -l    #  27
+  ls docs/plan/planning/*/slice-*.md | wc -l                                # 237
+  ls docs/plan/planning/welle-*.md docs/plan/planning/done/welle-*.md \
+    docs/plan/planning/wave-*.md docs/plan/planning/done/wave-*.md \
+    2>/dev/null | wc -l                                                     #  47
   ```
 
   **Keine Erwartungswerte** — beide wandern mit dem Lifecycle. Der Grund für den Cutoff ist
