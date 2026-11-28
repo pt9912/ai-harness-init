@@ -47,7 +47,7 @@ Ungezählt (pro Slice konstant): `make gates` grün, Review-Report unter `docs/r
 |---|---|---|
 | `internal/emit/rules.go` | neu | Emit-Einheit je Pointer auf `.claude/rules/<name>`; Bestands-Prüfung je exaktem Namen; Tag aus `fetch.DefaultTag` |
 | `internal/emit/rules_test.go` | neu | Happy (drei Pointer, Symlink-Modus + Readlink-Wert) / Negative (regular file statt Pointer, fehlender Bestand) |
-| `internal/emit/emit.go` | update | Aufruf der neuen Emission im Bootstrap-Fluss — nach `fetch.Baseline`, das den Zielpfad des Baseline-Pointers voraussetzt |
+| `cmd/ai-harness-init/main.go` | update | Aufruf der neuen Emission in `emitAll` (der Bootstrap-Fluss lebt hier, nicht in `internal/emit/emit.go` — Ist-Korrektur beim Antritt) — nach `fetch.Baseline`, das den Zielpfad des Baseline-Pointers voraussetzt |
 | `harness/tools/full-smoke.sh` | update | Stufe: drei Pointer im gebootstrappten Ziel geprüft; Deklaration nennt die Teilmessung (Existenz + Auflösung, nicht Werkzeugschicht-Ladung) |
 | `test/mutations/<NN>-rules-pointer-…` | neu | Rot-Fall je DoD-Punkt 3 ([MR-071](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand) Fall-Anlage-Form) |
 | `docs/user/e2e-abdeckung.md` | update | neu erzeugt via `make e2e-abdeckung`, falls die Stufe deklariert wird |
