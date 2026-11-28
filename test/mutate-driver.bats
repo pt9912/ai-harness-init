@@ -13,6 +13,17 @@
 setup() {
   REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   DRIVER="$REPO/harness/tools/mutate.sh"
+  # Die treiber-eigenen Anfrage-Variablen treten in dieser Suite nur, wo ein Fall
+  # sie ausdruecklich setzt (run env …, Fall "greift: dieselben Faelle im Bestand
+  # greifen"). Ohne diesen Auszug liest greift_main die Umgebungs-Auswahl still ein
+  # und die Wrapper-Faelle brechen an ihrer eigenen Fixtur ("MUTATE_CASES nennt
+  # einen unbekannten Fall") statt an ihrem Gegenstand — dieselbe Leack-Klasse,
+  # deren ADR-0114 Festlegung 2-Form (env-Auszug an jedem inneren make-Zug) die
+  # Treiber-Zuege traegt. Grenze: dieser Auszug traegt die Wrapper-Faelle dieser
+  # Datei (direkte bats-Aufruf-Klasse); dass die Treiber-Zuege selbst sauber
+  # stehen, haelt der Fall ueber dem env-Auszug in test/mutations/, nicht diese
+  # Zeile.
+  unset MUTATE_CASES MUTATE_FORCE MUTATE_JOBS MUTATE_STALL_SECONDS
 }
 
 # failure_form ist die EINZIGE Quelle der erlaubten `# verify:`-Modi. Ein leeres
