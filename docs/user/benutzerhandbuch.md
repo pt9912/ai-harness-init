@@ -601,6 +601,10 @@ mein-projekt/
 │   │   ├── pretooluse-command-guard.sh  blockt Host-Werkzeuge in Agenten-Befehlen
 │   │   ├── stop-require-gates.sh      hält ein Turn-Ende ohne grünes make gates auf
 │   │   └── span-emit.sh               schreibt einen Span je Werkzeug-Aufruf (Erfassung)
+│   ├── rules/                         Kontext-Pointer, je Quelle aufgelöst
+│   │   ├── AGENTS.md -> ../../AGENTS.md
+│   │   ├── harness-README.md -> ../../harness/README.md
+│   │   └── regelwerk-README.md -> ../../.harness/baseline/v7.0.0/regelwerk/README.md
 │   ├── commands/                      Arbeitsabläufe für Agenten
 │   │   ├── plan-welle.md
 │   │   ├── implement-slice.md
