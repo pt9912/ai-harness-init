@@ -4472,12 +4472,12 @@ kennungs_form_im_ziel() {
 	kf_adr "$adr" "Verifiziert in slice-lokal-probe."
 	kf_gegenbeispiel "$ziel" "slice-Name in einer ADR" 'matrix-forbidden.*adr → slice \(slice-\)' \
 		"s/token: ${q}slice-${q}}/token: ${q}slice-\\\\d{3}${q}}/"
-	# (2) ein Welle-Name in einer ADR: das Praefix welle- auf der Klasse welle.
-	kf_adr "$adr" "Eingeplant in welle-cache-warmup."
-	kf_gegenbeispiel "$ziel" "welle-Name in einer ADR" 'matrix-forbidden.*adr → welle \(welle-\)' \
-		"s/token: ${q}welle-${q}}/token: ${q}welle-\\\\d{2}${q}}/"
+	# (2) ein Welle-Name in einer ADR: das Praefix wave- auf der Klasse wave.
+	kf_adr "$adr" "Eingeplant in wave-cache-warmup."
+	kf_gegenbeispiel "$ziel" "welle-Name in einer ADR" 'matrix-forbidden.*adr → wave \(wave-\)' \
+		"s/token: ${q}wave-${q}}/token: ${q}wave-\\\\d{2}${q}}/"
 	# (6) der Ausweg: dieselbe Zeile mit dem Marker nimmt Slice- UND Welle-Name aus.
-	kf_adr "$adr" "Verifiziert in slice-lokal-probe, eingeplant in welle-cache-warmup. <!-- d-check:status-provenance -->"
+	kf_adr "$adr" "Verifiziert in slice-lokal-probe, eingeplant in wave-cache-warmup. <!-- d-check:status-provenance -->"
 	kf_docs_check "$ziel" einordnen
 	if [ "$kf_rc" -ne 0 ] || ! grep -qF -- ', 0 Befund(e)' <<<"$kf_out"; then
 		echo "full-smoke: FEHLER — Kennungs-Ausweg: der Zeilen-Marker nimmt die ADR-Zeile mit Slice- und Welle-Name nicht aus (Exit $kf_rc)." >&2
@@ -4486,13 +4486,13 @@ kennungs_form_im_ziel() {
 	fi
 	echo "full-smoke: Kennungs-Ausweg belegt (dieselbe ADR-Zeile mit dem Marker: '0 Befund(e)' fuer Slice- und Welle-Name zugleich)."
 	rm -f "$adr"
-	# (3) ein Welle-Name in einer Spec-Datei: die Regel spec-straten -> welle.
+	# (3) ein Welle-Name in einer Spec-Datei: die Regel spec-straten -> wave.
 	psed_i '5a\
 \
-Die Welle welle-cache-warmup nennt dies.
+Die Welle wave-cache-warmup nennt dies.
 ' "$spec"
-	kf_gegenbeispiel "$ziel" "welle-Name in einer Spec-Datei" 'matrix-forbidden.*spec-straten → welle \(welle-\)' \
-		"/{from: spec-straten, to: welle, allow: false}/d"
+	kf_gegenbeispiel "$ziel" "welle-Name in einer Spec-Datei" 'matrix-forbidden.*spec-straten → wave \(wave-\)' \
+		"/{from: spec-straten, to: wave, allow: false}/d"
 	cp "$spec.kf-orig" "$spec"
 	# (4) ADR-<Bereich>-<NNNN> blank im Text: das segment-tolerante ids-Muster.
 	psed_i '5a\
