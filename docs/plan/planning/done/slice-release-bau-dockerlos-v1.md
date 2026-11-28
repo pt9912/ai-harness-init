@@ -254,7 +254,7 @@ die drei Mutations-Fälle greifen je `make mutate` (`MUTATE_CASES`);
   `Urteil: BEFUND` — **Ausgang:** *weiter offen* → Register
   `BEO-ALL/gefetchter-traeger-sperrt-die-archivierungs-stufe` (Beleg
   `evidence/slice-release-bau-dockerlos-v1.md`, zweites Auftreten), Träger
-  [`slice-traeger-tag-nachzug-untergrenze-v1`](../in-progress/slice-traeger-tag-nachzug-untergrenze-v1.md)
+  [`slice-traeger-tag-nachzug-untergrenze-v1`](../done/slice-traeger-tag-nachzug-untergrenze-v1.md)
   (liegt in `in-progress/`); der ABBRUCH ist kein Beleg-Defekt dieses Slices —
   die direkte Rot-Messung der Fälle 835–838 trägt der lokale Beleg an der
   realen Quelle (Hand-Mutation je Wächter `not ok`, Fall 838 je Treiber-Lauf,
@@ -317,7 +317,7 @@ die drei Mutations-Fälle greifen je `make mutate` (`MUTATE_CASES`);
   Lauf-Beleg.
 - **Folge-Slices:** keiner neu angelegt — die offenen Ausgänge tragen der
   in `in-progress/` laufende
-  [`slice-traeger-tag-nachzug-untergrenze-v1`](../in-progress/slice-traeger-tag-nachzug-untergrenze-v1.md)
+  [`slice-traeger-tag-nachzug-untergrenze-v1`](../done/slice-traeger-tag-nachzug-untergrenze-v1.md)
   (Träger der Pin-Lage und damit des Mutations-Vorlauf-Aufholens nach der
   Publikation) und die Re-Evaluierungs-Trigger 1/2 von [ADR-0115](../../adr/0115-release-bau-docker-los-in-ci.md) (Runner-Rest).
 - **Risiken aus §6:** Runner-Rest *weiter offen* →
