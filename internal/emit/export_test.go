@@ -23,9 +23,11 @@ func InScope(rel string) bool { return inScope(rel) }
 // dieselbe Sichtbarkeits-Bruecke, ausserhalb der vier Weichen oben.
 func StreicheFremdeKennungen(body string) string { return streicheFremdeKennungen(body) }
 
-// PointerZiele exportiert die Namens-und-Ziel-Abbildung der drei Quellen-Pointer fuers
-// externe Testpaket — der Waechter liest seine Erwartung aus derselben Quelle wie die
-// Emission, nicht aus einer zweiten Liste.
+// PointerZiele exportiert die Namens-Und-Ziel-Abbildung der drei Quellen-Pointer fuers
+// externe Testpaket. Grenze: der Wächter vergleicht an dieser Bruecke nur die NAMEN-Seite
+// beidseitig; die Ziel-Haelfte liest er am Literal der erwarteteZielpfade (§3.6: eine
+// Ziel-Erwartung aus derselben Quelle wie die Emission bleibt bei einer verschobenen
+// Form still gruen).
 func PointerZiele(tag string) map[string]string {
 	ziele := make(map[string]string)
 	for _, f := range pointerFiles(tag) {

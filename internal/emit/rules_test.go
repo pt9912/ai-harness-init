@@ -12,9 +12,11 @@ import (
 
 // erwarteteZielpfade haelt die drei Zielpfad-Formen als LITERAL des Tests — die
 // Zielpfad-Entscheidung ist ein Werkzeug-Beschluss (§1 des Slice-Plans), nicht ein
-// Wert, den die Emission selbst liefern darf: haette der Waechter seine Erwartung aus
-// derselben Quelle wie die Emission, bliebe eine verschobene Ziel-Form still gruen
-// (gemessen an der Quelle in der Rot-Belegung, Bericht des Laufs).
+// Wert, den die Emission selbst liefern darf. Kopplung: der Bridge-Zug (PointerZiele)
+// misst nur die NAMEN-Seite beidseitig; die Ziel-Haelfte liest der Wächter an diesem
+// Literal, und die Mutation einer verschobenen Ziel-Form in der Emission faerbt
+// TestRules_PointerJeZiel rot (TestRules_TagKommtAusDemAufruf haelt den Tag-Fluss,
+// der auch das Literal durch fetch.DefaultTag bindet).
 func erwarteteZielpfade() map[string]string {
 	return map[string]string{
 		"AGENTS.md":           "../../AGENTS.md",
