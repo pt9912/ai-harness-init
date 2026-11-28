@@ -224,6 +224,14 @@ done
 
 # (4) DAS GATE-KOMMANDO IM KLON. Es laeuft zuletzt, weil die Schritte davor
 # Historie schreiben und der Klon danach wegfaellt.
+# (4a) DER D-CHECK-TRAEGER IM KLON: das Gate-Kommando und record-gates lesen den
+# d-check als Pflicht-Werkzeug der Umgebungs-Zusage (docs-check-Host-Fassung). Liegt
+# die Ablage im Klon nicht, legt make dcheck-fetch sie an — Netz an genau diesem
+# Aufruf; ein Fehlschlag endet am Befund des Gates selbst (Umgebung: d-check fehlt),
+# nicht still — der Lauf faehrt darum ohne eigene Behauptung weiter.
+if [ ! -x "$klon/.harness/state/bin/d-check" ]; then
+	make -C "$klon" dcheck-fetch >/dev/null 2>&1 || echo "selbstpruefung: dcheck-fetch im Klon verfehlte — der Traeger bleibt aus, das Gate wird seinen Umgebung-Befund tragen." >&2
+fi
 gate_rc=0
 gate_out="$(cd "$klon" && bash -c "$SELBSTPRUEFUNG_GATE" 2>&1)" || gate_rc=$?
 if [ "$gate_rc" -ne 0 ]; then
