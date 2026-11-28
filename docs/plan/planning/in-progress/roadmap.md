@@ -27,6 +27,9 @@ und [slice-stamp-records-konsum-v1](../done/slice-stamp-records-konsum-v1.md);
 welle-ohne-docker-Slices liegen in `done/` — das Wellen-Closure-Log steht in
 [Abgeschlossene Wellen](#abgeschlossene-wellen).
 
+Kein Slice in `in-progress/` — der Ruhe-Marker trägt den Zustand:
+Nichts in Arbeit.
+
 ## Nächste Wellen
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`

@@ -100,7 +100,7 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
       still weg → Wächter rot
       ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
 
-  Beleg: je `888b1867`; die heutige Form steht je `ADR-0113` Festlegung 5
+  Beleg: je `888b1867`; die heutige Form steht je [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md) Festlegung 5
   (`!.harness/state/gates-passed-*.key`, `!.harness/state/full-smoke-passed-*.key`);
   Hash-Ausnahme fail-closed je Negativbefund-Prüfung des Review-Reports
   (Grenz-Sonden fail-closed, deklarierte Klassen decken exakt); Anlage 821
@@ -130,7 +130,7 @@ Schichten (Harness-Mechanik + CI-Form), je der Festlegung-6-Skizze.
       Wächter rot.
 
   Beleg: der E2E-Stempel reist als je-Varianten-Datei — 7 committete Keys je
-  `ADR-0113` (Festlegung-4-Revision); CI-Skip-Griff je `227c24b5`, Anlage 823
+  [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md) (Festlegung-4-Revision); CI-Skip-Griff je `227c24b5`, Anlage 823
   (dreimal je Emit-Fassung umgeankert, zuletzt je `bdfa8de6`); hermetische
   Wächter-Fälle je `test/ci-stempel-committed.bats`. LP1–LP3 von der
   Verifikation bestätigt; CI-Beleg: push-main-Lauf `46183497888` je HEAD
@@ -147,7 +147,7 @@ zählen nicht mit.
       — 0 HIGH / 0 MEDIUM / 4 LOW / 1 INFO, merge-blockierend nein;
       kein Self-Review (Modul 8).
 - [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist. — je
-      `17e8622c` (harness/README-Sensors-Zellen, je `ADR-0111`/`ADR-0113`).
+      `17e8622c` (harness/README-Sensors-Zellen, je [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)/[ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)).
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag. — je §7, Inhalt-Commit
       dieses Slices.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
@@ -281,7 +281,7 @@ Ausgang; die Liefer-Punkte der DoD bleiben leer
   Mutations-Fälle färben an ihren benannten Gründen rot gegen die reale
   Quelle (821 gitignore-Ausnahme · 822 Transport-Key-Konsultation · 823
   E2E-Skip-Griff · 832/834 je Nachfolger-Slice) — Anlage-Disziplin je
-  `MR-071`/`MR-090`. Verifikation bestätigt LP1–LP3; Review 0 HIGH /
+  [MR-071](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit). Verifikation bestätigt LP1–LP3; Review 0 HIGH /
   0 MEDIUM.
 - **Was ging anders als geplant:** Zwei Züge: (a) Die Festlegung-4-Fassung
   der Skizze — ein Ein-Schlüssel-E2E-Stempel mit `varianten`-Zähler — ist je
@@ -321,7 +321,7 @@ Ausgang; die Liefer-Punkte der DoD bleiben leer
 - **Risiken aus §6:** je ein Ausgang, ausgeführt bei §6 — 1 *entfallen* (der
   fail-closed-Preis ist der gewählte) · 2 *weiter offen* → Register
   `runner-toolchain-liegt-ausserhalb-jedes-repo-pins` · 3 *entfallen*
-  (Zählbasis je ADR-0113) · 4 *weiter offen* → Register
+  (Zählbasis je [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)) · 4 *weiter offen* → Register
   `runner-toolchain-liegt-ausserhalb-jedes-repo-pins` (derselbe Vorgang wie
   Risiko 2).
 - **Drei Paarungen:** geprüft am 2026-11-28, nach dem `git mv` — (a) Anker:
