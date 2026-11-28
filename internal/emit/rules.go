@@ -104,10 +104,10 @@ func anlegenPointer(dst, ziel, rel string) error {
 }
 
 // ersetzePointer nimmt einen bestehenden Pointer mit anderem Zielpfad und setzt ihn auf
-// die aktuelle Fassung um. Der Zielpfad steht dabei als Konstante dieses Emits; ein
-// adopter-eigenes Ziel an demselben Namen, das hier ankaeme, wuerde ueberschrieben —
-// die Bestands-Behandlung unterscheidet Pointer nicht nach ihrem Inhaber, der exakte
-// Name ist die Grenze.
+// die aktuelle Fassung um. Der Zielpfad steht dabei als Konstante dieses Emits. Ein
+// adopter-eigenes Ziel an demselben Namen wird vom Lauf ebenfalls umgesetzt — die
+// Bestands-Behandlung unterscheidet Pointer nicht nach ihrem Inhaber, der exakte Name
+// ist die Grenze.
 func ersetzePointer(dst, ziel, rel string) error {
 	if err := os.Remove(dst); err != nil {
 		return fmt.Errorf("%s umsetzen: %w", rel, err)
