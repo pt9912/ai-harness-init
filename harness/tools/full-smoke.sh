@@ -5006,7 +5006,7 @@ repo_mk_im_ziel() {
 	cp "$repo/repo.mk" "$w/start.mk"
 
 	rm "$repo/repo.mk"
-	out="$( make -j -C "$repo" gates 2>&1 )" || rc=$?
+	out="$( DCHECK_CARRIER="$dcheck_carrier" make -j -C "$repo" gates 2>out="$( make -j -C "$repo" gates 2>&1 )" || rc=$?1 )" || rc=$?
 	if [ "$rc" -ne 0 ]; then
 		printf '%s\n' "$out" >&2
 		echo "full-smoke: FEHLER — repo.mk: ohne repo.mk ist make gates im Ziel NICHT Exit 0 — der Aggregator bindet sie nicht optional ein (ADR-0080 Festlegung 3). rc=$rc" >&2
@@ -5055,7 +5055,7 @@ repo_mk_im_ziel() {
 		exit 1
 	fi
 	rc=0
-	out="$( make -j -C "$repo" gates 2>&1 )" || rc=$?
+	out="$( DCHECK_CARRIER="$dcheck_carrier" make -j -C "$repo" gates 2>out="$( make -j -C "$repo" gates 2>&1 )" || rc=$?1 )" || rc=$?
 	if [ "$rc" -ne 0 ] || ! grep -qF -- 'repo-mk: eigen-gate laeuft' <<<"$out"; then
 		printf '%s\n' "$out" >&2
 		echo "full-smoke: FEHLER — repo.mk: das Gate aus repo.mk (GATE_CHECKS += eigen-gate) laeuft in make gates NICHT mit, oder make gates ist nicht Exit 0. rc=$rc" >&2
