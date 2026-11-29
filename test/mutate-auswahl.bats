@@ -368,8 +368,24 @@ if [ "$neu_out" != "$ref_out" ]; then
 fi
 REF
   run env TOOL="$TOOL" FAELLE_DIR="$FAELLE_DIR" bash "$BATS_TEST_TMPDIR/ref.sh" <"$BATS_TEST_TMPDIR/pfade"
-  if [ "$status" -ne 0 ]; then
-    echo "$output" >&3
+  if [ "$status" -ne 0 ]; then    echo "$output" >&3
     false
   fi
+}
+
+# Der Shard-Job des Mutations-Branch trägt BEIDE Carrier vor dem Fall-Lauf — die
+# Bats-Suite am Basis-Vorlauf liest den a-check-Carrier aus derselben Umgebung wie
+# den d-check-Carrier (Form der ci.yml); fehlt die Zeile, bricht der Basis-Zug
+# vor der ersten Fall-Mutation ab, und das Urteil liest `kein Ergebnis im Log`
+# je Fall statt der je-Fall-Zeilen.
+@test "mutate-branch.yml: der shard-Job ablegt und env-trägt den a-check-Carrier je Form des d-check-Carriers" {
+  local workflow="$REPO/.github/workflows/mutate-branch.yml"
+  grep -q 'name: a-check-Carrier ablegen' "$workflow" \
+    || { echo 'kein a-check-Carrier-Ablage-Schritt' >&2; return 1; }
+  grep -q 'run: make acheck-fetch' "$workflow" \
+    || { echo 'kein make acheck-fetch am Ablage-Schritt' >&2; return 1; }
+  grep -q 'A_CHECK_CARRIER:' "$workflow" \
+    || { echo 'kein A_CHECK_CARRIER je env-Form' >&2; return 1; }
+  grep -q 'DCHECK_CARRIER:' "$workflow" \
+    || { echo 'kein DCHECK_CARRIER je env-Form (Form-Verweis)' >&2; return 1; }
 }

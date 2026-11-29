@@ -96,6 +96,8 @@ jobs:
           echo "${RUNNER_TEMP:-/tmp}/ai-harness-ci/bin" >> "$GITHUB_PATH"
       - name: d-check-Carrier ablegen (den Carrier-Pfad sehen die Fall-Sensor-Läufe)
         run: make dcheck-fetch
+      - name: a-check-Carrier ablegen (den Carrier-Pfad sehen die Suite-Züge der Fall-Vorläufe, make acheck-fetch)
+        run: make acheck-fetch
       - env:
           SLICE: ${{ needs.plan.outputs.kennung }}
           SHARDS: ${{ needs.plan.outputs.shards }}
@@ -105,6 +107,10 @@ jobs:
           # ab): die Isolationskopien je Fall lesen ihn aus der Umgebung desselben
           # Shards — dieselbe Form wie in mutate.yml.
           DCHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/d-check
+          # Der Basis-Vorlauf fährt die Bats-Suite an Kopie 1 vor dem ersten Fall —
+          # ihre Suite-Züge lesen den a-check-Carrier aus derselben Umgebung
+          # (dieselbe Form wie DCHECK_CARRIER).
+          A_CHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/a-check
         run: make --no-print-directory mutate-branch SCHRITT=shard
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
