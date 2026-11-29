@@ -26,7 +26,15 @@
 #   - der Konsum liest eine falsche fall-Zeile und skippt →
 #     850-mutate-konsum-unformal-stempel-still-weg;
 #   - der Konsum skippt narrow_sensor → 851-mutate-konsum-narrow-sensor-skip;
-#   - die gitignore-Ausnahme fällt still weg → 852-mutate-rot-key-gitignore-ausnahme.
+#   - die gitignore-Ausnahme fällt still weg → 852-mutate-rot-key-gitignore-ausnahme;
+#   - der Schreiber schreibt die narrow_sensor-Derivation statt des Literals →
+#     858-stamp-keys-narrow-feld-literal;
+#   - die Prüf-Klassen-Bindung liest fest den test-Key →
+#     859-mutate-keys-klasse-je-check-key;
+#   - die full-smoke-Klasse liest fest fahrend → 860-mutate-keys-full-smoke-griff-skip;
+#   - die fail-closed-Kante der zwei Klassen-Skripte schweigt →
+#     861-mutate-keys-klassen-fail-closed;
+#   - der Paar-Bruch an der verify-Hälfte fällt still weg → 862-mutate-keys-verify-paar-bruch.
 
 setup() {
 	REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
@@ -64,7 +72,7 @@ konsum_fixture() {
 	FIXTUR="$(mktemp -d)"
 	mkdir -p "$FIXTUR/test/mutations" "$FIXTUR/internal" "$FIXTUR/harness/tools" "$FIXTUR/.harness/state"
 	cp "$SATZ" "$GATEKEYS" "$REPO/harness/tools/full-smoke-skip.sh" "$REPO/harness/tools/full-smoke-varianten.sh" "$FIXTUR/harness/tools/"
-	printf 'record-gates: test\n' >"$FIXTUR/Makefile"
+	printf 'record-gates: test ci-lint shell-lint\n' >"$FIXTUR/Makefile"
 	printf 'quell\n' >"$FIXTUR/internal/quell.go"
 }
 
@@ -269,6 +277,20 @@ stamp_run() {
 	rm -rf "$FIXTUR"
 }
 
+@test "stamp-keys: ein Fall ohne '# verify:' traegt waechter narrow_sensor (ADR-0116 Festlegung 1)" {
+	stamp_fixture
+	fall_anlegen "$FIXTUR" 8-narrow 'internal/quell.go' 'narrow_erwartet' ''
+	printf 'mutate: ok      %-42s -> test-bats rot\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' '8-narrow' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	# das Feld des Schreibers liest dasselbe wie das Feld des Konsums (mutate-keys.sh
+	# menge_fall): '# verify:'-Wert, sonst das Literal narrow_sensor
+	grep -qF 'waechter narrow_sensor' "$FIXTUR/.harness/state/mutate-rot-8-narrow.key"
+	# ein Fall mit '# verify:' traegt seinen Modus unverändert
+	grep -qF 'waechter test-bats' "$FIXTUR/.harness/state/mutate-rot-7-ziel.key"
+	rm -rf "$FIXTUR"
+}
+
 @test "stamp-keys: doppelte Bestimmung und ein Satzerzeuger-Bruch faellen ohne den Bestand anzutasten" {
 	stamp_fixture
 	printf 'mutate: ok      %-42s -> test-bats rot\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' '7-ziel' >"$FIXTUR/result.txt"
@@ -390,6 +412,85 @@ konsum_faelle_legen() {
 	[ "$status" -eq 0 ]
 	# die Fundliste liest auf stderr mit — der Fall selbst faehrt
 	grep -qF '999-nix' <<<"$output"
+	rm -rf "$FIXTUR"
+}
+
+@test "konsum: die ci-lint- und shell-lint-Klassen skippen über ihren eigenen je-Check-Key" {
+	konsum_fixture
+	fall_anlegen "$FIXTUR" 13-cilint 'internal/quell.go' 'cilint_erwartet' 'ci-lint'
+	fall_anlegen "$FIXTUR" 14-shelint 'internal/quell.go' 'shelint_erwartet' 'shell-lint'
+	checkkey_legen "$FIXTUR" ci-lint
+	checkkey_legen "$FIXTUR" shell-lint
+	stempel_legen "$FIXTUR" 13-cilint ci-lint
+	stempel_legen "$FIXTUR" 14-shelint shell-lint
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "13-cilint 14-shelint"
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	# der eigene Key fehlt — die Klasse faehrt, nicht der test-Key der Anlage
+	rm "$FIXTUR/.harness/state/gates-passed-ci-lint.key"
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "13-cilint"
+	[ "$output" = "13-cilint" ]
+	rm -rf "$FIXTUR"
+}
+
+# full_smoke_fixture — die sieben Varianten des Griffs samt Vorlagen-Baum und
+# committeten mengen-hash-Stempeln: der Griff (full-smoke-skip.sh --entscheide
+# über full-smoke-varianten.sh alle) liest SKIP genau über diesem Satz
+full_smoke_fixture() {
+	local f v h
+	konsum_fixture
+	mkdir -p "$FIXTUR/cmd" "$FIXTUR/internal/gen" "$FIXTUR/.harness/baseline/v0/kurs"
+	printf 'quell\n' >"$FIXTUR/cmd/main.go"
+	printf 'quell\n' >"$FIXTUR/internal/x.go"
+	for f in gen.go arch.go golang.go cpp.go kotlin.go jvm.go java.go \
+		java_hexslice.go python.go python_hexslice.go csharp.go csharp_hexslice.go; do
+		printf 'quell %s\n' "$f" >"$FIXTUR/internal/gen/$f"
+	done
+	for v in sprachlos go cpp kotlin java python csharp; do
+		h="$(bash "$FIXTUR/harness/tools/full-smoke-varianten.sh" --wurzel "$FIXTUR" hash "$v")"
+		printf 'variante %s\nmengen-hash %s\n' "$v" "$h" >"$FIXTUR/.harness/state/full-smoke-passed-$v.key"
+	done
+}
+
+@test "konsum: die full-smoke-Klasse skippt über dem deckenden je-Variante-Satz" {
+	full_smoke_fixture
+	fall_anlegen "$FIXTUR" 12-voll 'internal/quell.go' 'voll_erwartet' 'full-smoke'
+	stempel_legen "$FIXTUR" 12-voll full-smoke
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "12-voll"
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	# ein fehlender mengen-hash-Stempel faellt auf den vollen Lauf zurueck
+	rm "$FIXTUR/.harness/state/full-smoke-passed-go.key"
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "12-voll"
+	[ "$output" = "12-voll" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "konsum: fehlt eines der zwei Klassen-Skripte, faehrt jede Klasse (fail-closed, MR-017)" {
+	konsum_fixture
+	konsum_faelle_legen
+	checkkey_legen "$FIXTUR" test
+	stempel_legen "$FIXTUR" 7-ziel test-bats
+	rm "$FIXTUR/harness/tools/gates-keys.sh"
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "7-ziel"
+	[ "$status" -eq 0 ]
+	grep -qxF '7-ziel' <<<"$output"
+	# die Kante liest laut: die Meldung der fehlenden Klasse steht mit
+	grep -qF 'jede Klasse faehrt' <<<"$output"
+	rm -rf "$FIXTUR"
+}
+
+@test "die zweite '# verify:'-Zeile bricht den Satzerzeuger — konsum faehrt den Fall (fail-closed)" {
+	fall_fixture
+	fall_anlegen "$FIXTUR" 9-doppel 'internal/quell.go' 'e' 'test-bats'
+	printf '# verify: test-go\n' >>"$FIXTUR/test/mutations/9-doppel.sh"
+	run bash "$SATZ" --wurzel "$FIXTUR" hash 9-doppel
+	[ "$status" -ne 0 ]
+	grep -qF "mehrfacher '# verify:'" <<<"$output"
+	run bash "$SATZ" --wurzel "$FIXTUR" konsum "9-doppel"
+	[ "$status" -eq 0 ]
+	# fahrend, und der Bruch-Meldung des Satzerzeugers liest der Schritt mit
+	grep -qxF '9-doppel' <<<"$output"
 	rm -rf "$FIXTUR"
 }
 

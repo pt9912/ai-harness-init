@@ -20,8 +20,11 @@ func traegerMkFile() enforceFile {
 }
 
 // TraegerFetchShPath ist der Ort des Transport-Skripts im emittierten Layout
-// tools/harness/ (LH-FA-06, MR-005); das Fragment ruft genau diesen Pfad, und der
-// Dogfood-Zwilling liegt byte-gleich daneben — die Kopplung haelt test/traeger-fetch.bats.
+// tools/harness/ (LH-FA-06, MR-005); das Fragment ruft genau diesen Pfad. Der
+// Funktionskoerper des emittierten Skripts liegt byte-gleich neben dem der
+// docker-losen Dogfood-Fassung (harness/tools/traeger-fetch-host.sh — derselbe
+// Transport am Host-curl, kein gepinntes Bild); den Spiegel haelt
+// test/traeger-fetch.bats.
 const TraegerFetchShPath = "tools/harness/traeger-fetch.sh"
 
 // traegerFetchShSrc ist der eingebettete Quellpfad des Skripts (enforceFS).

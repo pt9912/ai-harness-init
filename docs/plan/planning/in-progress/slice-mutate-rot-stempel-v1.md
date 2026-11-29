@@ -90,7 +90,12 @@ Festlegung 6 nennt genau drei).
 - [ ] **(a) Satzerzeuger + Ausnahmen-Nachzug erfüllt:** `harness/tools/mutate-keys.sh` <!-- d-check:ignore (geplante Datei: entsteht im Implementer-Zug) -->
       steht in der Festlegung-2-Form (`menge <fall>` samt der Fall-Datei selbst,
       `hash <fall>` 64 hex, `alle`, Hermetik `--wurzel`; fail-closed je Fall-Anlage
-      ohne lesbares `# files:`/`# verify:`-Paar; `MENGE_AUSSCHLUESS`), der
+      ohne lesbares `# files:`/`# verify:`-Paar — Lesart: eine fehlende, mehrfache
+      oder unaufloesbare `# files:`-Angabe **und** eine zweite `# verify:`-Zeile
+      brechen laut (`frage_lesen`); eine fehlende `# verify:`-Zeile liest als
+      `narrow_sensor` ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
+      Festlegung 1) und bricht nicht, oder bräche jeder `narrow_sensor`-Fall des
+      Bestands; `MENGE_AUSSCHLUESS`), der
       gitignore-/Hash-Nachzug liegt am selben Glob
       (`!.harness/state/mutate-rot-*.key`, `HASH_AUSNAHMEN`-Eintrag, Festlegung 5) —
       Wächter `test/mutate-keys.bats` hermetisch am Host (Happy: deterministischer
@@ -103,7 +108,10 @@ Festlegung 6 nennt genau drei).
       aus `ok` und entzieht aus `BEFUND` (Datei löschen), nur der Vollauf
       (`MUTATE_FORCE=1`) schreibt und entzieht, der Teillauf (`MUTATE_CASES`) nie
       (Festlegung 3; Beleg-Slot-Form je [ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)
-      Festlegung 5); jede Grenze bricht mit Meldung ohne den Bestand anzutasten.
+      Festlegung 5); das `waechter`-Feld des Stempels trägt den `# verify:`-Wert
+      der Anlage, sonst das Literal `narrow_sensor` (Festlegung 1 — dieselbe
+      Lesung wie der Konsum `menge_fall`, nicht die `# expect:`-Derivation des
+      Laufs); jede Grenze bricht mit Meldung ohne den Bestand anzutasten.
       Die fünf Rot-Belege stehen: (a-1) Key-Klasse in eigener Menge, (b-1)
       `BEFUND` schreibt statt entzieht bzw. entzieht nicht, (c-1) fremdes Feld/
       falsche `fall`-Zeile, (c-2) `narrow_sensor` geskippt, (c-3) Ausnahme still
@@ -113,7 +121,11 @@ Festlegung 6 nennt genau drei).
       Stempel-Form **und** die Prüf-Klasse-Bindung je je-Check-Key des
       `waechter`-Modus (Festlegung 4); `narrow_sensor` fährt immer, fehlend/
       unformal/fremd/bricht der Satzerzeuger → fahren (fail-closed) — samt
-      hermetischem Wächter über der Selektions-Eingabe; die README-Zelle
+      hermetischem Wächter über der Selektions-Eingabe; die Konsum-Ausgabe ist
+      mehrzeilig und der Konsum-Schritt übergibt sie über die begrenzte
+      `GITHUB_OUTPUT`-Form (`cases<<…`), nie über die einzeilige `echo`-Form
+      (die registriert nur die erste Fahrenden-Zeile — der Shard liefe still über
+      einem Ausschnitt); die README-Zelle
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) §CI-Branch
       nennt Stempel-Klasse, Unterkommando und Konsum ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Folgepflicht).
 - [ ] `make gates` grün.
@@ -142,7 +154,7 @@ Festlegung 6 nennt genau drei).
 | `.github/workflows/mutate.yml` | update | die Shard-Selektion konsultiert je Fall Stempel-Form + Prüf-Klasse-Bindung (Festlegung 4) — [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions)-Form: die CI ruft nur make-Targets, die Selektion liegt im Nacht-Workflow |
 | `harness/sensors/mutate.md` | update | README-Zelle §CI-Branch nennt Klasse, Unterkommando, Konsum — Form der Folgepflicht je [ADR-0107](../../adr/0107-die-mutations-record-granularitaet-ist-je-fall.md); Grenze: kein Wächter hält die Form-Zeile |
 | `test/mutate-keys.bats` | neu | Wächter des Satzerzeugers und der Selektions-Eingabe — hermetisch über `--wurzel`-Fixtures und Fall-Anlagen; Happy/Negative/Boundary nach [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function ([`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6)) |
-| `test/mutations/…` (fünf neue Fälle) | neu | Rot-Belege (a-1, b-1, c-1, c-2, c-3) — Fall-Anlage je [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), je Fall `# files:`/`# verify:` samt Fall-Datei in der Menge; greifen über `make mutate MUTATE_CASES` (`AGENTS.md` §3.6) |
+| `test/mutations/…` (fünf neue Fälle) | neu | Rot-Belege (a-1, b-1, c-1, c-2, c-3) — Fall-Anlage je [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), je Fall `# files:`/`# verify:` samt Fall-Datei in der Menge; greifen über `make mutate MUTATE_CASES` (`AGENTS.md` §3.6). Review-Nachzug (F-2/F-3/F-4) erweitert um fünf weitere Fälle 858–862: das narrow_sensor-Feld des Schreibers, die `ci-lint`/`shell-lint`-Key-Bindung, die Skip-Richtung des full-smoke-Griffs, die fail-closed-Kante der zwei Klassen-Skripte und der Paar-Bruch an der `# verify:`-Hälfte |
 
 **Ansatz als Liste, weil der Konsum-Satz über mehrere Dateien liegt:**
 
@@ -178,8 +190,8 @@ ADR, nichts blockiert.
 
 ## 5. Closure-Trigger
 
-DoD vollständig (§2) und Review-Schluss, **und**: die fünf Mutations-Fälle
-greifen am realen Treiber und Satzerzeuger (§3.6-Einweihung; die
+DoD vollständig (§2) und Review-Schluss, **und**: die zehn Mutations-Fälle
+(850–854, 858–862) greifen am realen Treiber und Satzerzeuger (§3.6-Einweihung; die
 Nacht-Verdrahtung belegt der reale Nacht-Lauf, kein lokaler Wächter —
 [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function
 „Was hier nicht behauptet wird") — **und** ein Lerneintrag, der den

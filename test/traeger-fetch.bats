@@ -35,8 +35,11 @@
 #     der Fehlt-Fall-Zahn rot — die Zusage "Exit 0, nennt das Fehlende, schreibt
 #     nichts" wuerde still zu einem Netz-Download-Versuch (ADR-0058 Festlegung 3).
 #
-# Der Transport-Skript-Zwilling (Dogfood harness/tools/ vs. emittiert tools/harness/)
-# ist byte-gekoppelt — dieselbe Linie wie test/commit-msg-emission.bats.
+# Der Transport-Skript-Spiegel (Dogfood harness/tools/ vs. emittiert tools/harness/)
+# haelt dual: die opt-in Image-Fassung des Dogfood traegt den digest-gepinnten
+# Transport; der emittierte Transport laeuft am Host-curl, und sein Funktionskoerper
+# (alles ab der ersten `set`-Zeile) ist byte-gleich gegen den der docker-losen
+# Dogfood-Fassung.
 #
 # NETZLOS, laeuft in `make gates`. Docker-only (bats-Image).
 
@@ -57,6 +60,7 @@ setup() {
   MK="$REPO/Makefile"
   FRAG="$REPO/internal/emit/templates/enforce/traeger.mk"
   SKRIPT="$REPO/harness/tools/traeger-fetch.sh"
+  SKRIPT_HOST="$REPO/harness/tools/traeger-fetch-host.sh"
   SKRIPT_EMITT="$REPO/internal/emit/templates/enforce/traeger-fetch.sh"
   ARCHIV="$REPO/internal/emit/templates/enforce/archivierung.mk"
   TMP="$BATS_TEST_TMPDIR"
@@ -142,11 +146,28 @@ pin_wert() {
   done
 }
 
-@test "transport-skript: der Dogfood-Zwilling ist byte-gleich mit dem emittierten" {
-  cmp "$SKRIPT" "$SKRIPT_EMITT"
-  # Der Transport ist ein gepinntes Bild (ADR-0058 Festlegung 4): der Default des
-  # Skripts traegt einen Image-Digest, kein floatingen Tag.
+@test "transport-skript: die opt-in-Fassung haelt den Image-Digest, der emittierte Transport laeuft am Host-curl (docker-los)" {
+  # Der opt-in Weg des Dogfood bleibt ein digest-gepinntes Bild (ADR-0058
+  # Festlegung 4): sein Default traegt einen Image-Digest, keinen
+  # floatingen Tag.
   grep -q 'TRAEGER_IMAGE:-curlimages/curl@sha256:' "$SKRIPT"
+  # Der emittierte Transport (tools/harness/traeger-fetch.sh im Ziel) laeuft am
+  # Host-curl, nicht im gepinnten Bild — kein docker-Aufruf, kein
+  # Transport-Bild-Eintrag; sonst bricht der Fetch des Ziels auf einem Host
+  # ohne Docker-Daemon.
+  ! grep -qF 'docker run' "$SKRIPT_EMITT"
+  ! grep -qF 'TRAEGER_IMAGE' "$SKRIPT_EMITT"
+  grep -qF 'brauch curl' "$SKRIPT_EMITT"
+  grep -qF 'brauch sha256sum' "$SKRIPT_EMITT"
+}
+
+@test "transport-skript: der emittierte Spiegelkoerper ist byte-gleich gegen den Koerper der docker-losen Dogfood-Fassung" {
+  # Alles ab der ersten `set`-Zeile — Transport, Pin-Kopplung, Verifizierung VOR
+  # der Ablage, Ablageort — spiegelt byte-genau harness/tools/traeger-fetch-host.sh;
+  # die Koepfe tragen je Ort ihre Konsumenten-Zusaege und das opt-in-Hinweis-Feld
+  # (Dogfood: gesetzt; emittiert: leer).
+  cmp <(awk '/^set -euo pipefail$/{f=1} f' "$SKRIPT_HOST") \
+      <(awk '/^set -euo pipefail$/{f=1} f' "$SKRIPT_EMITT")
 }
 
 @test "happy im Ziel-Modus: ohne Digest-Pin verifiziert der Lauf gegen die SHA256SUMS und legt den Traeger ab, lauffaehig" {

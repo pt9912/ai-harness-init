@@ -81,7 +81,17 @@ jobs:
         run: |
           set -euo pipefail
           fahrend="$(make -s --no-print-directory mutate-konsum FALLLISTE='${{ steps.shard.outputs.cases }}')"
-          echo "cases=$fahrend" >> "$GITHUB_OUTPUT"
+          # Die Konsum-Ausgabe ist mehrzeilig (je fahrendem Fall eine Zeile, mutate-keys.sh
+          # konsum); die einfache `echo "cases=$fahrend"`-Form registriert im
+          # GITHUB_OUTPUT-Datei-Format nur die erste Zeile als Wert — der Shard lief still
+          # weniger, als Festlegung 4 faehrt. Die begrenzte Form (Delimiter-Zeile, Wert,
+          # Delimiter-Zeile) ist die Form des Runners fuer mehrzeilige Ausgaben; ein leerer
+          # Satz liest als leer und der Schritt faehrt nicht.
+          {
+            echo 'cases<<FAHREND_EOF'
+            printf '%s\n' "$fahrend"
+            echo 'FAHREND_EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: d-check-Carrier ablegen (die smoke-Faelle fahren den Smokedocker-los, harness/tools/smoke.sh braucht das Binary am Carrier-Pfad)
         run: make dcheck-fetch
       - name: Mutations-Sensor je Shard (nur mit Fahrenden; ein voll gedeckter Shard faehrt nichts)

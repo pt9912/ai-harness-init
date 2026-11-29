@@ -3,14 +3,14 @@
 # expect: der verdrehte sha256-Pin endete mit 0
 # verify: full-smoke
 #
-# UEBERGEHT DEN PIN IM EMITTIERTEN TRANSPORT-SKRIPT: der erwartete Digest beginnt leer
-# statt mit dem Pin der Plattform, und das Skript faellt immer in den Manifest-Kanal.
-# Fall (c) der Stufe "make traeger-fetch im frischen Klon" in harness/tools/full-smoke.sh
-# setzt allein den Pin der Host-Plattform, verdreht; uebergangen, verifiziert der Fetch
-# gegen die SHA256SUMS des Release, endet mit 0, und (c) wird rot. Der Fall bindet den
-# Vorrang des Pins vor dem Manifest (LH-QA-02, ADR-0059 Festlegung 3).
+# UEBERGEHT DIE DIGEST-VERIFIZIERUNG IM EMITTIERTEN TRANSPORT-SKRIPT: der
+# Byte-Vergleich gegen den geladenen Digest entfaellt. Fall (c) der Stufe
+# "make traeger-fetch im frischen Klon" in harness/tools/full-smoke.sh setzt allein
+# den Pin der Host-Plattform, verdreht; uebergangen, verifiziert der Fetch nichts,
+# legt ab und endet mit 0, und (c) wird rot. Der Fall bindet den Vorrang des Pins
+# in der emittierten Spiegel-Fassung (LH-QA-02).
 #
 # BRAUCHT NETZ, wie jeder full-smoke-Lauf.
 # Der Lauf bricht an der Traeger-Stufe ab, lange vor dem Ende von harness/tools/full-smoke.sh.
 set -euo pipefail
-sed -i 's|^erwartet="[$]TRAEGER_SHA256"$|erwartet=""|' internal/emit/templates/enforce/traeger-fetch.sh
+sed -i 's|if \[ "\$ist" != "\$sha" \]; then|if false; then|' internal/emit/templates/enforce/traeger-fetch.sh

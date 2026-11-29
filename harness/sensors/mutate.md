@@ -460,7 +460,10 @@ pruefgegenstand <64-hex>
 ```
 
 — kein Datums- und kein Commit-Feld (die Chronik tragen `git` und die Fall-Records); der
-`waechter`-Wert ist der `# verify:`-Wert der Fall-Anlage, sonst `narrow_sensor`. Sie behaupten
+`waechter`-Wert ist der `# verify:`-Wert der Fall-Anlage, sonst `narrow_sensor` — dieselbe Lesung
+an beiden Enden des Feldes: der Schreiber (`--stamp-keys`) schreibt sie (Fall
+`858-stamp-keys-narrow-feld-literal` hält das Literal gegen eine spätere Derivation), der Konsum
+(`mutate-keys.sh` `menge_fall`) liest sie. Sie behaupten
 eine Rot-Fahrt, nie ein Grün — der Schreiber schreibt nur aus `ok` und entzieht aus `BEFUND`.
 Das Unterkommando läuft am Host-Vollauf:
 
@@ -483,15 +486,21 @@ Träger ist die Aufrufer-Reihenfolge und der Re-Evaluierungs-Trigger 3.
 Festlegung 4) sitzt im Nacht-Workflow als Schritt-Folge `shard` → `konsum` → `mutate`
 ([`.github/workflows/mutate.yml`](../../.github/workflows/mutate.yml)): der Shard-Schritt bleibt
 die Zuteilungs-Stelle, `make mutate-konsum FALLLISTE=<zuteilung>` räumt je Fall die gedeckten
-heraus und übergibt die Fahrenden an `MUTATE_CASES` — ein Shard, über dem kein Fall fährt, läuft
+heraus — die Ausgabe ist mehrzeilig (je fahrendem Fall eine Zeile) und der Konsum-Schritt
+übergibt sie über die begrenzte `GITHUB_OUTPUT`-Form (`cases<<…`), nicht über ein einfaches
+`echo`: die einfache Form registriert nur die erste Zeile als Wert — ein Shard liefe still über
+einem Ausschnitt — und übergibt die Fahrenden an `MUTATE_CASES` — ein Shard, über dem kein Fall fährt, läuft
 nicht. Ein Fall skippt nur, wenn Stempel-Form deckt **und** der je-Check-Key seiner Prüf-Klasse
 den Baum nach der Frisch-Rechnung deckt: `test`, `test-go` und `test-bats` lesen den `test`-Key
 (grob — ein Drift in einem Teil fährt die verifizierten Fälle alle wieder, nie weniger),
-`ci-lint`/`shell-lint` ihren je-Check-Key, `full-smoke` den je-Variante-Griff
-(`harness/tools/full-smoke-skip.sh --entscheide`). Fail-closed: Stempel fehlt, unformal, fremd,
+`ci-lint`/`shell-lint` ihren je-Check-Key (Fall `859-mutate-keys-klasse-je-check-key`),
+`full-smoke` den je-Variante-Griff (`harness/tools/full-smoke-skip.sh --entscheide`, Fall
+`860-mutate-keys-full-smoke-griff-skip`). Fail-closed: Stempel fehlt, unformal, fremd,
 Prüfgegenstand driftet, je-Check-Key fehlt oder driftet, Satzerzeuger bricht — oder der Fall
 trägt `narrow_sensor` (kein baum-abgeleiteter Schlüssel seiner Klasse, er skippt nichts) — der
-Fall fährt immer. Wächter: `test/mutate-keys.bats` (hermetisch über `--wurzel`-Fixtures und
+Fall fährt immer; fehlt eines der zwei Klassen-Skripte in der Wurzel, liest laut jede Klasse
+fahrend (Fall `861-mutate-keys-klassen-fail-closed`). Wächter: `test/mutate-keys.bats`
+(hermetisch über `--wurzel`-Fixtures und
 Fall-Anlagen) und die Mutations-Fälle `853-mutate-keys-menge-stempelausschluss`,
 `854-stamp-keys-befund-entzug`, `850-mutate-konsum-unformal-stempel-still-weg`,
 `851-mutate-konsum-narrow-sensor-skip`, `852-mutate-rot-key-gitignore-ausnahme` (Anlage nach

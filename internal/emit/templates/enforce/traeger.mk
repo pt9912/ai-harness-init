@@ -11,7 +11,8 @@
 # nicht. Dieses Kommando holt ihn aus dem gepinnten Release nach — das Asset wird
 # gegen den SHA256SUMS-Eintrag desselben Releases verifiziert VOR der Ablage, eine
 # Abweichung bricht ab, ohne den Traeger zu legen; der
-# Transport laeuft im gepinnten Bild, nicht auf dem Host. Netz braucht
+# Transport laeuft am Host-curl, nicht im gepinnten Bild (curl + HTTPS +
+# sha256sum am Host, kein Docker-Daemon, kein zweiter Kontext). Netz braucht
 # er an genau diesem Aufruf; er laeuft nur auf ausdruecklichem Aufruf.
 .PHONY: traeger-fetch
 

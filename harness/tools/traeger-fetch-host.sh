@@ -17,11 +17,22 @@
 #
 # NETZ an genau diesem Aufruf; kein Gate, keine Prerequisite-Kette (dieselbe
 # Ordnung wie der Transport im Bild: der Fehlt-Fall der Konsumenten bleibt).
+#
+# Die Pin-Kopplung der Digests (Einzeldigest je Asset, Manifest-Kanal ohne eigenen
+# Pin, Vorrang des Pins vor dem Manifest) traegt ADR-0059; der docker-lose
+# Pflicht-Weg ist die Adaption aus ADR-0109.
+#
+# DAS OPT-IN BILD: sein Weg traegt die Dogfood-Haelfte; die Meldung des fehlenden
+# Werkzeugs nennt ihn. Der Funktionskoerper dieses Skripts (alles ab der ersten
+# `set`-Zeile) liegt byte-gleich neben dem emittierten Zwilling
+# (internal/emit/templates/enforce/traeger-fetch.sh), dessen Kopf dieselbe Variable
+# leer fuehrt — dort gibt es den opt-in Weg nicht.
+OPT_IN_HINT="make traeger-fetch-image"
 set -euo pipefail
 
 brauch() {
 	command -v "$1" >/dev/null 2>&1 || {
-		echo "traeger-fetch: $1 fehlt am Host — der docker-lose Zug braucht es an diesem Aufruf; der Transport im gepinnten Bild ist opt-in (make traeger-fetch-image)." >&2
+		echo "traeger-fetch: $1 fehlt am Host — der docker-lose Zug braucht es an diesem Aufruf${OPT_IN_HINT:+; der Transport im gepinnten Bild ist opt-in ($OPT_IN_HINT)}." >&2
 		exit 2
 	}
 }
@@ -30,8 +41,8 @@ brauch sha256sum
 
 # Plattform des HOSTS — das Asset muss zur Maschine passen, die den Träger
 # startet. Closed Set je Achse (Asset-Matrix der Release, LH-QA-04): alles
-# andere bricht laut, statt ein Asset zu raten. Overrides wie beim Transport
-# im Bild (TRAEGER_OS/TRAEGER_ARCH) für den fest verdrahteten bats-Lauf.
+# andere bricht laut, statt ein Asset zu raten. Overrides
+# (TRAEGER_OS/TRAEGER_ARCH) für den fest verdrahteten bats-Lauf.
 os="${TRAEGER_OS:-$(uname -s)}"
 arch="${TRAEGER_ARCH:-$(uname -m)}"
 case "$os" in
@@ -67,7 +78,7 @@ fi
 # Der erwartete Digest: eigener Pin der Plattform, oder Manifest-Eintrag der
 # SHA256SUMS desselben Releases. TEILWEISE exportierte Pins ohne den eigenen
 # brechen, BEVOR der Lauf anfaengt — eine stehen gebliebene Pin-Stelle fällt
-# nicht still in den Manifest-Kanal (ADR-0059 Festlegung 3).
+# nicht still in den Manifest-Kanal.
 sha_var="TRAEGER_SHA256_${plat_u}_${arch_u}"
 sha="${!sha_var:-}"
 teilweise=""
@@ -92,7 +103,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 # Das erwartete Digest: eigener Pin, oder der Manifest-Eintrag der Plattform —
 # Manifest und Asset reisen vom selben Release; ein fehlender Eintrag bricht
-# laut, legt nichts ab (ADR-0059 Festlegung 1).
+# laut, legt nichts ab.
 quelle="Pin"
 if [ -z "$sha" ]; then
 	curl -fsSL -o "$tmp/sums" "$sums_url"

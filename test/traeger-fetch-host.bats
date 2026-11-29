@@ -19,6 +19,11 @@
 #     Vorab-Fall rot — der Transport duerfte dann ohne Pruefsumme anfangen.
 #
 # NETZLOS, laeuft in `make gates`. Laeuft am bats-Host (kein Docker-Bild noetig).
+# Die Faelle unter dem Abschnitt "Die emittierte Spiegel-Fassung" fuehren dieselben
+# Aufrufe gegen die emittierte Kopie des Koerpers (internal/emit/templates/enforce/
+# traeger-fetch.sh, Ziel tools/harness/traeger-fetch.sh) — byte-gekoppelt gegen die
+# Dogfood-Fassung haelt test/traeger-fetch.bats (Spiegelkörper-Komplement, der
+# cmp-Fall).
 
 setup() {
   bats_require_minimum_version 1.5.0
@@ -37,6 +42,9 @@ setup() {
     unset -v "$v"
   done
   SKRIPT="$REPO/harness/tools/traeger-fetch-host.sh"
+  # Demittierte Spiegel-Fassung: derselbe Koerper, Kopf je emittiertes Layout
+  # (OPT_IN_HINT leer — im emittierten Layout gibt es keinen opt-in Bild-Weg).
+  SKRIPT_EMITT="$REPO/internal/emit/templates/enforce/traeger-fetch.sh"
   TMP="$BATS_TEST_TMPDIR"
   SHIM="$TMP/bin"
   mkdir -p "$SHIM"
@@ -182,4 +190,68 @@ ENDE
     TRAEGER_CARRIER="$TMP/ablage/ai-harness-init" bash "$SKRIPT"
   [ "$status" -eq 0 ]
   grep -qF 'releases/download/v0.99.0/ai-harness-init-linux-arm64' "$TRAEGER_HOST_SHIM_LOG"
+}
+
+# --- Die emittierte Spiegel-Fassung (tools/harness/traeger-fetch.sh im Ziel):
+# derselbe Koerper am Zielort; die Faelle messen, dass der Spiegel dort die Zusaegen
+# traegt — Transport am Host-curl ohne Docker, Verifizierung vor der Ablage, und die
+# Meldung des fehlenden Werkzeugs nennt keinen opt-in Weg, den das emittierte Layout
+# nicht hat.
+
+@test "emittiert happy im Pin-Modus: mit exportiertem Pin verifiziert der Lauf gegen den Pin und legt den Traeger ab, lauffaehig" {
+  run env TRAEGER_TAG=v0.99.0 \
+    TRAEGER_OS=Linux \
+    TRAEGER_ARCH=x86_64 \
+    TRAEGER_SHA256_LINUX_AMD64="$FIXTURE_SHA" \
+    TRAEGER_CARRIER="$TMP/ablage/ai-harness-init" \
+    bash "$SKRIPT_EMITT"
+  [ "$status" -eq 0 ]
+  printf '%s' "$output" | grep -qF 'Digest verifiziert'
+  printf '%s' "$output" | grep -qF 'docker-los am Host'
+  [ -x "$TMP/ablage/ai-harness-init" ]
+  [ "$(grep -c . "$TRAEGER_HOST_SHIM_LOG")" -eq 1 ]
+  ! grep -qF 'SHA256SUMS' "$TRAEGER_HOST_SHIM_LOG"
+  grep -qF 'releases/download/v0.99.0/ai-harness-init-linux-amd64' "$TRAEGER_HOST_SHIM_LOG"
+}
+
+@test "emittiert happy im Manifest-Modus: ohne Digest-Pin verifiziert der Lauf gegen die SHA256SUMS (zwei Transport-Aufrufe)" {
+  run env TRAEGER_TAG=v0.99.0 \
+    TRAEGER_OS=Linux \
+    TRAEGER_ARCH=x86_64 \
+    TRAEGER_CARRIER="$TMP/ablage/ai-harness-init" \
+    bash "$SKRIPT_EMITT"
+  [ "$status" -eq 0 ]
+  printf '%s' "$output" | grep -qF 'gegen SHA256SUMS'
+  [ -x "$TMP/ablage/ai-harness-init" ]
+  [ "$(grep -c . "$TRAEGER_HOST_SHIM_LOG")" -eq 2 ]
+  grep -qF 'releases/download/v0.99.0/SHA256SUMS' "$TRAEGER_HOST_SHIM_LOG"
+}
+
+@test "emittiert negative im Pin-Modus: Digest-Abweichung vom Pin bricht fail-closed, ohne den Traeger zu legen" {
+  verdreht="$(printf '0%.0s' $(seq 64))"
+  run env TRAEGER_TAG=v0.99.0 \
+    TRAEGER_OS=Linux \
+    TRAEGER_ARCH=x86_64 \
+    TRAEGER_SHA256_LINUX_AMD64="$verdreht" \
+    TRAEGER_CARRIER="$TMP/ablage/ai-harness-init" \
+    bash "$SKRIPT_EMITT"
+  [ "$status" -ne 0 ]
+  printf '%s' "$output" | grep -qF 'Digest-Abweichung'
+  [ ! -e "$TMP/ablage/ai-harness-init" ]
+  [ "$(grep -c . "$TRAEGER_HOST_SHIM_LOG")" -eq 1 ]
+}
+
+@test "emittiert ohne curl: bricht laut am Aufruf und nennt keinen opt-in Weg" {
+  # Im emittierten Layout gibt es den Image-Weg nicht — die Meldung des fehlenden
+  # Werkzeugs traegt keinen Hinweis auf ihn (der Kopf der Spiegel-Fassung fuehrt
+  # OPT_IN_HINT leer).
+  NUR_SHA="$TMP/ohne-curl-bin-emittiert"
+  mkdir -p "$NUR_SHA"
+  ln -sf "$(command -v sha256sum)" "$NUR_SHA/sha256sum"
+  run env PATH="$NUR_SHA" \
+    TRAEGER_TAG=v0.99.0 TRAEGER_CARRIER="$TMP/ablage/ai-harness-init" \
+    /bin/bash "$SKRIPT_EMITT"
+  [ "$status" -eq 2 ]
+  printf '%s' "$output" | grep -qF 'braucht es an diesem Aufruf'
+  ! grep -qF 'traeger-fetch-image' <<<"$output"
 }
