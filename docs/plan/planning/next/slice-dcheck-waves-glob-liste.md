@@ -38,7 +38,7 @@ die Glob-Form am Adaptions-Eintrag
 ([ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
 Festlegung 1) kommt an die zwei Glob-Zeilen des
 [`planning.waves`-Blocks](../../../../.d-check.yml) des Doku-Gate-Satzes — je
-Fassung ein eigener Eintrag, keine Alternation (ADR-0117 Festlegung 3). Zwei
+Fassung ein eigener Eintrag, keine Alternation ([ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md) Festlegung 3). Zwei
 Züge je [ADR-0118](../../adr/0118-die-waves-glob-faehigkeit-baut-je-d-check-pin.md)
 Festlegung 5: **Zug 1** trägt mit dem d-check-Pin-Bump die Listen-Form an
 `glob`/`results-glob` (`welle-` Bestand bleibt, `wave-` kommt) samt Wächter-

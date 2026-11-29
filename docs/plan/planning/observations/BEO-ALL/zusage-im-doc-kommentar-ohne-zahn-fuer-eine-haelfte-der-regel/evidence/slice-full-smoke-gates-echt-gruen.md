@@ -3,8 +3,8 @@
 und die Doku-Zusagen an denselben Stellen versprachen den Carrier-Rückfall in
 der Form, die der Code nicht hielt: „der Lauf faellt auf das Bild zurueck"
 (`internal/emit/archgate.go:84–88`), „Binary, wenn die Ablage liegt, sonst
-`docker run` als Rueffall" (`harness/sensors/acheck-fetch.md:29–30`), der
-Kopf von `harness/tools/full-smoke.sh:24–29` und die `ci.yml`-Kommentar-Naht.
+`docker run` als Rueffall" (`harness/sensors/acheck-fetch.md` <!-- d-check:ignore (Zellen-Anker: die Stellen-Zeile trägt die Sensor-Ort-Form; der Abschnitt ~Z. 29–30) -->), der
+Kopf von `harness/tools/full-smoke.sh` <!-- d-check:ignore (Kopf-Anker: die Kopf-Zeilen ~Z. 24–29 wandern je Stufe-Zug) --> und die `ci.yml`-Kommentar-Naht.
 Die Rezept-Form hielt keinen der Sätze — der Träger war der `?=`-Default,
 nicht eine Ablage-Abfrage, und von den hexslice-Bootstrap-Aufrufen trugen nur
 zwei die Umgebung. Kein Sensor liest Kommentar gegen Rezept; die Fehlerrichtung

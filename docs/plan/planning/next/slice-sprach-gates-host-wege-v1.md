@@ -84,12 +84,12 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
       `full-smoke`-Spur aus der Daemon-Vorbedingung; die 63 `full-smoke`-Fälle
       der Mutations-Anlage färben über einen Treiber-Lauf ohne Daemon
       (Treiber-Lauf mit Befund am Fall-Ausgang), je Fall
-      [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
+      [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
 - [ ] **Liefer-Punkt 3:** der Beleg-Marker der hexslice-gates-Stufen misst den
       ausgeführten Rezept-Zweig, nicht die Quell-Form der Rezept-Zeile
       (Übergabe F-4 des Reviews 2026-11-29 an
       [`slice-full-smoke-gates-echt-gruen`](../done/slice-full-smoke-gates-echt-gruen.md)
-      — `'apps/pythonhexslice":/src:ro'`, `harness/tools/full-smoke.sh:3239–3243`).
+      — `'apps/pythonhexslice":/src:ro'`, die Rezept-Zeilen `harness/tools/full-smoke.sh` (Rezept-Auswahl je Stufe, Zeilen ~3239–3243 je Ist je `--print-mk`-Form) <!-- d-check:ignore (Zellen-Anker-Pfad: die Stellen wandern je Stufe-Zug, die Zeilenform trägt die Ort-Zeile der Deklaration) -->).
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
@@ -108,7 +108,7 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
 | `Makefile` / emittierte Gate-Fragmente je Skelett | update | host-native Rezept-Form je Toolchain-Weg (`A_CHECK_CARRIER`-Vorbild je Carrier-Wahl) |
 | `harness/tools/full-smoke.sh` | update | die 1d-Stufen hängen je Weg an ihre `make gates`-Aufrufe; der Beleg-Marker (LP3) folgt dem ausgeführten Rezept-Zweig |
 | `harness/tools/mutate.sh` | update | Entlassung der `full-smoke`-Spur aus der Daemon-Vorbedingung, wenn 1d trägt |
-| `test/mutations/` (je Fall) | neu/update | Färbung-Nachweis je `# verify: full-smoke`-Fall; die `# expect:`-Form je Fall führen ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) |
+| `test/mutations/` (je Fall) | neu/update | Färbung-Nachweis je `# verify: full-smoke`-Fall; die `# expect:`-Form je Fall führen ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) |
 
 ## 4. Trigger
 
@@ -138,7 +138,7 @@ Closure-Notiz mit Lerneintrag.
 
 - **F-4 (Übergabe des Reviews 2026-11-29, INFO): der Beleg-Marker misst die
   Quell-Form der Rezept-Zeile** (`'apps/pythonhexslice":/src:ro'`,
-  `harness/tools/full-smoke.sh:3239–3243`) — **Ausgang:** eingetreten →
+  die Rezept-Zeilen `harness/tools/full-smoke.sh` (Rezept-Auswahl je Stufe, Zeilen ~3239–3243 je Ist je `--print-mk`-Form) <!-- d-check:ignore (Zellen-Anker-Pfad: die Stellen wandern je Stufe-Zug, die Zeilenform trägt die Ort-Zeile der Deklaration) -->) — **Ausgang:** eingetreten →
   er wird mit LP1-Teil 1d gemessen (Liefer-Punkt 3 §2); bis dahin behaupten
   die `# expect:`-Zeilen der 1d-Stufen den docker-Form-Treffer.
 - **Die 63 `full-smoke`-Fälle der Mutations-Anlage färben erst nach LP2** —
@@ -170,7 +170,7 @@ Treffer:
   einen eigenen Folge-Slice.
 - [`BEO-ALL/full-smoke-fall-expect-pinnt-nicht-die-ursache`](../observations/BEO-ALL/full-smoke-fall-expect-pinnt-nicht-die-ursache/state.md)
   — 2×: bei LP2 die `# expect:`-Form je Fall
-  ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit))
+  ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit))
   führen.
 
 **Modus-Begründungsblock — Umfang:** alle berührten Sub-Areas GF — der
