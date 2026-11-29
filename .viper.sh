@@ -28,13 +28,13 @@ if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
 	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
 fi
 
-# JVM im Gate-Fenster NUR IM WEGWERF-SHELL-RUF (kein Zustand, kein PATH-Zug
-# außerhalb dieses Prozesses): der detekt-Gate des kotlin-Skeletts nimmt jvmTarget
-# vom JVM des PATH-Werkzeugs und verweigert Werte über 22; ein brew-openjdk-27-
-# Zustand bricht den Kotlin-Gate, obgleich die Mindestform der ci-runner-Form
-# trägt. Der Aufrufer sourced .viper.sh und fährt full-smoke im selben Wegwerf-Ruf
-# (bash -c 'source .viper.sh && make full-smoke'). Keg-Form je Plattform:
-# linuxbrew unter opt/openjdk@21, macOS brew unter libexec/openjdk.jdk.
+# JVM im Gate-Fenster je bin-link (kein PATH-Zug, kein export im ausgeführten
+# Ruf — $HOME/.local/bin liegt vorn an der PATH-Angabe und trägt ohnehin die
+# bin-links von dotnet/golangci-lint): der detekt-Gate des kotlin-Skeletts nimmt
+# jvmTarget vom JVM des java-Werkzeugs und verweigert Werte über 22; ein
+# brew-openjdk-27-Zustand bricht den Kotlin-Gate, obgleich die Mindestform der
+# ci-runner-Form trägt. Keg-Form je Plattform: linuxbrew unter
+# opt/openjdk@21, macOS brew unter libexec/openjdk.jdk.
 if command -v brew >/dev/null && ! brew list --formula openjdk@21 >/dev/null 2>&1; then
 	brew install -y openjdk@21 2>/dev/null || sudo brew install -y openjdk@21
 fi
@@ -47,7 +47,5 @@ for jdk21_candidate in "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home" "$jdk21
 	fi
 done
 if [ -n "$jdk21_home" ]; then
-	export JAVA_HOME="$jdk21_home"
-	PATH="$JAVA_HOME/bin:$PATH"
-	export PATH
+	ln -sf "$jdk21_home/bin/java" "$HOME/.local/bin/java"
 fi
