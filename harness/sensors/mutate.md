@@ -145,12 +145,17 @@ treiber-eigene Lauf-Variable (`MUTATE_CASES`, `MUTATE_FORCE`, `MUTATE_JOBS`,
 und die geschachtelten greift-Züge der bats-Suite lesen die Auswahl nicht still aus der
 Umgebung — sie tritt in `test/mutate-driver.bats` nur, wo ein Fall sie ausdrücklich setzt.
 Gehalten wird der Zug vom Fall
-`825-teillauf-selektor-erreicht-den-inneren-make-zug-nicht` (seine Mutation entzieht den
+`849-teillauf-selektor-erreicht-den-inneren-make-zug-nicht` (seine Mutation entzieht den
 Auszug; der Teillauf bricht dann am Grün-Vorlauf der Leack-Probe im Wächter) und von den
 Blöcken „Teillauf: MUTATE_CASES". **Grenze:** die Wrapper-Fälle dieser bats-Datei trägt der
 Suite-Einstieg; ein bats-Aufruf über eine Suite ohne solchen Einstieg nimmt ihre
 Umgebungs-Variablen ungehindert auf, und der Treiber-Zug misst das nicht — er kann es nicht,
-seine make-Züge führen den Auszug schon im Bestand.
+seine make-Züge führen den Auszug schon im Bestand. Die zweite Hälfte trägt der Wächter nicht:
+die Fall 825/849-Mutation entzieht den Auszug an **beiden** make-Zügen (Vorlauf und
+Fall-Sensor-Zug zugleich), und messbar färbt allein die Vorlauf-Hälfte — eine
+Auszug-Entziehung **nur** am Fall-Sensor-Zug (`run_case`-verify) färbt nichts, weil kein
+Prüfbereich der Suite die Anfrage-Variable am inneren Sensor-Zug liest; ein Sensor, der
+diese Zeile isoliert hält, existiert nicht (je Form der Review 6159ee88 F-1).
 
 **Der Beleg-Slot bleibt unberührt.** Der Slot trägt die Aussage „der letzte **volle** Lauf über
 diesem Prüfgegenstand war grün"; nur ein voller Lauf schreibt sie, nur ein voller Lauf löscht sie.
