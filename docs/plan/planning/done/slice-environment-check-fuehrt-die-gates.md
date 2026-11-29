@@ -21,7 +21,7 @@ der Welle beobachtet mehr als ein Slice-DoD trägt (Baseline-Regelwerk
 [ADR-0003](../../adr/0003-go-native-binaries.md),
 [ADR-0109](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md) <!-- d-check:ignore (Platzhalter-Kennung: entsteht im Architect-Slice slice-adr-gates-laeufen-host-native, ADR-0109-Form) -->
 (Soll-Form Mischform, Ausführungsort Host+CI),
-`slice-c4-environment-check-v7-0-0` ([docs/plan/planning/done/](../done/slice-c4-environment-check-v7-0-0.md);
+`slice-c4-environment-check-v7-0-0` ([docs/plan/planning/done/](../done/welle-baseline-sprung-v7-0-0/slice-c4-environment-check-v7-0-0.md);
 die frühere Entscheidung „Weg B entfällt" wandert um — der Träger kehrt als
 docker-los-Prüfgegenstand zurück, neue Begründung, kein stiller Rückschritt).
 

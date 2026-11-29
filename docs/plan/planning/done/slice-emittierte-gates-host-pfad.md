@@ -22,7 +22,7 @@ der Welle beobachtet mehr als ein Slice-DoD trägt (Baseline-Regelwerk
 (emittierte Ziel-Reports bleiben make-getrieben, docker Weg statt Pflicht),
 [ADR-0004](../../adr/0004-durchsetzungs-emission.md) (durchgesetzte Emission),
 [ADR-0109](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md) <!-- d-check:ignore (Platzhalter-Kennung: entsteht im Architect-Slice slice-adr-gates-laeufen-host-native, ADR-0109-Form) -->,
-`slice-c4-environment-check-v7-0-0` ([docs/plan/planning/done/](../done/slice-c4-environment-check-v7-0-0.md)
+`slice-c4-environment-check-v7-0-0` ([docs/plan/planning/done/](../done/welle-baseline-sprung-v7-0-0/slice-c4-environment-check-v7-0-0.md)
 — die emittierte `environment-check`-Vorlage wird zum Träger).
 
 **Berührte Spec-Stellen:** `spec/spezifikation.md` — die Stelle, die die

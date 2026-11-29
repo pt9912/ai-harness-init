@@ -17,6 +17,6 @@ Lauf in `full-smoke` trägt die Kette), Rot-Beleg am mutate-once
 
 **Klass-Fassung (C2, zweites Auftreten):** Form-Zug/Zustands-Drift am
 Emissions-Interface zieht die Rezept-Zeile nicht mit; kein Sensor liest die
-Rezept-Zeile gegen den Lauf — der Zahn liegt je [`slice-c2-template-renames-und-kennungs-formen-v7-0-0`](../../../../done/slice-c2-template-renames-und-kennungs-formen-v7-0-0.md)
+Rezept-Zeile gegen den Lauf — der Zahn liegt je [`slice-c2-template-renames-und-kennungs-formen-v7-0-0`](../../../../done/welle-baseline-sprung-v7-0-0/slice-c2-template-renames-und-kennungs-formen-v7-0-0.md)
 §7 beim Grenz-Vermerk, der reale Lauf trägt die Kette ([`AGENTS.md`](../../../../../../../AGENTS.md)
 §3.6, Fassung „Wirkung im Ziel“).

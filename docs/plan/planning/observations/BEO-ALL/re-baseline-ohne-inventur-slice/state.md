@@ -8,9 +8,9 @@ Baseline-Sprungs läuft als read-only Lesung **vor** dem Tausch, und die Tafel
 bündelt die Form-Pflichten je Befundzeile mit Ausgang (Cluster-Slice-Kennung als
 geordneter Vorschlag, Ablehnung mit Grund, Bestand mit Zeiger). Der
 Herkunfts-Anker steht wörtlich in
-[`done/slice-baseline-delta-lesung-v7-0-0.md`](../../../done/slice-baseline-delta-lesung-v7-0-0.md)
+[`done/welle-baseline-sprung-v7-0-0/slice-baseline-delta-lesung-v7-0-0.md`](../../../done/welle-baseline-sprung-v7-0-0/slice-baseline-delta-lesung-v7-0-0.md)
 §7 — `grep -c 'seit slice-baseline-delta-lesung-v7-0-0'
-docs/plan/planning/done/slice-baseline-delta-lesung-v7-0-0.md` → 1, gelesen
+docs/plan/planning/done/welle-baseline-sprung-v7-0-0/slice-baseline-delta-lesung-v7-0-0.md` → 1, gelesen
 2026-11-25 ([`MR-051`](../../../../../../harness/conventions.md#mr-051--der-zahl-beleg-bindet-die-commit-message-und-ein-register-zähler-ist-eine-datierte-messung),
 kein Erwartungswert).
 

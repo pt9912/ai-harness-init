@@ -417,7 +417,7 @@ damit als Träger der Zusage zu den Gates zurück. Bis dahin ist die Zusage am
 Dogfood trägerfrei wie zuvor: die Fassung, die
 `harness/sensors/environment-check.md` <!-- d-check:ignore (Platzhalter-Pfad: kein Träger im Dogfood, bis die Implementation die Datei legt) --> keinen Träger
 gab — ihre Abwägung steht in
-[`slice-c4-environment-check-v7-0-0`](docs/plan/planning/done/slice-c4-environment-check-v7-0-0.md)
+[`slice-c4-environment-check-v7-0-0`](docs/plan/planning/done/welle-baseline-sprung-v7-0-0/slice-c4-environment-check-v7-0-0.md)
 (Weg B entfallen) — ist durch [`ADR-0109`](docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)
 **überholt, nicht gelöscht.** Für den Image-Weg bleiben der Docker-only-Deckel
 mit den gepinnten Image-Digests und `make traeger-pins-check` /

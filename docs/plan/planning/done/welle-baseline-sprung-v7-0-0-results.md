@@ -14,20 +14,20 @@
   `DefaultTag`/`DefaultBaselineSHA256` in
   [`internal/fetch/baseline.go`](../../../../internal/fetch/baseline.go),
   frische `SHA256SUMS`-Form) fail-closed gekoppelt gezogen
-  ([slice-baseline-vendorung-v7-0-0](slice-baseline-vendorung-v7-0-0.md),
+  ([slice-baseline-vendorung-v7-0-0](welle-baseline-sprung-v7-0-0/slice-baseline-vendorung-v7-0-0.md),
   [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit)).
 - **Delta-Lesung vor der Vendorung:** 53 Diff-Zeilen — **38 geändert**,
   **7 umbenannt**, **1 neu**, **0 netto gelöscht**; ZIP-Layout-Verdict
-  **stabil** ([slice-baseline-delta-lesung-v7-0-0](slice-baseline-delta-lesung-v7-0-0.md),
+  **stabil** ([slice-baseline-delta-lesung-v7-0-0](welle-baseline-sprung-v7-0-0/slice-baseline-delta-lesung-v7-0-0.md),
   wellenlos über den Geber-Weg geschlossen); die Delta-Tafel steht in §4 der
   Welle-Datei.
 - **Cluster C2–C7 je geschlossen:** Template-Renames + Kennungs-Formen
-  ([slice-c2-template-renames-und-kennungs-formen-v7-0-0](slice-c2-template-renames-und-kennungs-formen-v7-0-0.md)),
-  d-check-Fächer ([slice-c3-d-check-faecher-v7-0-0](slice-c3-d-check-faecher-v7-0-0.md)),
-  environment-check ([slice-c4-environment-check-v7-0-0](slice-c4-environment-check-v7-0-0.md)),
-  Vertrauensgrenzen ([slice-c5-vertrauensgrenzen-v7-0-0](slice-c5-vertrauensgrenzen-v7-0-0.md)),
-  AGENTS-Vorlage ([slice-c6-agents-vorlage-v7-0-0](slice-c6-agents-vorlage-v7-0-0.md)),
-  Adaption-Nachzüge ([slice-c7-adaptions-nachzuege-v7-0-0](slice-c7-adaptions-nachzuege-v7-0-0.md)),
+  ([slice-c2-template-renames-und-kennungs-formen-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c2-template-renames-und-kennungs-formen-v7-0-0.md)),
+  d-check-Fächer ([slice-c3-d-check-faecher-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c3-d-check-faecher-v7-0-0.md)),
+  environment-check ([slice-c4-environment-check-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c4-environment-check-v7-0-0.md)),
+  Vertrauensgrenzen ([slice-c5-vertrauensgrenzen-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c5-vertrauensgrenzen-v7-0-0.md)),
+  AGENTS-Vorlage ([slice-c6-agents-vorlage-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c6-agents-vorlage-v7-0-0.md)),
+  Adaption-Nachzüge ([slice-c7-adaptions-nachzuege-v7-0-0](welle-baseline-sprung-v7-0-0/slice-c7-adaptions-nachzuege-v7-0-0.md)),
   jeweils im
   [`LH-FA-02`](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3)-Form.
 - Acht Slices dieser Welle liegen in `done/`, keiner offen; der

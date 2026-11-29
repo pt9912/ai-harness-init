@@ -15,4 +15,4 @@ Neben-Kontext Commit-Meldung statt Lauf-Kontext; die Form bleibt dieselbe:
 der Beleg trägt das Plan-§7 je
 [`MR-051`](../../../../../../../harness/conventions.md#mr-051--der-zahl-beleg-bindet-die-commit-message-und-ein-register-zähler-ist-eine-datierte-messung)-Form, nicht die Meldung. Zweites Auftreten
 derselben Beobachtung; der Stand des Eintrags (*verkörpert* seit
-[`slice-c5-vertrauensgrenzen-v7-0-0`](../../../../done/slice-c5-vertrauensgrenzen-v7-0-0.md)) bleibt.
+[`slice-c5-vertrauensgrenzen-v7-0-0`](../../../../done/welle-baseline-sprung-v7-0-0/slice-c5-vertrauensgrenzen-v7-0-0.md)) bleibt.
