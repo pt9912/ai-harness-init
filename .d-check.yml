@@ -302,6 +302,7 @@ targets:
     - tap-nachzug
     - hooks-install
     - dcheck-fetch
+    - acheck-fetch
     - traeger-fetch-image
     - test-bats-image
     - lint-image
