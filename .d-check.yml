@@ -63,6 +63,11 @@ modules: [links, anchors, ids, matrix, codepaths, spans, planning, targets, stru
 # Die zwei Glob-Zeilen unter `waves:` tragen die Bestandsform dieser Ablage ausdruecklich
 # nach — bislang liest sie das Modul am Werkzeug-Default; die explizite Zeile haelt die Form
 # gegen ein stilles Umbenennen der Ablage oder des Defaults.
+# GRENZE (Träger-Form): glob und results-glob lesen je Block GENAU EIN literales
+# Kennungs-Präfix (Skalar, d-check-Spec W1; eine Mehr-Entry-Liste bricht den
+# Lauf mit Exit 2) — ein zweites Präfix trägt an dieser Stelle keinen eigenen
+# Eintrag; der Modul-Config-Zug der zweiten Fassung braucht ein Werkzeug, das die
+# Mehr-Entry-Form liest.
 # GRENZE (Kennungs-Form): waves liest eine Kennung als literales Glob-Praefix plus folgende
 # Ziffernfolge; die Namens-Form (welle-baseline-sprung-v7-0-0, MR-057-Form des Altbestands)
 # liest es nicht — eine flache Datei in Namens-Form unter "## Offene Wellen" bleibt dann
@@ -544,7 +549,9 @@ matrix:
   # Die Status-Pruefung trifft jede klassifizierte Quelle unabhaengig von den Regeln; mit
   # aussen: ["**"] ist das jede Datei des Repos. Ausgenommen sind drei Pfade, die einen zum
   # Schreibzeitpunkt aktiven Stand dauerhaft nennen: der ADR-Index (er fuehrt superseded
-  # ADRs, das ist seine Aufgabe) sowie die Review-Reports und die Welle-Dateien in done/
+  # ADRs, das ist seine Aufgabe) sowie die Review-Reports und die Welle-Dateien in done/ (je Kennungs-Fassung ein
+  # eigener Eintrag — ADR-0117 Festlegung 3; die Bestands-Fassung bleibt, die Baseline-Fassung
+  # wandert je Retirement einzeln ab)
   # (beide frieren ein und koennen einer spaeteren Supersession nicht folgen).
   # KEINE Senkung: keiner der drei traegt heute eine Klasse, die Ausnahme nimmt also genau
   # das zurueck, was die Klasse aussen hinzufuegt. Die Slice-Dateien in done/ bleiben
@@ -558,7 +565,7 @@ matrix:
   # ist genau diese eine eingefrorene Datei; die Restbreite ist strukturell null.
   # Senkung nach AGENTS.md 3.5, getragen von ADR-0105 mit Entfall-Trigger.
   # GRENZE, keine Regel: dieses eine Pfad-Element entfaellt erst mit ADR-0105.
-  exempt-paths: ["docs/plan/adr/README.md", "docs/plan/adr/0103-mutations-records-nach-harness-stamp-mutate-und-die-hash-ausnahme.md", "docs/reviews/**", "docs/plan/planning/done/welle-*.md"]
+  exempt-paths: ["docs/plan/adr/README.md", "docs/plan/adr/0103-mutations-records-nach-harness-stamp-mutate-und-die-hash-ausnahme.md", "docs/reviews/**", "docs/plan/planning/done/welle-*.md", "docs/plan/planning/done/wave-*.md"]
   exclude-sections: [Historie, "7. Historie", "8. Historie", Geschichte]
 codepaths:
   roots: [spec, docs, harness]                                  # tools/cmd/internal folgen mit dem Go-Code (Phase 3); Harness-Tools liegen unter harness/tools/ (MR-005)

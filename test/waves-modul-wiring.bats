@@ -79,3 +79,25 @@ waves_field() {
 @test "planning: waves.results-glob traegt die Bestandsform welle-*-results" {
   [ "$(waves_field results-glob)" = "welle-*-results.md" ]
 }
+
+# matrix: status-Ausnahme traegt die Welle-Dateien in done/ JE Fassung als eigenen
+# Eintrag (ADR-0117 Festlegung 3): die Bestands-Fassung welle-*.md bleibt, die
+# Baseline-Fassung wave-*.md steht daneben — je Fassung einzeln am Retirement
+# entfernbar, statt an einem Alternations-Muster. Die zwei Glob-Zeilen oben bleiben
+# bei der Bestandsform (Skalar-Grenze, Kommentar je .d-check.yml); ein zweites
+# Präfix trägt dort keinen eigenen Eintrag.
+@test "matrix: status-Ausnahme traegt die Welle-Dateien je Fassung als eigenen Eintrag" {
+  zelle="$(grep -oE 'exempt-paths: \[[^]]*\]' "$YML" | grep 'planning/done/welle-')"
+  [ -n "$zelle" ] || {
+    echo "matrix: die status-Ausnahme-Zelle mit planning/done/welle-*.md fehlt — die Welle-Dateien fallen unter die Status-Pruefung" >&2
+    false
+  }
+  echo "$zelle" | grep -q 'docs/plan/planning/done/welle-\*\.md' || {
+    echo "matrix: die status-Ausnahme traegt die Bestands-Fassung welle-*.md nicht" >&2
+    false
+  }
+  echo "$zelle" | grep -q 'docs/plan/planning/done/wave-\*\.md' || {
+    echo "matrix: die status-Ausnahme traegt die Baseline-Fassung wave-*.md nicht" >&2
+    false
+  }
+}
