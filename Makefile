@@ -374,6 +374,20 @@ mutate-auswahl: ## Mutations-Faelle eines Slice waehlen: lokal (SLICE=) oder je 
 	@if [ -n "$$SHARDS" ]; then bash harness/tools/mutate-auswahl.sh shard "$$SLICE" "$$SHARDS" "$$SHARD"; \
 	else bash harness/tools/mutate-auswahl.sh urteil "$$SLICE"; fi
 
+# Fall-Selektion des Nacht-Vollsweeps konsultieren (ADR-0116 Festlegung 4,
+# harness/tools/mutate-keys.sh konsum): FALLLISTE ist die Zuteilung des Shards
+# (Form mutate-auswahl.sh shard, leerzeichengetrennt), die Ausgabe die Faelle,
+# die FAHREN — ein Fall skippt nur, wenn sein committeter Rot-Stempel Form deckt
+# und der je-Check-Key seiner Pruef-Klasse (test, test-go und test-bats lesen den
+# test-Key, ci-lint/shell-lint ihren, full-smoke den je-Variante-Griff
+# full-smoke-skip.sh). Fail-closed: Stempel fehlt, unformal, fremd,
+# Pruefgegenstand oder je-Check-Key driftet, Satzerzeuger bricht, narrow_sensor —
+# der Fall faehrt; leere Ausgabe heisst: kein Fall des Shards faehrt (Erstbestand
+# leer, ADR-0116 Festlegung 5 — bis zum ersten Host-Vollauf faehrt jeder).
+# MR-014 (die CI ruft nur make-Targets), MR-017.
+mutate-konsum: ## fahrende Mutations-Faelle je Shard (FALLLISTE=) unter dem je-Fall-Rot-Stempel waehlen — NICHT in gates
+	@bash harness/tools/mutate-keys.sh konsum '$(FALLLISTE)'
+
 # Die Schritte des Workflows .github/workflows/mutate-branch.yml (harness/tools/mutate-auswahl.sh):
 # SCHRITT=lauf REF=<ref> (Kennung, ob ein Lauf noetig ist), SCHRITT=shard SLICE= SHARDS= SHARD=
 # ERGEBNIS_DIR= (Fall-Lauf eines Shards samt Beleg), SCHRITT=ergebnis REF= SHARDS= ERGEBNIS_DIR=
