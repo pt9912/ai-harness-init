@@ -86,7 +86,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Ziel-Form: Slice — **≤ 3 Liefer-Punkte**; Gate-Läufe und die Closure-Pflichten
 zählen nicht mit.
 
-- [ ] **Liefer-Punkt 1:** der Teillauf
+- [x] **Liefer-Punkt 1:** der Teillauf
       `make mutate MUTATE_CASES='<fälle>'` (Fall-Kennungen je
       [`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)-Form)
       endet nicht mehr im `MUTATE_CASES nennt einen unbekannten Fall`-Abbruch
@@ -94,27 +94,27 @@ zählen nicht mit.
       ([`AGENTS.md`](../../../../AGENTS.md) §3.6): am Ist-Stand
       `MUTATE_CASES='810-…' bats -f 'greift: ein Pfad, der Praefix' test/mutate-driver.bats`
       → not ok, ohne die Variable → ok; nach der Behebung → ok je Richtung.
-- [ ] **Liefer-Punkt 2:** der Wächter über dem realen Werkzeug plus ein
+- [x] **Liefer-Punkt 2:** der Wächter über dem realen Werkzeug plus ein
       Mutations-Fall, dessen Patch den Vorlauf-Entzug herausnimmt und dessen
       Wächter rot färbt — Anlage misst den `sed`-Anker gegen den Quell-Bestand
       ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)),
       Anker am Commit
       ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
-- [ ] **Liefer-Punkt 3:** die Doku-Form —
+- [x] **Liefer-Punkt 3:** die Doku-Form —
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) nennt,
       falls der öffentliche Vertrag berührt ist, dass die Teillauf-Auswahl den
       Grün-Vorlauf der Suite nicht mehr erreicht (Träger und Grenze).
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
       `evidence/slice-mutate-cases-leakt-nicht-am-teillauf.md` in
       `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf/` ergänzen; keine
       Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang.
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft —
       Repo ohne Wellen-Betrieb, nach dem `git mv`.
 
@@ -160,18 +160,76 @@ dasteht.
 
 - Der Entzug braucht eine Stelle entlang des Vorlaufs, die jede
   Aufrufer-Klasse trifft (make-Rezept, CI-Workflow, direkter `bats`-Aufruf);
-  eine Stelle am Rezept allein entzahnt die anderen. — **Ausgang:** bei
-  Closure entscheiden — Entzug am gemeinsamen Eingang (`greift_main` resp.
-  der Vorlauf-Einstieg) oder die Lücke je Aufrufer-Klasse benannt.
+  eine Stelle am Rezept allein entzahnt die anderen. — **Ausgang:**
+  `entfallen` — der Entzug liegt am gemeinsamen Eingang (Suite-Einstieg,
+  `test/mutate-driver.bats`, Zug `cf64d5ce`) und darüber hinaus am env-Auszug
+  an jedem inneren make-Zug je
+  [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)
+  Festlegung 2; die drei Aufrufer-Klassen (make-Rezept, CI-Workflow
+  `mutate.yml`, direkter `bats`-Aufruf) sind je Richtung abgedeckt — die Lücke
+  je Aufrufer-Klasse stand nicht an (Rot-Beleg je Richtung im
+  Negativbefund-Block LP1 des Review-Reports `docs/reviews/2026-11-29-slice-mutate-cases-leakt-nicht-am-teillauf.md`).
 - Bis der Teillauf trägt, messen die Bestands-Wächter ihre Rot-Züge als
   Substitution am Fall-Kopf; der Übergang je Fall zum Teillauf-Rot-Zug kann
-  unbekannt bleiben. — **Ausgang:** weiter offen — steht nach der Closure ein
-  Fall ohne Teillauf-Rot-Zug, trägt ihn `BEO-TOOLS/` im Register (Anlage-Form
+  unbekannt bleiben. — **Ausgang:** `eingetreten` — der je-Fall-Übergang läuft
+  je Fall bei Berührung und trägt `slice-mutate-rot-stempel-v1` (liegt in
+  `in-progress/`), je
+  [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) (Accepted);
+  steht nach der Closure ein Fall ohne Teillauf-Rot-Zug, trägt ihn
+  `BEO-TOOLS/` im Register (Anlage-Form
   je [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)).
 
 ## 7. Closure-Notiz
 
-- *(wird bei dessen Closure gefüllt)*
+- **Was hat funktioniert:** LP1 und LP2 je Erstablieferung in vier Zügen
+  (`8042cfa6..8ffcae2a`) — der Suite-Einstieg in `test/mutate-driver.bats`
+  trägt den Vorlauf-Entzug (`cf64d5ce`), der Fall
+  `849-teillauf-selektor-erreicht-den-inneren-make-zug-nicht` hält ihn mit
+  dem Wächter über dem realen Werkzeug (`d14d2f88`); der Teillauf fährt je
+  Richtung (mit Auswahl → `ok 1`, Auszug entzogen → `not ok 1`) — Rot-Beleg je
+  Richtung im Negativbefund-Block des Review-Reports; CI grün auf der
+  Merge-Kette (`0ba66ce5`).
+- **Was ging anders als geplant:** die zwei LOW des Review tragen ihre
+  Konsequenz je Nachlesung: F-2 — die Fall-Nummer 825 kollidierte mit dem
+  Bestand (`825-archive-welle-go-umzug-stub-form-verdrahtung.sh`); berichtigt
+  auf 849 je freier Nummer samt Träger-Form im Sensor-Text (`90ce5c93`,
+  `8ffcae2a`). F-1 — die Fall-Sensor-Zug-Hälfte der env-Auszug-Zusage trägt
+  kein eigener bindender Fall; statt eines zweiten Falls trägt die Grenze die
+  ehrliche Lücken-Form am selben Ort
+  ([`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md),
+  „Grenze: … ein Sensor, der diese Zeile isoliert hält, existiert nicht“).
+- **Gegenstand:** geliefert — LP1–LP3 in vier Zügen (`8042cfa6..8ffcae2a`).
+  Die Kennung ist je
+  [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)
+  Festlegung 2 „gegenstandslos“ gesetzt und Festlegung 6 (c) trägt ihren
+  Ausgang als `entfallen:` — diese Lesart trägt nicht: der Slice hat
+  geliefert, nicht entfallen lassen (Review F-3). Die Naht steht benannt, nicht
+  still abgewichen: der Ausgleich der immutable ADR-Setzung — Festlegung 2 und
+  Festlegung 6 (c) auf die gelieferte Fassung — ist **Übergabe an den
+  nächsten Architect-Zug** (Folge-ADR je `supersedes`, §3.4; der Planner
+  schreibt die ADR nicht,
+  [`AGENTS.md`](../../../../AGENTS.md) §3.10).
+- **Steering-Loop-Eintrag:** die Träger-Form der Teillauf-Zusage in
+  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) trägt
+  die abgeschaltete Klasse — env-Auszug an jedem inneren make-Zug je
+  ADR-0114 Festlegung 2, Suite-Einstieg, Wächter-Fall 849 und die Grenze der
+  Fall-Sensor-Zug-Hälfte — liegt in `harness/sensors/mutate.md`.
+  Auslöser: `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf`
+  (slice-gates-pruefgegenstand-stempel-v1, slice-release-bau-dockerlos-v1,
+  slice-stamp-records-konsum-v1 — 3×).
+- **Beobachtungs-Register (`../observations/`):**
+  `evidence/slice-mutate-cases-leakt-nicht-am-teillauf.md` in
+  `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf/` ergänzt — Zähler
+  steht damit bei 4x; Ausgang `verkörpert` in der Stand-Zeile der `state.md`,
+  Herkunfts-Anker `· seit slice-mutate-cases-leakt-nicht-am-teillauf` am
+  Zielort (Paarung (a), Nachzug nach dem `git mv`).
+- **Folge-Slices:** — keine; der
+  [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)-Ausgleich
+  ist Architect-Übergabe (oben), kein weiter vergebener Slice.
+- **Risiken aus §6:** jedes Risiko mit genau einem Ausgang — die Ausgänge
+  stehen in §6; Zusammenfassung: (1) `entfallen`, (2) `eingetreten` →
+  `slice-mutate-rot-stempel-v1`.
+- **Drei Paarungen:** *(Nachzug nach dem `git mv`)*
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
