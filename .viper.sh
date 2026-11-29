@@ -16,11 +16,12 @@ fi
 python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
 command -v dotnet >/dev/null || { echo ".viper.sh: dotnet fehlt — Install je Distributions-Script (dotnet-install-Form, .net-Zug je Form)"; }
 
-# Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je ci-runner-setup-Form):
-GRADLE_PREFIX="$(dirname "$0")/../.harness/state/bin"; mkdir -p "$GRADLE_PREFIX"
-if ! command -v gradle >/dev/null && [ ! -x "$GRADLE_PREFIX/gradle" ]; then
+# Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
+# ci-runner-setup-Form) — je bin je $HOME/.local/bin gelinkt (je PATH-stabler Fassung je
+# Wegwerf-Shell je Form je Form je Original-Zeile je golangci-lint):
+mkdir -p "$HOME/.local/bin"
+if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
 	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
 	[ -n "$gradle_dist" ] || gradle_dist="9.8.1"
-	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$GRADLE_PREFIX/gradle"
+	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
 fi
-export PATH="$GRADLE_PREFIX:$PATH"
