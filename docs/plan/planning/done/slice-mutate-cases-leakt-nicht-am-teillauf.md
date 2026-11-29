@@ -115,7 +115,7 @@ zählen nicht mit.
       `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf/` ergänzen; keine
       Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft —
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind hier geprüft —
       Repo ohne Wellen-Betrieb, nach dem `git mv`.
 
 ## 3. Plan (vor Code)
@@ -212,7 +212,8 @@ dasteht.
 - **Steering-Loop-Eintrag:** die Träger-Form der Teillauf-Zusage in
   [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) trägt
   die abgeschaltete Klasse — env-Auszug an jedem inneren make-Zug je
-  ADR-0114 Festlegung 2, Suite-Einstieg, Wächter-Fall 849 und die Grenze der
+  [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)
+  Festlegung 2, Suite-Einstieg, Wächter-Fall 849 und die Grenze der
   Fall-Sensor-Zug-Hälfte — liegt in `harness/sensors/mutate.md`.
   Auslöser: `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf`
   (slice-gates-pruefgegenstand-stempel-v1, slice-release-bau-dockerlos-v1,
@@ -229,7 +230,17 @@ dasteht.
 - **Risiken aus §6:** jedes Risiko mit genau einem Ausgang — die Ausgänge
   stehen in §6; Zusammenfassung: (1) `entfallen`, (2) `eingetreten` →
   `slice-mutate-rot-stempel-v1`.
-- **Drei Paarungen:** *(Nachzug nach dem `git mv`)*
+- **Drei Paarungen:** (a) **Anker** — das Ziel
+  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) trägt
+  `· seit slice-mutate-cases-leakt-nicht-am-teillauf` (Absatz „Die Auswahl
+  erreicht nur die Fall-Wahl“, Nachzug in diesem Commit); (b)
+  **Folge-Slice** — keine offene Adresse gegen die Kennung: kein Slice in
+  `open/`/`next/` übernimmt einen Gegenstand dieses Slices (`slice-mutate-rot-stempel-v1`
+  liest den Leakt-Zug als Grenze, nicht als Übernahme), der
+  [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)-Ausgleich
+  ist Architect-Übergabe; (c) **Register** — `make register-ausgang` grün
+  (`295 Eintraege, 84 ueber der Schwelle, 0 Befund(e)`), Stand-Zeile
+  `verkörpert` eindeutig, Zähler 4.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 

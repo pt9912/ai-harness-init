@@ -156,6 +156,7 @@ Fall-Sensor-Zug zugleich), und messbar färbt allein die Vorlauf-Hälfte — ein
 Auszug-Entziehung **nur** am Fall-Sensor-Zug (`run_case`-verify) färbt nichts, weil kein
 Prüfbereich der Suite die Anfrage-Variable am inneren Sensor-Zug liest; ein Sensor, der
 diese Zeile isoliert hält, existiert nicht (je Form der Review 6159ee88 F-1).
+· seit slice-mutate-cases-leakt-nicht-am-teillauf (Paarung (a) je §7 des Slices).
 
 **Der Beleg-Slot bleibt unberührt.** Der Slot trägt die Aussage „der letzte **volle** Lauf über
 diesem Prüfgegenstand war grün"; nur ein voller Lauf schreibt sie, nur ein voller Lauf löscht sie.
