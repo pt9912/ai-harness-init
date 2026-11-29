@@ -617,8 +617,10 @@ fi
 # Der A-CHECK-CARRIER — dasselbe Muster fuer das zweite Tor der Emission: die
 # a-check-Binary ist ein eigenes Werkzeug mit eigenem Pin (A_CHECK_IMAGE/
 # A_CHECK_DIGEST, make acheck-fetch), darum eine zweite Umgebung statt eines
-# Export-Namens. Die hexslice-Bootstraps unten haengen ihn an ihre
-# Bootstrap-Aufrufe und an die Arch-Gate-Zaehne; LEER laesst den Docker-Rueckfall
+# Export-Namens. Die hexslice-Stufen unten haengen ihn an ihre Bootstrap-Aufrufe,
+# ihre Arch-Gate-Zaehne und an die make-gates-Zuege der Stufen, deren Zielen
+# a-check-Formen traegt — die Umgebungs-Auswahl der emittierten a-check.mk-Ziele
+# liest ihn aus dem make-Zug, nicht selbst; LEER laesst den Docker-Rueckfall
 # (opt-in Weg, ADR-0109).
 acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
@@ -3232,7 +3234,7 @@ for rel in apps/pythonhexslice/src/app/hexagon/domain/example/greeting.py \
 	fi
 done
 pyhex_rc=0
-pyhex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || pyhex_rc=$?
+pyhex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || pyhex_rc=$?
 printf '%s\n' "$pyhex_out"
 if [ "$pyhex_rc" -ne 0 ]; then
 	if grep -qF -- 'wrong-direction: driven_adapters -> ports_outbound' <<<"$pyhex_out"; then
@@ -3445,7 +3447,7 @@ for rel in apps/csharphexslice/src/App/Hexagon/Domain/Example/Greeting.cs \
 	fi
 done
 cshex_rc=0
-cshex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cshex_rc=$?
+cshex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cshex_rc=$?
 printf '%s\n' "$cshex_out"
 if [ "$cshex_rc" -ne 0 ]; then
 	if grep -qF -- 'wrong-direction: driven_adapters -> ports_outbound' <<<"$cshex_out"; then
