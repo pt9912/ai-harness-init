@@ -55,8 +55,58 @@ func TestInventoryRows_SollTragtDenPinDesFragments(t *testing.T) {
 	if soll["golangci-lint"] != strings.TrimPrefix(pins["GOLANGCI_LINT_VERSION"], "v") {
 		t.Errorf("golangci-lint-Soll %q != Pin-Stelle %q", soll["golangci-lint"], pins["GOLANGCI_LINT_VERSION"])
 	}
-	if gen.InventoryRows("kotlin", version) != nil {
-		t.Errorf("nicht-Go-Sprachen tragen keine Zeilen (die Skelett-Gates stehen nicht am Host-Weg)")
+	if gen.InventoryRows("kotlin", version) == nil {
+		t.Errorf("die Nicht-Go-Sprachen tragen ihre Anwesenheits-Zeilen am Host-Weg (ADR-0109) — kotlin ohne Zeile")
+	}
+}
+
+// TestInventoryRows_NichtGoTraegtAnwesenheit haelt die Inventar-Zeilen der Nicht-Go-
+// Skeletts: je Toolchain-Weg die PATH-Probe (pruefform Anwesenheit, manifest:anwesend),
+// gepaart mit der Pin-Stelle des Fragments — der Pin legt dort die opt-in Image-Form
+// fest, nicht die Fassung der Host-Toolchain; ueber der Anwesenheits-Form pinnt keine
+// zweite Soll-Stelle. Die Zeilen haengen nicht an der Version (kein versteckter
+// Pin-Ableser): die Zeilen fuer zwei Versions-Werte tragen denselben Text.
+//
+// Rot-Zug: eine Zeile umbenennen (Fall 856) oder ihr Soll gegen eine abgeleitete
+// Form tauschen (Fall 857) -> der Test faellt.
+func TestInventoryRows_NichtGoTraegtAnwesenheit(t *testing.T) {
+	pins := map[string]string{
+		"cpp": "CXX_VERSION", "kotlin": "GRADLE_TAG", "java": "JAVA_GRADLE_TAG",
+		"python": "PYTHON_TAG", "csharp": "DOTNET_TAG",
+	}
+	werkzeuge := map[string][]string{
+		"cpp":    {"cmake", "clang-tidy"},
+		"kotlin": {"java", "gradle"},
+		"java":   {"java", "gradle"},
+		"python": {"python3", "ruff", "mypy", "pytest"},
+		"csharp": {"dotnet"},
+	}
+	for lang, pin := range pins {
+		frag, ferr := gen.CodeGateFragment(lang, ".", "9.9.9")
+		if ferr != nil {
+			t.Fatalf("CodeGateFragment(%s): %v", lang, ferr)
+		}
+		if !regexp.MustCompile(`(?m)^` + pin + ` \?=`).MatchString(frag) {
+			t.Errorf("das %s-Fragment traegt seine Pin-Stelle %s nicht", lang, pin)
+		}
+		zeilen := gen.InventoryRows(lang, "9.9.9")
+		gesehen := map[string]bool{}
+		for _, z := range zeilen {
+			name := z[:strings.Index(z, "|")]
+			spalten := strings.SplitN(z, "|", 5)
+			if spalten[3] != "manifest:anwesend" {
+				t.Errorf("%s-Zeile traegt Soll %q statt Anwesenheits-Form: %s", name, spalten[3], z)
+			}
+			gesehen[name] = true
+		}
+		for _, w := range werkzeuge[lang] {
+			if !gesehen[w] {
+				t.Errorf("%s traegt keine Anwesenheits-Zeile fuer %s", lang, w)
+			}
+		}
+		if strings.Join(gen.InventoryRows(lang, "1.2.3"), "\n") != strings.Join(zeilen, "\n") {
+			t.Errorf("%s-Zeilen haengen an der Version (kein versteckter Pin-Ableser)", lang)
+		}
 	}
 }
 

@@ -717,7 +717,7 @@ func TestRun_AddLangMixedRootCppFirst(t *testing.T) {
 	}
 	cppmk := readFile(t, filepath.Join(dir, filepath.FromSlash("harness/mk/cpp.mk")))
 	gomk := readFile(t, filepath.Join(dir, filepath.FromSlash("harness/mk/go.mk")))
-	if !strings.Contains(cppmk, "\ntest: ##") {
+	if !strings.Contains(cppmk, "\ntest: build ##") {
 		t.Errorf("das zuerst geschriebene cpp-Fragment soll die unscoped Rezepte tragen:\n%s", cppmk)
 	}
 	if !strings.Contains(gomk, "test: test-go") || strings.Contains(gomk, "\ntest: ##") {

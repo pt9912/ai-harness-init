@@ -268,20 +268,32 @@ RUN dotnet format --verify-no-changes --no-restore
 // kollidiert mit keinem Namen der Fragmente der anderen Sprachen. Recipe-Zeilen sind
 // TAB-eingerueckt.
 const csharpMkFragmentTmpl = `# harness/mk/csharp.mk — C#-Code-Gate-Fragment, generiert von ai-harness-init. Die
-# Gates sind Dockerfile-Stages (Docker-only); dieses Fragment haengt
-# lint/build/test an GATE_CHECKS, der Root-Aggregator faehrt sie via make gates.
+# C#-Gates fahren am Host mit dem PATH-Werkzeug (dotnet); die Fassung des SDKs traegt
+# die Umgebung (Inventar-Zeilen, Anwesenheits-Form), der Pin DOTNET_TAG legt die
+# opt-in Image-Form fest: test-image/lint-image/build-image, das Image tag-gepinnt im
+# Dockerfile. Die Restauration der Projekte traegt jede Rezept-Fassung implizit im
+# SDK-Lauf; die Image-Fassungen fuehren sie an der toolchain-Stage aus.
 DOTNET_TAG ?= {{DOTNET_TAG}}
 IMAGE ?= app
 
-.PHONY: test lint build
+.PHONY: test lint build test-image lint-image build-image
 
-test: ## C#-Tests (xunit, Dockerfile test-Stage) — Docker-only
+test: ## C#-Tests (xunit, dotnet test am Host) — IN gates (docker-los)
+	dotnet test
+
+lint: ## C#-Lint (dotnet format am Host) — IN gates (docker-los)
+	dotnet format --verify-no-changes
+
+build: ## C#-Build (dotnet build am Host) — IN gates (docker-los)
+	dotnet build -c Release
+
+test-image: ## C#-Tests (xunit, Dockerfile test-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target test -t $(IMAGE):test .
 
-lint: ## C#-Lint (dotnet format, Dockerfile lint-Stage) — Docker-only
+lint-image: ## C#-Lint (dotnet format, Dockerfile lint-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target lint -t $(IMAGE):lint .
 
-build: ## C#-Build (dotnet build, Dockerfile build-Stage) — Docker-only
+build-image: ## C#-Build (dotnet build, Dockerfile build-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target build -t $(IMAGE):build .
 
 GATE_CHECKS += lint build test
@@ -292,22 +304,32 @@ GATE_CHECKS += lint build test
 // GATE_CHECKS haengt die UNSCOPED Namen an (record-gates dedupliziert); die scoped Namen stehen
 // nicht daneben, sonst liefe der C#-Kontext in gates doppelt.
 const csharpMixedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — C#-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets, Build-Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
+# ai-harness-init. C#-Gates AM HOST mit dem PATH-Werkzeug (dotnet); modul-scoped
+# Targets, Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
 # traegt dieses Fragment die unscoped Ziele test/lint/build nur als Praezedenz-Erweiterung
 # ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer Regeln zusammen. Welches
-# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab.
+# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab. Der Pin
+# legt die opt-in Image-Form fest (die -image-Varianten, PIN unveraendert).
 DOTNET_TAG ?= {{DOTNET_TAG}}
 
-.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## C#-Tests Modul {{MODULE}} (xunit, test-Stage) — Docker-only
+test-{{MODULE}}: ## C#-Tests Modul {{MODULE}} (xunit, dotnet test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet test
+
+lint-{{MODULE}}: ## C#-Lint Modul {{MODULE}} (dotnet format am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet format --verify-no-changes
+
+build-{{MODULE}}: ## C#-Build Modul {{MODULE}} (dotnet build am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet build -c Release
+
+test-{{MODULE}}-image: ## C#-Tests Modul {{MODULE}} (xunit, test-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## C#-Lint Modul {{MODULE}} (dotnet format, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## C#-Lint Modul {{MODULE}} (dotnet format, lint-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## C#-Build Modul {{MODULE}} (dotnet build, build-Stage) — Docker-only
+build-{{MODULE}}-image: ## C#-Build Modul {{MODULE}} (dotnet build, build-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 test: test-{{MODULE}}
@@ -320,20 +342,30 @@ GATE_CHECKS += test lint build
 // csharpScopedMkFragmentTmpl — die MODUL-SCOPED Fassung fuer ein Mono-Repo-Submodul unter
 // {{CONTEXT}}: modul-scoped Targets (kollisionsfrei), Image-Tag inline der Modul-Name.
 const csharpScopedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — C#-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets (kollisionsfrei im Mono-Repo), Build-Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
-# der Root-Aggregator faehrt sie via make gates.
+# ai-harness-init. C#-Gates AM HOST mit dem PATH-Werkzeug (dotnet); modul-scoped
+# Targets (kollisionsfrei im Mono-Repo), Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
+# der Root-Aggregator faehrt sie via make gates. Der Pin legt die opt-in Image-Form
+# fest: die -image-Varianten, PIN unveraendert.
 DOTNET_TAG ?= {{DOTNET_TAG}}
 
-.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## C#-Tests Modul {{MODULE}} (xunit, test-Stage) — Docker-only
+test-{{MODULE}}: ## C#-Tests Modul {{MODULE}} (xunit, dotnet test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet test
+
+lint-{{MODULE}}: ## C#-Lint Modul {{MODULE}} (dotnet format am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet format --verify-no-changes
+
+build-{{MODULE}}: ## C#-Build Modul {{MODULE}} (dotnet build am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && dotnet build -c Release
+
+test-{{MODULE}}-image: ## C#-Tests Modul {{MODULE}} (xunit, test-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## C#-Lint Modul {{MODULE}} (dotnet format, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## C#-Lint Modul {{MODULE}} (dotnet format, lint-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## C#-Build Modul {{MODULE}} (dotnet build, build-Stage) — Docker-only
+build-{{MODULE}}-image: ## C#-Build Modul {{MODULE}} (dotnet build, build-Stage) — opt-in Image
 	docker build --build-arg DOTNET_TAG=$(DOTNET_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}

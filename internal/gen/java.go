@@ -197,20 +197,32 @@ RUN gradle --no-daemon checkstyleMain checkstyleTest
 // GRADLE_TAG: ein Kotlin-Fragment im selben Ziel setzt GRADLE_TAG ebenfalls mit `?=`, und
 // der erste gelesene Wert gaelte fuer beide Sprachen. Recipe-Zeilen sind TAB-eingerueckt.
 const javaMkFragmentTmpl = `# harness/mk/java.mk — Java-Code-Gate-Fragment, generiert von ai-harness-init. Die
-# Gates sind Dockerfile-Stages (Docker-only); dieses Fragment haengt
-# lint/build/test an GATE_CHECKS, der Root-Aggregator faehrt sie via make gates.
+# Java-Gates fahren am Host mit dem PATH-Werkzeug (gradle --no-daemon, die Toolchain
+# java+gradle am PATH, Inventar-Zeilen in Anwesenheits-Form); der Pin
+# JAVA_GRADLE_TAG legt die opt-in Image-Form fest: test-image/lint-image/build-image,
+# das Image tag-gepinnt im Dockerfile. Make ruft die drei Ziele im selben Projekt
+# parallel — gradle koordiniert gleichzeitige Laeufe ueber seine Datei-Sperren.
 JAVA_GRADLE_TAG ?= {{GRADLE_TAG}}
 IMAGE ?= app
 
-.PHONY: test lint build
+.PHONY: test lint build test-image lint-image build-image
 
-test: ## Java-Tests (gradle test, Dockerfile test-Stage) — Docker-only
+test: ## Java-Tests (gradle test am Host) — IN gates (docker-los)
+	gradle --no-daemon test
+
+lint: ## Java-Lint (Checkstyle am Host) — IN gates (docker-los)
+	gradle --no-daemon checkstyleMain checkstyleTest
+
+build: ## Java-Artefakt bauen (gradle assemble am Host) — IN gates (docker-los)
+	gradle --no-daemon assemble
+
+test-image: ## Java-Tests (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target test -t $(IMAGE):test .
 
-lint: ## Java-Lint (Checkstyle, Dockerfile lint-Stage) — Docker-only
+lint-image: ## Java-Lint (Checkstyle, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target lint -t $(IMAGE):lint .
 
-build: ## Java-Artefakt bauen (gradle assemble, Dockerfile build-Stage) — Docker-only
+build-image: ## Java-Artefakt bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target build -t $(IMAGE):build .
 
 GATE_CHECKS += lint build test
@@ -221,22 +233,32 @@ GATE_CHECKS += lint build test
 // GATE_CHECKS haengt die UNSCOPED Namen an (record-gates dedupliziert); die scoped Namen
 // stehen nicht daneben, sonst liefe der Java-Kontext in gates doppelt.
 const javaMixedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Java-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets, Build-Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
-# traegt dieses Fragment die unscoped Ziele test/lint/build nur als Praezedenz-Erweiterung
-# ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer Regeln zusammen. Welches
-# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab.
+# ai-harness-init. Java-Gates AM HOST mit dem PATH-Werkzeug (gradle --no-daemon);
+# modul-scoped Targets, Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root,
+# darum traegt dieses Fragment die unscoped Ziele test/lint/build nur als
+# Praezedenz-Erweiterung ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer
+# Regeln zusammen. Welches Fragment das eigene Rezept traegt, haengt vom Verlauf der
+# add-lang-Aufrufe ab. Der Pin legt die opt-in Image-Form fest (die -image-Varianten).
 JAVA_GRADLE_TAG ?= {{GRADLE_TAG}}
 
-.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Java-Tests Modul {{MODULE}} (gradle test, test-Stage) — Docker-only
+test-{{MODULE}}: ## Java-Tests Modul {{MODULE}} (gradle test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon test
+
+lint-{{MODULE}}: ## Java-Lint Modul {{MODULE}} (Checkstyle am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon checkstyleMain checkstyleTest
+
+build-{{MODULE}}: ## Java-Artefakt Modul {{MODULE}} bauen (gradle assemble am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon assemble
+
+test-{{MODULE}}-image: ## Java-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Java-Lint Modul {{MODULE}} (Checkstyle, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Java-Lint Modul {{MODULE}} (Checkstyle, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Java-Artefakt Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Java-Artefakt Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 test: test-{{MODULE}}
@@ -249,20 +271,30 @@ GATE_CHECKS += test lint build
 // javaScopedMkFragmentTmpl — die MODUL-SCOPED Fassung fuer ein Mono-Repo-Submodul unter
 // {{CONTEXT}}: modul-scoped Targets (kollisionsfrei), Image-Tag inline der Modul-Name.
 const javaScopedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Java-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets (kollisionsfrei im Mono-Repo), Build-Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
-# der Root-Aggregator faehrt sie via make gates.
+# ai-harness-init. Java-Gates AM HOST mit dem PATH-Werkzeug (gradle --no-daemon);
+# modul-scoped Targets (kollisionsfrei im Mono-Repo), Kontext {{CONTEXT}}. Haengt an
+# GATE_CHECKS, der Root-Aggregator faehrt sie via make gates. Der Pin legt die opt-in
+# Image-Form fest: die -image-Varianten, PIN unveraendert.
 JAVA_GRADLE_TAG ?= {{GRADLE_TAG}}
 
-.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Java-Tests Modul {{MODULE}} (gradle test, test-Stage) — Docker-only
+test-{{MODULE}}: ## Java-Tests Modul {{MODULE}} (gradle test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon test
+
+lint-{{MODULE}}: ## Java-Lint Modul {{MODULE}} (Checkstyle am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon checkstyleMain checkstyleTest
+
+build-{{MODULE}}: ## Java-Artefakt Modul {{MODULE}} bauen (gradle assemble am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon assemble
+
+test-{{MODULE}}-image: ## Java-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Java-Lint Modul {{MODULE}} (Checkstyle, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Java-Lint Modul {{MODULE}} (Checkstyle, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Java-Artefakt Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Java-Artefakt Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(JAVA_GRADLE_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}

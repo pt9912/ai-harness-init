@@ -163,20 +163,30 @@ RUN ruff check . && ruff format --check . && mypy
 // kollidiert mit keinem Namen der Fragmente der anderen Sprachen. Recipe-Zeilen sind
 // TAB-eingerueckt.
 const pythonMkFragmentTmpl = `# harness/mk/python.mk — Python-Code-Gate-Fragment, generiert von ai-harness-init. Die
-# Gates sind Dockerfile-Stages (Docker-only); dieses Fragment haengt
-# lint/build/test an GATE_CHECKS, der Root-Aggregator faehrt sie via make gates.
+# Python-Gates fahren am Host mit den PATH-Werkzeugen (python3, pytest, ruff, mypy;
+# Inventar-Zeilen in Anwesenheits-Form); der Pin PYTHON_TAG legt die opt-in
+# Image-Form fest: test-image/lint-image/build-image, das Image tag-gepinnt im Dockerfile.
 PYTHON_TAG ?= {{PYTHON_TAG}}
 IMAGE ?= app
 
-.PHONY: test lint build
+.PHONY: test lint build test-image lint-image build-image
 
-test: ## Python-Tests (pytest, Dockerfile test-Stage) — Docker-only
+test: ## Python-Tests (pytest am Host) — IN gates (docker-los)
+	python3 -m pytest
+
+lint: ## Python-Lint (ruff, mypy am Host) — IN gates (docker-los)
+	ruff check . && ruff format --check . && mypy
+
+build: ## Python-Syntaxpruefung (compileall am Host) — IN gates (docker-los)
+	python3 -m compileall -q src
+
+test-image: ## Python-Tests (pytest, Dockerfile test-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target test -t $(IMAGE):test .
 
-lint: ## Python-Lint (ruff, mypy, Dockerfile lint-Stage) — Docker-only
+lint-image: ## Python-Lint (ruff, mypy, Dockerfile lint-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target lint -t $(IMAGE):lint .
 
-build: ## Python-Syntaxpruefung (compileall, Dockerfile build-Stage) — Docker-only
+build-image: ## Python-Syntaxpruefung (Dockerfile build-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target build -t $(IMAGE):build .
 
 GATE_CHECKS += lint build test
@@ -187,22 +197,32 @@ GATE_CHECKS += lint build test
 // Rezept. GATE_CHECKS haengt die UNSCOPED Namen an (record-gates dedupliziert); die scoped
 // Namen stehen nicht daneben, sonst liefe der Python-Kontext in gates doppelt.
 const pythonMixedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Python-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets, Build-Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
+# ai-harness-init. Python-Gates AM HOST mit den PATH-Werkzeugen; modul-scoped
+# Targets, Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
 # traegt dieses Fragment die unscoped Ziele test/lint/build nur als Praezedenz-Erweiterung
 # ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer Regeln zusammen. Welches
-# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab.
+# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab. Der Pin
+# legt die opt-in Image-Form fest (die -image-Varianten, PIN unveraendert).
 PYTHON_TAG ?= {{PYTHON_TAG}}
 
-.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Python-Tests Modul {{MODULE}} (pytest, test-Stage) — Docker-only
+test-{{MODULE}}: ## Python-Tests Modul {{MODULE}} (pytest am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && python3 -m pytest
+
+lint-{{MODULE}}: ## Python-Lint Modul {{MODULE}} (ruff, mypy am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && ruff check . && ruff format --check . && mypy
+
+build-{{MODULE}}: ## Python-Syntaxpruefung Modul {{MODULE}} (compileall am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && python3 -m compileall -q src
+
+test-{{MODULE}}-image: ## Python-Tests Modul {{MODULE}} (pytest, test-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Python-Lint Modul {{MODULE}} (ruff, mypy, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Python-Lint Modul {{MODULE}} (ruff, mypy, lint-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Python-Syntaxpruefung Modul {{MODULE}} (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Python-Syntaxpruefung Modul {{MODULE}} (build-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 test: test-{{MODULE}}
@@ -215,20 +235,30 @@ GATE_CHECKS += test lint build
 // pythonScopedMkFragmentTmpl — die MODUL-SCOPED Fassung fuer ein Mono-Repo-Submodul unter
 // {{CONTEXT}}: modul-scoped Targets (kollisionsfrei), Image-Tag inline der Modul-Name.
 const pythonScopedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Python-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets (kollisionsfrei im Mono-Repo), Build-Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
-# der Root-Aggregator faehrt sie via make gates.
+# ai-harness-init. Python-Gates AM HOST mit den PATH-Werkzeugen; modul-scoped
+# Targets (kollisionsfrei im Mono-Repo), Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
+# der Root-Aggregator faehrt sie via make gates. Der Pin legt die opt-in Image-Form
+# fest: die -image-Varianten, PIN unveraendert.
 PYTHON_TAG ?= {{PYTHON_TAG}}
 
-.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Python-Tests Modul {{MODULE}} (pytest, test-Stage) — Docker-only
+test-{{MODULE}}: ## Python-Tests Modul {{MODULE}} (pytest am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && python3 -m pytest
+
+lint-{{MODULE}}: ## Python-Lint Modul {{MODULE}} (ruff, mypy am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && ruff check . && ruff format --check . && mypy
+
+build-{{MODULE}}: ## Python-Syntaxpruefung Modul {{MODULE}} (compileall am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && python3 -m compileall -q src
+
+test-{{MODULE}}-image: ## Python-Tests Modul {{MODULE}} (pytest, test-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Python-Lint Modul {{MODULE}} (ruff, mypy, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Python-Lint Modul {{MODULE}} (ruff, mypy, lint-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Python-Syntaxpruefung Modul {{MODULE}} (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Python-Syntaxpruefung Modul {{MODULE}} (build-Stage) — opt-in Image
 	docker build --build-arg PYTHON_TAG=$(PYTHON_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}

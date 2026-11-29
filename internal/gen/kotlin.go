@@ -167,20 +167,32 @@ RUN gradle --no-daemon detekt
 // kotlinMkFragmentTmpl — das Kotlin-Code-Gate-Fragment (harness/mk/kotlin.mk): lint/build/test
 // als Dockerfile-Stages, an GATE_CHECKS gehaengt. Recipe-Zeilen sind TAB-eingerueckt.
 const kotlinMkFragmentTmpl = `# harness/mk/kotlin.mk — Kotlin-Code-Gate-Fragment, generiert von ai-harness-init. Die
-# Gates sind Dockerfile-Stages (Docker-only); dieses Fragment haengt
-# lint/build/test an GATE_CHECKS, der Root-Aggregator faehrt sie via make gates.
+# Kotlin-Gates fahren am Host mit dem PATH-Werkzeug (gradle --no-daemon, die Toolchain
+# java+gradle am PATH, Inventar-Zeilen in Anwesenheits-Form); der Pin
+# legt die opt-in Image-Form fest: test-image/lint-image/build-image, das Image
+# tag-gepinnt im Dockerfile. Make ruft die drei Ziele im selben Projekt parallel —
+# gradle koordiniert gleichzeitige Laeufe ueber seine Datei-Sperren.
 GRADLE_TAG ?= {{GRADLE_TAG}}
 IMAGE ?= app
 
-.PHONY: test lint build
+.PHONY: test lint build test-image lint-image build-image
 
-test: ## Kotlin-Tests (gradle test, Dockerfile test-Stage) — Docker-only
+test: ## Kotlin-Tests (gradle test am Host) — IN gates (docker-los)
+	gradle --no-daemon test
+
+lint: ## Kotlin-Lint (detekt am Host) — IN gates (docker-los)
+	gradle --no-daemon detekt
+
+build: ## Kotlin-Artefakt bauen (gradle assemble am Host) — IN gates (docker-los)
+	gradle --no-daemon assemble
+
+test-image: ## Kotlin-Tests (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target test -t $(IMAGE):test .
 
-lint: ## Kotlin-Lint (detekt, Dockerfile lint-Stage) — Docker-only
+lint-image: ## Kotlin-Lint (detekt, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target lint -t $(IMAGE):lint .
 
-build: ## Kotlin-Artefakt bauen (gradle assemble, Dockerfile build-Stage) — Docker-only
+build-image: ## Kotlin-Artefakt bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target build -t $(IMAGE):build .
 
 GATE_CHECKS += lint build test
@@ -191,22 +203,32 @@ GATE_CHECKS += lint build test
 // Rezept. GATE_CHECKS haengt die UNSCOPED Namen an (record-gates dedupliziert); die scoped
 // Namen stehen nicht daneben, sonst liefe der Kotlin-Kontext in gates doppelt.
 const kotlinMixedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Kotlin-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets, Build-Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
-# traegt dieses Fragment die unscoped Ziele test/lint/build nur als Praezedenz-Erweiterung
-# ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer Regeln zusammen. Welches
-# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab.
+# ai-harness-init. Kotlin-Gates AM HOST mit dem PATH-Werkzeug (gradle --no-daemon);
+# modul-scoped Targets, Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root,
+# darum traegt dieses Fragment die unscoped Ziele test/lint/build nur als
+# Praezedenz-Erweiterung ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer
+# Regeln zusammen. Welches Fragment das eigene Rezept traegt, haengt vom Verlauf der
+# add-lang-Aufrufe ab. Der Pin legt die opt-in Image-Form fest (die -image-Varianten).
 GRADLE_TAG ?= {{GRADLE_TAG}}
 
-.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Kotlin-Tests Modul {{MODULE}} (gradle test, test-Stage) — Docker-only
+test-{{MODULE}}: ## Kotlin-Tests Modul {{MODULE}} (gradle test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon test
+
+lint-{{MODULE}}: ## Kotlin-Lint Modul {{MODULE}} (detekt am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon detekt
+
+build-{{MODULE}}: ## Kotlin-Artefakt Modul {{MODULE}} bauen (gradle assemble am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon assemble
+
+test-{{MODULE}}-image: ## Kotlin-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Kotlin-Lint Modul {{MODULE}} (detekt, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Kotlin-Lint Modul {{MODULE}} (detekt, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Kotlin-Artefakt Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Kotlin-Artefakt Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 test: test-{{MODULE}}
@@ -219,20 +241,30 @@ GATE_CHECKS += test lint build
 // kotlinScopedMkFragmentTmpl — die MODUL-SCOPED Fassung fuer ein Mono-Repo-Submodul unter
 // {{CONTEXT}}: modul-scoped Targets (kollisionsfrei), Image-Tag inline der Modul-Name.
 const kotlinScopedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — Kotlin-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets (kollisionsfrei im Mono-Repo), Build-Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
-# der Root-Aggregator faehrt sie via make gates.
+# ai-harness-init. Kotlin-Gates AM HOST mit dem PATH-Werkzeug (gradle --no-daemon);
+# modul-scoped Targets (kollisionsfrei im Mono-Repo), Kontext {{CONTEXT}}. Haengt an
+# GATE_CHECKS, der Root-Aggregator faehrt sie via make gates. Der Pin legt die opt-in
+# Image-Form fest: die -image-Varianten, PIN unveraendert.
 GRADLE_TAG ?= {{GRADLE_TAG}}
 
-.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## Kotlin-Tests Modul {{MODULE}} (gradle test, test-Stage) — Docker-only
+test-{{MODULE}}: ## Kotlin-Tests Modul {{MODULE}} (gradle test am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon test
+
+lint-{{MODULE}}: ## Kotlin-Lint Modul {{MODULE}} (detekt am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon detekt
+
+build-{{MODULE}}: ## Kotlin-Artefakt Modul {{MODULE}} bauen (gradle assemble am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && gradle --no-daemon assemble
+
+test-{{MODULE}}-image: ## Kotlin-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## Kotlin-Lint Modul {{MODULE}} (detekt, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## Kotlin-Lint Modul {{MODULE}} (detekt, lint-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## Kotlin-Artefakt Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## Kotlin-Artefakt Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg GRADLE_TAG=$(GRADLE_TAG) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}

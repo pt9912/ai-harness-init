@@ -662,20 +662,33 @@ RUN clang-tidy --warnings-as-errors='*' -p build src/main.cpp
 // cppMkFragmentTmpl — das C++-Code-Gate-Fragment (harness/mk/cpp.mk): lint/build/test als
 // Dockerfile-Stages, an GATE_CHECKS gehaengt. Recipe-Zeilen sind TAB-eingerueckt.
 const cppMkFragmentTmpl = `# harness/mk/cpp.mk — C++-Code-Gate-Fragment, generiert von ai-harness-init. Die
-# Gates sind Dockerfile-Stages (Docker-only); dieses Fragment haengt
-# lint/build/test an GATE_CHECKS, der Root-Aggregator faehrt sie via make gates.
+# C++-Gates fahren am Host mit der PATH-Toolchain (cmake/ctest, clang-tidy); die Fassung
+# der Toolchain traegt die Umgebung (Inventar-Zeilen, Anwesenheits-Form). Der Pin
+# CXX_VERSION legt die opt-in Image-Form fest: test-image/lint-image/build-image, das
+# Image tag-gepinnt im Dockerfile. ctest und clang-tidy lesen die CMake-Ausgaben
+# (compile_commands.json) — die beiden Ziele bauen die Uebersetzungseinheit darum als
+# Prereq-Zug ueber build vor.
 CXX_VERSION ?= {{CXX_VERSION}}
 IMAGE ?= app
 
-.PHONY: test lint build
+.PHONY: test lint build test-image lint-image build-image
 
-test: ## C++-Tests (ctest, Dockerfile test-Stage) — Docker-only
+test: build ## C++-Tests (ctest am Host) — IN gates (docker-los)
+	ctest --test-dir build --output-on-failure
+
+lint: build ## C++-Lint (clang-tidy am Host) — IN gates (docker-los)
+	clang-tidy --warnings-as-errors='*' -p build src/main.cpp
+
+build: ## C++-Binary bauen (cmake am Host) — IN gates (docker-los)
+	cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build build --parallel
+
+test-image: ## C++-Tests (ctest, Dockerfile test-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target test -t $(IMAGE):test .
 
-lint: ## C++-Lint (clang-tidy, Dockerfile lint-Stage) — Docker-only
+lint-image: ## C++-Lint (clang-tidy, Dockerfile lint-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target lint -t $(IMAGE):lint .
 
-build: ## C++-Binary bauen (Dockerfile build-Stage) — Docker-only
+build-image: ## C++-Binary bauen (Dockerfile build-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target build -t $(IMAGE):build .
 
 GATE_CHECKS += lint build test
@@ -691,22 +704,32 @@ GATE_CHECKS += lint build test
 // GATE_CHECKS haengt die UNSCOPED Namen an (record-gates dedupliziert Praezedenz-Listen);
 // die scoped Namen stehen NICHT daneben — sonst liefe der C++-Kontext in gates doppelt.
 const cppMixedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — C++-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets, Build-Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
+# ai-harness-init. C++-Gates AM HOST mit der PATH-Toolchain; modul-scoped
+# Targets, Kontext {{CONTEXT}} — ein zweites Sprach-Fragment liegt am Root, darum
 # traegt dieses Fragment die unscoped Ziele test/lint/build nur als Praezedenz-Erweiterung
 # ohne eigenes Rezept: make haengt Praezedenz-Listen mehrerer Regeln zusammen. Welches
-# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab.
+# Fragment das eigene Rezept traegt, haengt vom Verlauf der add-lang-Aufrufe ab. Der Pin
+# CXX_VERSION legt die opt-in Image-Form fest (die -image-Varianten, PIN unveraendert).
 CXX_VERSION ?= {{CXX_VERSION}}
 
-.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test lint build test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## C++-Tests Modul {{MODULE}} (ctest, test-Stage) — Docker-only
+test-{{MODULE}}: build-{{MODULE}} ## C++-Tests Modul {{MODULE}} (ctest am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && ctest --test-dir build --output-on-failure
+
+lint-{{MODULE}}: build-{{MODULE}} ## C++-Lint Modul {{MODULE}} (clang-tidy am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && clang-tidy --warnings-as-errors='*' -p build src/main.cpp
+
+build-{{MODULE}}: ## C++-Binary Modul {{MODULE}} bauen (cmake am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build build --parallel
+
+test-{{MODULE}}-image: ## C++-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## C++-Lint Modul {{MODULE}} (clang-tidy, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## C++-Lint Modul {{MODULE}} (lint-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## C++-Binary Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## C++-Binary Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 test: test-{{MODULE}}
@@ -720,20 +743,32 @@ GATE_CHECKS += test lint build
 // {{CONTEXT}}: modul-scoped Targets (kollisionsfrei), Build-Kontext {{CONTEXT}}, Image-Tag
 // inline der Modul-Name. Recipe-Zeilen sind TAB-eingerueckt.
 const cppScopedMkFragmentTmpl = `# harness/mk/{{MODULE}}.mk — C++-Code-Gate-Fragment (Modul {{MODULE}}), generiert von
-# ai-harness-init. Gates als Dockerfile-Stages (Docker-only); modul-scoped
-# Targets (kollisionsfrei im Mono-Repo), Build-Kontext {{CONTEXT}}. Haengt an GATE_CHECKS,
-# der Root-Aggregator faehrt sie via make gates.
+# ai-harness-init. C++-Gates AM HOST mit der PATH-Toolchain; modul-scoped Targets
+# (kollisionsfrei im Mono-Repo), Kontext {{CONTEXT}}. Haengt an GATE_CHECKS, der
+# Root-Aggregator faehrt sie via make gates. Der Pin CXX_VERSION legt die opt-in
+# Image-Form fest: die -image-Varianten, PIN unveraendert. ctest und clang-tidy lesen
+# die CMake-Ausgaben (compile_commands.json) — die beiden Ziele bauen die
+# Uebersetzungseinheit darum als Prereq-Zug ueber build-{{MODULE}} vor.
 CXX_VERSION ?= {{CXX_VERSION}}
 
-.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}}
+.PHONY: test-{{MODULE}} lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}-image lint-{{MODULE}}-image build-{{MODULE}}-image
 
-test-{{MODULE}}: ## C++-Tests Modul {{MODULE}} (test-Stage) — Docker-only
+test-{{MODULE}}: build-{{MODULE}} ## C++-Tests Modul {{MODULE}} (ctest am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && ctest --test-dir build --output-on-failure
+
+lint-{{MODULE}}: build-{{MODULE}} ## C++-Lint Modul {{MODULE}} (clang-tidy am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && clang-tidy --warnings-as-errors='*' -p build src/main.cpp
+
+build-{{MODULE}}: ## C++-Binary Modul {{MODULE}} bauen (cmake am Host) — IN gates (docker-los)
+	cd {{CONTEXT}} && cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build build --parallel
+
+test-{{MODULE}}-image: ## C++-Tests Modul {{MODULE}} (test-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target test -t {{MODULE}}:test {{CONTEXT}}
 
-lint-{{MODULE}}: ## C++-Lint Modul {{MODULE}} (clang-tidy, lint-Stage) — Docker-only
+lint-{{MODULE}}-image: ## C++-Lint Modul {{MODULE}} (lint-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target lint -t {{MODULE}}:lint {{CONTEXT}}
 
-build-{{MODULE}}: ## C++-Binary Modul {{MODULE}} bauen (build-Stage) — Docker-only
+build-{{MODULE}}-image: ## C++-Binary Modul {{MODULE}} bauen (build-Stage) — opt-in Image
 	docker build --build-arg CXX_VERSION=$(CXX_VERSION) --target build -t {{MODULE}}:build {{CONTEXT}}
 
 GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}
