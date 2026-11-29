@@ -28,19 +28,26 @@ if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
 	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
 fi
 
-# JVM im Gate-Fenster VORN (Wegwerf-Shell, kein Anspruch — der detekt-Gate des
-# kotlin-Skeletts nimmt jvmTarget vom JVM des PATH-Werkzeugs und verweigert Werte
-# über 22; ein brew-openjdk-Zustand bricht den Kotlin-Gate, obgleich die
-# Mindestform der ci-runner-Form trägt). openjdk@21 an $HOME/.local/bin vorn:
-if command -v brew >/dev/null && ! [ -e "$HOME/.local/bin/jdk21/bin/java" ]; then
+# JVM im Gate-Fenster NUR IM WEGWERF-SHELL-RUF (kein Zustand, kein PATH-Zug
+# außerhalb dieses Prozesses): der detekt-Gate des kotlin-Skeletts nimmt jvmTarget
+# vom JVM des PATH-Werkzeugs und verweigert Werte über 22; ein brew-openjdk-27-
+# Zustand bricht den Kotlin-Gate, obgleich die Mindestform der ci-runner-Form
+# trägt. Der Aufrufer sourced .viper.sh und fährt full-smoke im selben Wegwerf-Ruf
+# (bash -c 'source .viper.sh && make full-smoke'). Keg-Form je Plattform:
+# linuxbrew unter opt/openjdk@21, macOS brew unter libexec/openjdk.jdk.
+if command -v brew >/dev/null && ! brew list --formula openjdk@21 >/dev/null 2>&1; then
 	brew install -y openjdk@21 2>/dev/null || sudo brew install -y openjdk@21
-	jdk21_prefix="$(brew --prefix openjdk@21 2>/dev/null)"
-	if [ -n "$jdk21_prefix" ] && [ -e "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home/bin/java" ]; then
-		ln -fnTs "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home" "$HOME/.local/bin/jdk21"
-	fi
 fi
-if [ -e "$HOME/.local/bin/jdk21/bin/java" ]; then
-	export JAVA_HOME="$HOME/.local/bin/jdk21"
+jdk21_home=""
+jdk21_prefix="$(brew --prefix openjdk@21 2>/dev/null)"
+for jdk21_candidate in "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home" "$jdk21_prefix"; do
+	if [ -n "$jdk21_prefix" ] && [ -e "$jdk21_candidate/bin/java" ]; then
+		jdk21_home="$jdk21_candidate"
+		break
+	fi
+done
+if [ -n "$jdk21_home" ]; then
+	export JAVA_HOME="$jdk21_home"
 	PATH="$JAVA_HOME/bin:$PATH"
 	export PATH
 fi
