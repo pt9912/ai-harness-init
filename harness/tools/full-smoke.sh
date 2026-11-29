@@ -22,10 +22,8 @@
 # DCHECK_CARRIER an ihre Rezept-fuehrenden make-Aufrufe — und der docker-Lauf bleibt
 # Rueffall am opt-in Weg. Am daemon-losen Host ist der hexslice-Trakt getragen: die
 # Bootstraps (a-check --print-mk) und die Arch-Gate-Zaehne fahren am a-check-Carrier
-# (A_CHECK_CARRIER, make acheck-fetch). Die verbleibenden Abbruch-Punkte sind die
-# Docker-Builds der Code-Gates des Mono-Repos (Sprach- und Modul-Gates; die
-# Inventar-Ableitung der Emission liefert je Sprach-Skelett nil) und das
-# tool-generierte a-check.mk des Modul-Roots.
+# (A_CHECK_CARRIER, make acheck-fetch), und die Adaption haengt dem tool-generierten
+# a-check.mk des Modul-Roots dieselbe Ablage-Auswahl an (AdaptArchMK).
 # DIE ARCHIV-LESEPROBE (`archiv_gueltig`) ist es
 # nicht mehr: sie liest am Host durch das Traeger-Unterkommando `archive-lesen` (Traeger
 # aus `make host-bin`) — das Inventar traegt kein `unzip`, und der docker-Lauf der

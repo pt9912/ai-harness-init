@@ -2,6 +2,7 @@ package emit
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -50,6 +51,33 @@ const archAdopterHeader = "# a-check.mk — Architektur-Gate via a-check. Emitti
 // dann auf ein undefiniertes Target („No rule to make target"). Der Override und das
 // Gate wuerden sich gegenseitig ausschliessen, in den beiden Zweigen sogar
 // gegensaetzlich. Ein eigener Sentinel entkoppelt beides.
+// archLaufScan und archLaufGraph sind die Rezept-Vorbereitungen, mit denen die
+// `a-check --print-mk`-Ausgabe ihrer zwei Targets ansetzt (Fassung v0.23.2). Die
+// Adaption ersetzt sie durch $(A_CHECK_RUN) / $(A_CHECK_RUN_GRAPH); der Grip bricht ab,
+// wenn die Ausgabe in dieser Form keine Rezepte mehr traegt.
+const (
+	archLaufScan = `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) /src`
+	archLaufGraph = `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) --print-graph /src`
+)
+
+// archCarrierBlock haengt dem Root-Tor dieselbe Ablage-Auswahl an, die das
+// modul-scoped Fragment und die d-check-Emission tragen: die Rezepte fahren am
+// Carrier, wenn die Ablage liegt (make acheck-fetch); sonst bleibt der docker-Lauf
+// der Rueffall am opt-in Weg. Beide Formen lesen denselben Pin (A_CHECK_IMAGE).
+const archCarrierBlock = "# Host-Carrier-Weg: die Rezepte fahren $(A_CHECK_RUN) und $(A_CHECK_RUN_GRAPH) —\n" +
+	"# die gefetchte a-check-Binary (make acheck-fetch legt die Ablage ab) faehrt am\n" +
+	"# Host, wenn sie liegt; sonst bleibt der docker-Lauf der Rueffall am opt-in Weg.\n" +
+	"# Beide Formen lesen denselben Pin (A_CHECK_IMAGE).\n" +
+	"A_CHECK_CARRIER ?= .harness/state/bin/a-check\n" +
+	"\n" +
+	"ifeq ($(wildcard $(A_CHECK_CARRIER)),)\n" +
+	"A_CHECK_RUN = " + archLaufScan + "\n" +
+	"A_CHECK_RUN_GRAPH = " + archLaufGraph + "\n" +
+	"else\n" +
+	"A_CHECK_RUN = \"$(A_CHECK_CARRIER)\" \"$(CURDIR)\"\n" +
+	"A_CHECK_RUN_GRAPH = \"$(A_CHECK_CARRIER)\" --print-graph \"$(CURDIR)\"\n" +
+	"endif\n"
+
 const archIncludeSentinel = "ARCH_GATE_MK_INCLUDED"
 
 // ArchGateMkPath ist der Zielpfad des Arch-Gate-Fragments eines Moduls — modul-scoped
@@ -104,9 +132,10 @@ func ArchGateMk(modul, path string) string {
 		"# ihre Besorgung emittiert bei, der a-check-Seite nicht; die Binary kommt von\n" +
 		"# aussen (make acheck-fetch im Ziel oder Umgebung) oder der Lauf faellt auf\n" +
 		"# das Bild zurueck.\n" +
-		"# Das TOOL-generierte a-check.mk (Modul-Root, Target a-check) bleibt mit seinen\n" +
-		"# $(DOCKER)-Rezepten am opt-in Weg — die Adaption haengt nur den Pin um; der\n" +
-		"# Carrier-Weg traegt hier das modul-scoped Target.\n" +
+		"# Das TOOL-generierte a-check.mk (Modul-Root, Target a-check) wird in der\n" +
+		"# Adaption auf dieselbe Ablage-Auswahl umgehaengt (AdaptArchMK) — dieselbe Form\n" +
+		"# wie hier; der Carrier-Weg traegt beide Tore, der docker-Lauf bleibt der\n" +
+		"# Rueffall am opt-in Weg.\n" +
 		"A_CHECK_CARRIER ?= .harness/state/bin/a-check\n" +
 		"\nifeq ($(wildcard $(A_CHECK_CARRIER)),)\n" +
 		runVar + " = docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src\n" +
@@ -174,6 +203,25 @@ func AdaptArchMK(raw []byte, ref string) ([]byte, error) {
 	body = anchor + " " + ref + body[nl:]
 	if !strings.Contains(body, anchor+" "+ref+"\n") {
 		return nil, fmt.Errorf("pinnen von A_CHECK_IMAGE auf %s fehlgeschlagen (--print-mk-format geaendert?)", ref)
+	}
+	// Host-Carrier-Weg am ROOT-Tor (wie die d-check-Adaption): die zwei Rezepte
+	// fahren die Auswahl-Variablen, archCarrierBlock haengt die Ablage-Auswahl an
+	// (Carrier, wenn sie liegt; docker-Rueckfall am opt-in Weg, ADR-0109). Ein
+	// Rezept, das der Ersatz uebrig laesst, ist eine geaenderte --print-mk-Form —
+	// hart abbrechen statt ein Fragment zu emittieren, dessen Rezepte am Daemon
+	// haetten.
+	if strings.Count(body, archLaufScan) == 0 && strings.Count(body, archLaufGraph) == 0 {
+		return nil, fmt.Errorf("carrier-lauf-ersatz schlug fehl: die --print-mk-ausgabe traegt kein a-check-Rezept in der erwarteten Form (--print-mk-format geaendert?)")
+	}
+	body = strings.Replace(body, archLaufScan, "$(A_CHECK_RUN)", 1)
+	body = strings.Replace(body, archLaufGraph, "$(A_CHECK_RUN_GRAPH)", 1)
+	// Die Block-Einsetzung haengt an einem .PHONY-Tag als Anker, wie die d-check-Adaption.
+	if !strings.Contains(body, "\n.PHONY:") {
+		return nil, errors.New("einsatz des arch-carrier-blocks schlug fehl: die --print-mk-ausgabe traegt kein .PHONY-Tag (--print-mk-format geaendert?)")
+	}
+	body = strings.Replace(body, "\n.PHONY:", "\n"+archCarrierBlock+"\n.PHONY:", 1)
+	if !strings.Contains(body, archCarrierBlock) {
+		return nil, errors.New("einsatz des arch-carrier-blocks schlug fehl (--print-mk-format geaendert?)")
 	}
 	return []byte(archAdopterHeader + streicheFremdeKennungen(body)), nil
 }
