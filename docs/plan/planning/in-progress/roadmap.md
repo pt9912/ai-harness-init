@@ -27,8 +27,9 @@ und [slice-stamp-records-konsum-v1](../done/slice-stamp-records-konsum-v1.md);
 welle-ohne-docker-Slices liegen in `done/` — das Wellen-Closure-Log steht in
 [Abgeschlossene Wellen](#abgeschlossene-wellen).
 
-Kein Slice in `in-progress/` — der Ruhe-Marker trägt den Zustand:
-Nichts in Arbeit.
+In `in-progress/`: [`slice-wave-kennungs-mechanik-v1`](../in-progress/slice-wave-kennungs-mechanik-v1.md)
+(Zweig slice-wave-kennungs-mechanik-v1; [`README.md`](../../../harness/README.md) §Minimal
+agent workflow — der `git mv` landet auf dem Hauptzweig).
 
 ## Nächste Wellen
 
