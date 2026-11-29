@@ -14,5 +14,5 @@
 # der Fahr-Phase rot. Anlage misst jeden sed-Anker gegen den Quell-Bestand
 # (MR-071: jede der beiden Zeilen steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's,\[ "$WAECHTER" != "narrow_sensor" \] \&\&,true \&\&,' harness/tools/mutate-keys.sh
-sed -i 's,klasse="$(klasse_check "$WAECHTER")",klasse="test",' harness/tools/mutate-keys.sh
+sed -i "s,\[ \"\$WAECHTER\" != \"narrow_sensor\" \] \&\&,true \&\&," harness/tools/mutate-keys.sh
+sed -i "s,klasse=\"\$(klasse_check \"\$WAECHTER\")\",klasse=\"test\"," harness/tools/mutate-keys.sh

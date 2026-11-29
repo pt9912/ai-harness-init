@@ -12,4 +12,4 @@
 # fall-Zeile rot. Anlage misst den sed-Anker gegen den Quell-Bestand (MR-071:
 # die Zeile steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's,\[ "$f_name" = "$FALL_STAMM" \] || return 1,: ,' harness/tools/mutate-keys.sh
+sed -i "s,\[ \"\$f_name\" = \"\$FALL_STAMM\" \] || return 1,: ," harness/tools/mutate-keys.sh

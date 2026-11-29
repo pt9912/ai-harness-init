@@ -12,4 +12,4 @@
 # rot. Anlage misst den sed-Anker gegen den Quell-Bestand (MR-071: die Zeile
 # rm -f "$out" steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's,rm -f "\$out",: ,' harness/tools/mutate.sh
+sed -i "s,rm -f \"\$out\",: ," harness/tools/mutate.sh
