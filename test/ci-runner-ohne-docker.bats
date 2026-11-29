@@ -21,6 +21,14 @@
 #   - Fällt die Umstellung des Tag-Workflows am Host-Bau (release.yml verliert
 #     seinen release-artifacts-host-Aufruf oder sein ci-runner-setup), färbt der
 #     Fall "releasegrenze" rot (ADR-0115 Festlegung 1).
+#   - Fällt die JVM-Mindestform im java-Zug (default-jdk-headless statt
+#     openjdk-21-jdk-headless, das 21-bin-Verzeichnis verliert den Vor-Zug am
+#     PATH oder die fail-closed-Prüfform), färbt der Fall "jvm21" rot.
+#
+# GRENZE jvm21: die Fälle lesen den Skript-Text (das Skript kennt keinen
+# hermetischen Ausführ-Zug über apt und sudo). Die Wirkung am Runner — der PATH
+# trägt JDK 21 vor dem JDK-17-Vorbestand, `java -version` liest die Mindestform —
+# trägt der reale CI-Lauf (full-smoke, die Java-Stufen), nicht dieser Fall.
 #
 # GRENZE: die Prüfung liest die Form (Zeilenpositionen der make-Aufrufe in den
 # Job-Körpern), nicht die YAML-Semantik — ein Job-Kopf, der die 2-Spalten-Einrückung
@@ -153,4 +161,33 @@ soll_anker() {
 		|| { echo "release.yml verliert den release-artifacts-host-Aufruf" >&2; return 1; }
 	treffer="$(sed 's/#.*//' "$WF/release.yml" | grep -c 'ci-runner-setup' || true)"
 	[ "$treffer" -ge 1 ] || { echo "release.yml faehrt kein ci-runner-setup" >&2; return 1; }
+}
+
+@test "ci-runner-setup.sh: der java-Zug trägt die JVM-Mindestform 21 und nennt openjdk-21-jdk-headless (Form jvm21)" {
+	local skript="$REPO/harness/tools/ci-runner-setup.sh" code
+	code="$(sed 's/#.*//' "$skript")"
+	grep -q 'JVM_SOLL=21' <<<"$code" \
+		|| { echo "keine JVM-Mindestform 21" >&2; return 1; }
+	grep -q '"openjdk-\${JVM_SOLL}-jdk-headless"' <<<"$code" \
+		|| { echo "der Install nennt nicht openjdk-21-jdk-headless" >&2; return 1; }
+	if grep -nq 'default-jdk-headless' <<<"$code"; then
+		grep -n 'default-jdk-headless' <<<"$code" >&2
+		echo "der Install trägt default-jdk-headless (folgt dem JDK-17-Vorbestand, statt ihn zu heben)" >&2
+		return 1
+	fi
+}
+
+@test "ci-runner-setup.sh: das 21-bin-Verzeichnis setzt sich vorn am PATH, die Prüfform fällt fail-closed (Form jvm21)" {
+	local skript="$REPO/harness/tools/ci-runner-setup.sh" code
+	code="$(sed 's/#.*//' "$skript")"
+	grep -q '"\$jvm21_bin" >> "\$GITHUB_PATH"' <<<"$code" \
+		|| { echo "das 21-bin-Verzeichnis reist nicht an \$GITHUB_PATH" >&2; return 1; }
+	grep -q 'PATH="\$jvm21_bin:\$PATH"' <<<"$code" \
+		|| { echo "das 21-bin-Verzeichnis trägt den Vor-Zug nicht an den PATH dieses Laufs" >&2; return 1; }
+	grep -q 'java -version' <<<"$code" \
+		|| { echo "die Prüfform liest kein java -version" >&2; return 1; }
+	grep -q -- '-lt "\$JVM_SOLL"' <<<"$code" \
+		|| { echo "die Prüfform misst nicht gegen die Mindestform" >&2; return 1; }
+	grep -q 'traegt nach dem Install keine JVM' <<<"$code" \
+		|| { echo "kein fail-closed-Abbruch, wenn der Install kein JVM der Mindestform trägt" >&2; return 1; }
 }

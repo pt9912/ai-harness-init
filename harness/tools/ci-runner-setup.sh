@@ -27,6 +27,19 @@
 # (Runner-Sudo), actionlint über brew — das Ubuntu-Repo trägt das Paket nicht, der
 # homebrew-core schon, und die gepinnten GitHub-Runner tragen Linuxbrew
 # voreinstalliert am PATH.
+#
+# GRENZE JVM. Die Fassungs-Schwelle steht hier, nicht im Inventar:
+# die Inventar-Zeilen der gebootstrappten Ziele sind Anwesenheits-Form, die
+# Fassung trägt der Runner — aber der Java-Code-Gate-Stack bricht unter der
+# Schwelle, Checkstyle toolVersion 14.3.0 im Gerüst (internal/gen
+# javaBuildGradle, ADR-0094 Festlegung 2) verweigert JVM 17. Der Runner trägt
+# JDK 17 im Vorbestand; default-jdk-headless folgt in einer Distribution dem
+# Vorbestand, statt ihn zu heben. Der Install nennt darum openjdk-21-jdk-headless
+# explizit, und das 21-bin-Verzeichnis setzt sich VORN am PATH — über
+# $GITHUB_PATH (der Runner hängt jede Zeile vorn an den PATH der Folgerschritte,
+# Formzug des brew-Zugs) und über den PATH dieses Laufs. Die Prüfform liest
+# `java -version` gegen die Mindestform; trägt der PATH nach dem Install kein
+# JVM der Mindestform, endet der Lauf fail-closed.
 # Der d-check-Carrier ist hier nicht: der Transport trägt `make dcheck-fetch`
 # (dcheck-fetch.sh — OCI-Digest-Kette, abgelegter Carrier-Pfad der Inventar-Zeile).
 # Idempotent: ein Lauf meldet je Werkzeug Soll · Ist · Entscheidung.
@@ -207,23 +220,48 @@ fi
 # nach $HARNESS_CI_DIR, das Binary als Symlink an $PREFIX (gleiche Zielform wie der go-Zweig).
 # GRADLE_DIST nennt eine Fassung: ihr Traeger ist der Skelett-Pin (internal/gen,
 # DefaultJavaVersion/DefaultKotlinVersion, Tag 9.9.2-jdk21 — Major.Minor), kein
-# Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). java
-# kommt ueber default-jdk-headless, ruff/mypy/pytest ueber pip, dotnet vom
+# Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). JVM
+# traegt der Runner ueber den GRENZE JVM-Zug im Skriptkopf (Mindestform, je
+# Checkstyle-Pin im Geruest), ruff/mypy/pytest ueber pip, dotnet vom
 # Runner-Vorbestand (GitHub-Runner) — fehlt es, bricht der Lauf fail-closed
 # wie actionlint unten.
 
-# java: apt-Zug mit dem sudo_aufruf-Formzug oben.
-if command -v java >/dev/null 2>&1; then
-	meldung java anwesend anwesend "am PATH — OK"
+# java: apt-Zug mit dem sudo_aufruf-Formzug oben (GRENZE JVM im Skriptkopf).
+JVM_SOLL=21
+jvm_ist="$(java -version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+jvm_ist_major="${jvm_ist%%.*}"
+if [ "${jvm_ist_major:-0}" -ge "$JVM_SOLL" ]; then
+	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "am PATH — OK"
 elif [ -n "$PLAN_MODE" ]; then
-	meldung java anwesend "fehlt am PATH" "Install ausgesetzt (PLAN)"
+	meldung java "$JVM_SOLL (Mindestform)" "${jvm_ist:-fehlt}" "Install ausgesetzt (PLAN)"
 else
 	if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
 		sudo_aufruf=(sudo -n)
 	fi
 	"${sudo_aufruf[@]}" apt-get update -qq
-	"${sudo_aufruf[@]}" apt-get install -y -qq default-jdk-headless
-	meldung java anwesend "fehlte" "über apt installiert (default-jdk-headless)"
+	"${sudo_aufruf[@]}" apt-get install -y -qq "openjdk-${JVM_SOLL}-jdk-headless"
+	jvm21_bin=""
+	for bin_zug in /usr/lib/jvm/java-"${JVM_SOLL}"-openjdk-*/bin; do
+		if [ -x "$bin_zug/java" ]; then jvm21_bin="$bin_zug"; break; fi
+	done
+	[ -n "$jvm21_bin" ] || {
+		echo "ci-runner-setup: openjdk-${JVM_SOLL}-jdk-headless installiert, aber kein bin-Verzeichnis der Fassung unter /usr/lib/jvm" >&2
+		exit 2
+	}
+	# Der Verzeichniszug vor dem JDK-17-Vorbestand: der Runner haengt jede
+	# $GITHUB_PATH-Zeile VORN an den PATH der Folgerschritte, der Export traegt
+	# diesen Lauf (Formzug des brew-Zugs; ohne $GITHUB_PATH bleibt er am Host-Lauf).
+	if [ -n "${GITHUB_PATH:-}" ]; then
+		printf '%s\n' "$jvm21_bin" >> "$GITHUB_PATH"
+	fi
+	PATH="$jvm21_bin:$PATH"
+	export PATH
+	jvm_ist="$(java -version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	if [ -z "$jvm_ist" ] || [ "${jvm_ist%%.*}" -lt "$JVM_SOLL" ]; then
+		echo "ci-runner-setup: java traegt nach dem Install keine JVM $JVM_SOLL (Ist: ${jvm_ist:-fehlt})" >&2
+		exit 2
+	fi
+	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "openjdk-${JVM_SOLL}-jdk-headless, $jvm21_bin am PATH vorn — OK"
 fi
 
 # gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.
