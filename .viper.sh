@@ -5,22 +5,15 @@ make -C "$(dirname "$0")" dcheck-fetch
 
 # Die Sprach-Toolchains je host-nativ Slice-sprach-gates-host-wege-v1 — Host-Gegenspiel
 # je ci-runner-setup.sh je CI-Form (ADR-0109): je PATH je Form, je Gates je Sprach-Stufe.
-# Je brew-first je Formen (llvm trägt clang-tidy; openjdk je default-jdk-Gegenspiel),
-# je apt-Fallback je nicht-brew Formen je Host je Form.
-if command -v brew >/dev/null; then
-	brew install -y cmake llvm openjdk unzip python3 gradle 2>/dev/null || sudo brew install -y cmake llvm openjdk unzip python3 gradle
-fi
-if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
+if command -v apt-get >/dev/null; then
 	apt-get install -y cmake clang-tidy default-jdk-headless unzip 2>/dev/null || sudo apt-get install -y unzip cmake clang-tidy default-jdk-headless
 fi
-if command -v brew >/dev/null; then
-	brew install -y ruff mypy pytest 2>/dev/null || sudo brew install -y ruff mypy pytest
-elif pip install ruff mypy pytest 2>/dev/null || python3 -m pip install ruff mypy pytest 2>/dev/null; then : ; else { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; } fi
+python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
 command -v dotnet >/dev/null || { echo ".viper.sh: dotnet fehlt — Install je Distributions-Script (dotnet-install-Form, .net-Zug je Form)"; }
 
 # Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
 # ci-runner-setup-Form) — je bin je $HOME/.local/bin gelinkt (je PATH-stabler Fassung je
-# Wegwerf-Shell je Form je Form je Original-Zeile je golangci-lint):
+# Wegwerf-Shell je Form je Original-Zeile je golangci-lint):
 mkdir -p "$HOME/.local/bin"
 if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
 	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
