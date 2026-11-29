@@ -613,19 +613,29 @@ dcheck_carrier="${DCHECK_CARRIER:-}"
 if [ -z "$dcheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/d-check" ]; then
 	dcheck_carrier="$HIER/../../.harness/state/bin/d-check"
 fi
+# JE TOR SEIN EIGENER NAME — je export der aufgeloeste Wert: jede Emission- und
+# Rezept-Form (Bootstrap, add-lang, gates-Zug, Arch-Zahn) liest ihre Binary aus
+# der Umgebung je Namen; ein gemeinsamer Name waere am a-check-Tor die falsche
+# Binary gewesen ("unerwartete --print-mk-ausgabe"), und darum stand hier einmal
+# Nicht-Export. LEER (kein Carrier-Soll) laesst jede Form am Docker-Rueckfall
+# (opt-in Weg, ADR-0109): dieselbe Zusage wie die je-Zug-Prefix-Formen unten,
+# ein Ort.
+export DCHECK_CARRIER="$dcheck_carrier"
 
 # Der A-CHECK-CARRIER — dasselbe Muster fuer das zweite Tor der Emission: die
 # a-check-Binary ist ein eigenes Werkzeug mit eigenem Pin (A_CHECK_IMAGE/
 # A_CHECK_DIGEST, make acheck-fetch), darum eine zweite Umgebung statt eines
-# Export-Namens. Die make-gates-Zuege der Mono-Repo-Stufen tragen beide
-# Carrier-Umgebungen je Zug — ein Zielt, dem ein hexslice/hexagonal-Modul vererbt
-# wurde, faehrt dessen Arch-Form in jedem spaeteren gates-Gang; die
-# Umgebungs-Auswahl der emittierten a-check.mk-Ziele liest ihn aus dem make-Zug,
-# nicht selbst; LEER laesst den Docker-Rueckfall (opt-in Weg, ADR-0109).
+# Export-Namens.
 acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
 	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
 fi
+export A_CHECK_CARRIER="$acheck_carrier"
+acheck_carrier="${A_CHECK_CARRIER:-}"
+if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
+	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
+fi
+export A_CHECK_CARRIER="$acheck_carrier"
 
 echo "full-smoke: 1/3 Produkt-Binary fuer den HOST bauen (make $ARTIFACT_TARGET) ..."
 	e2e_abdeckung "LH-FA-01" "Produkt-Traeger liegt auf dem Host; ohne ihn laeuft kein Ziel-Bootstrap" "das Release-Binary kam nicht auf den Host"
