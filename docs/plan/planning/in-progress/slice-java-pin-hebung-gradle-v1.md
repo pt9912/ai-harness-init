@@ -63,7 +63,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 |---|---|---|
 | `internal/gen/java.go` | update | DefaultJavaVersion je 9.9.2-jdk21 |
 | `docs/user/benutzerhandbuch.md` | update | SKEL_JAVA_VERSION-Zelle je Form |
-| `test/` je Fall je Anlage | neu/update | je Nacht-Sensor je java je Form je MR-071/090 |
+| `test/` je Fall je Anlage | neu/update | je Nacht-Sensor je java je Form je [MR-071](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit) |
 
 ## 4. Trigger
 
