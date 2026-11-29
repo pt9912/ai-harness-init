@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # files: cmd/ai-harness-init/main.go
-# expect: full-smoke: FEHLER — make test am gemischten Root mit Kotlin ohne Beleg fuer: [--target test -t kotlin:] — ein Kontext fiel heraus.
+# expect: full-smoke: FEHLER — make test am gemischten Root mit Kotlin ohne Beleg fuer: [gradle --no-daemon test] — ein Kontext fiel heraus.
 # verify: full-smoke
 #
 # add-lang kotlin . waehlt am gemischten Root die unscoped Fassung statt der gemischten:

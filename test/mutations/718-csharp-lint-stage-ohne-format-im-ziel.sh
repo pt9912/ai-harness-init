@@ -10,4 +10,7 @@
 #
 # BRAUCHT NETZ, wie jeder full-smoke-Lauf.
 set -euo pipefail
-sed -i 's/^RUN dotnet format --verify-no-changes --no-restore$/RUN true/' internal/gen/csharp.go
+# Der Anker liegt an der HOST-Rezept-Zeile des Lint (Root-Fassung, genau einmal): nach
+# dem Zug fehlt der Beleg-Marker "dotnet format --verify-no-changes" am make-Echo
+# (Stufe misst den gelaufenen Rezept-Zweig, nicht die Quell-Form).
+sed -i 's/^\tdotnet format --verify-no-changes$/\tdotnet format/' internal/gen/csharp.go

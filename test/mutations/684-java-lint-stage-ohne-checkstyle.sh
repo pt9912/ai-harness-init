@@ -10,4 +10,7 @@
 #
 # BRAUCHT NETZ, wie jeder full-smoke-Lauf.
 set -euo pipefail
-sed -i 's/^RUN gradle --no-daemon checkstyleMain checkstyleTest$/RUN true/' internal/gen/java.go
+# Der Anker liegt an der HOST-Rezept-Zeile des Lint (Root-Fassung, genau einmal): nach
+# dem Zug fehlt der Beleg-Marker "gradle --no-daemon checkstyleMain checkstyleTest" am
+# make-Echo (Stufe misst den gelaufenen Rezept-Zweig, nicht die Quell-Form).
+sed -i 's/^\tgradle --no-daemon checkstyleMain checkstyleTest$/\tgradle --no-daemon checkstyleMain/' internal/gen/java.go

@@ -2969,7 +2969,7 @@ fi
 # LH-FA-04/ADR-0088: add-lang kotlin ergaenzt eine DRITTE Sprache demselben Mono-Repo — das
 # JVM-Gradle-Einzelmodul (settings.gradle.kts, build.gradle.kts, Dockerfile, detekt.yml) plus
 # modul-scoped Code-Gate-Fragment und blocked/kotlin. Danach faehrt `make -j gates`
-# zusaetzlich die realen Kotlin-Gates im gradle-Image (assemble, test, detekt); der reale
+# zusaetzlich die realen Kotlin-Gates am Host (assemble, test, detekt); der reale
 # Lauf ist der LH-QA-01-Beleg, dass die Stages existieren und das Skelett lint-sauber ist.
 echo "full-smoke: add-lang kotlin apps/kt ins Mono-Repo (dritte Sprache, JVM-Gradle) ..."
 	e2e_abdeckung "LH-FA-04 LH-FA-06 LH-QA-01" "Eine dritte Sprache (Kotlin, flat) im selben Ziel, mit den realen Gradle-Gates (assemble, test, detekt) und dem Guard, der gradle build blockt" "Kotlin-Gate kaputt"
@@ -2994,8 +2994,7 @@ fi
 # modul-scoped Fragments (Kontext apps/kt) und der detekt-Schritt der lint-Stage im
 # BuildKit-Protokoll — er steht dort auch, wenn die Schicht aus dem Cache kommt.
 kt_missing=""
-for marker in "--target test -t apps-kt:test apps/kt" "--target lint -t apps-kt:lint apps/kt" \
-              "--target build -t apps-kt:build apps/kt" "RUN gradle --no-daemon detekt"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$kt_out" || kt_missing="$kt_missing [$marker]"
 done
 if [ -n "$kt_missing" ]; then
@@ -3012,7 +3011,7 @@ fi
 # LH-FA-04/ADR-0094: add-lang java ergaenzt eine VIERTE Sprache demselben Mono-Repo — das
 # JVM-Gradle-Einzelmodul (settings.gradle.kts, build.gradle.kts, config/checkstyle/checkstyle.xml,
 # Dockerfile) plus modul-scoped Code-Gate-Fragment und blocked/java. Danach faehrt
-# `make -j gates` zusaetzlich die realen Java-Gates im gradle-Image (assemble, test,
+# `make -j gates` zusaetzlich die realen Java-Gates am Host (assemble, test,
 # checkstyle). Der Lint hat einen roten und einen gruenen Fall (test/mutations/683, 684): ein
 # unbenutzter Import in Main.java faerbt lint-apps-java rot mit [UnusedImports] an dieser Datei,
 # die zurueckgenommene Datei haelt ihn wieder gruen. Der Guard blockt mvn, das allein
@@ -3042,8 +3041,8 @@ fi
 # Fragments (Kontext apps/java) und der checkstyle-Schritt der lint-Stage im BuildKit-Protokoll
 # — er steht dort auch, wenn die Schicht aus dem Cache kommt.
 java_missing=""
-for marker in "--target test -t apps-java:test apps/java" "--target lint -t apps-java:lint apps/java" \
-              "--target build -t apps-java:build apps/java" "RUN gradle --no-daemon checkstyleMain checkstyleTest"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon checkstyleMain checkstyleTest" \
+              "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$java_out" || java_missing="$java_missing [$marker]"
 done
 if [ -n "$java_missing" ]; then
@@ -3101,7 +3100,7 @@ echo "full-smoke: Java-Stufe dauerte $(( SECONDS - java_start ))s (add-lang, mak
 # LH-FA-04/ADR-0095: add-lang python ergaenzt eine FUENFTE Sprache demselben Mono-Repo — das
 # Einzelprojekt im src-Layout (pyproject.toml, requirements-dev.txt, Dockerfile, src/app,
 # tests) plus modul-scoped Code-Gate-Fragment und blocked/python. Danach faehrt
-# `make -j gates` zusaetzlich die realen Python-Gates im python-Image (compileall, pytest,
+# `make -j gates` zusaetzlich die realen Python-Gates am Host (compileall, pytest,
 # ruff, mypy). Der Lint hat zwei rote Faelle und einen gruenen (test/mutations/695 bis 697):
 # ein unbenutzter Import in main.py faerbt lint-apps-python rot mit F401 an dieser Datei, ein
 # relativer Import in rel.py faerbt es rot mit TID252 (ban-relative-imports = "all"), und die
@@ -3129,13 +3128,11 @@ if [ "$python_rc" -ne 0 ]; then
 	exit 1
 fi
 # Die drei Python-Gates MUESSEN real gelaufen sein: je Ziel die Recipe-Zeile des modul-scoped
-# Fragments (Kontext apps/python) und die zwei Schritte der Stages im BuildKit-Protokoll — die
-# Paket-Installation der toolchain-Stage und der Lint-Aufruf stehen dort auch, wenn die
-# Schicht aus dem Cache kommt.
+# Fragments (Kontext apps/python) im make-Echo — die Rezept-Zeile steht dort nur bei dem
+# gelaufenen Rezept-Zweig, kein BuildKit-Lauf mehr, den der Cache-Eintrag ersetzt haette.
 python_missing=""
-for marker in "--target test -t apps-python:test apps/python" "--target lint -t apps-python:lint apps/python" \
-              "--target build -t apps-python:build apps/python" "RUN pip install -r requirements-dev.txt" \
-              "RUN ruff check . && ruff format --check . && mypy"; do
+for marker in "python3 -m pytest" "ruff check . && ruff format --check . && mypy" \
+              "python3 -m compileall -q src"; do
 	grep -qF -- "$marker" <<<"$python_out" || python_missing="$python_missing [$marker]"
 done
 if [ -n "$python_missing" ]; then
@@ -3248,8 +3245,8 @@ if [ "$pyhex_rc" -ne 0 ]; then
 	exit 1
 fi
 pyhex_missing=""
-for marker in "--target test -t apps-pythonhexslice:test apps/pythonhexslice" "--target lint -t apps-pythonhexslice:lint apps/pythonhexslice" \
-              "--target build -t apps-pythonhexslice:build apps/pythonhexslice"; do
+for marker in "python3 -m pytest" "ruff check . && ruff format --check . && mypy" \
+              "python3 -m compileall -q src"; do
 	grep -qF -- "$marker" <<<"$pyhex_out" || pyhex_missing="$pyhex_missing [$marker]"
 done
 # Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
@@ -3297,7 +3294,7 @@ echo "full-smoke: Python-hexSlice-Stufe dauerte $(( SECONDS - pythonhexslice_sta
 # LH-FA-04/ADR-0096: add-lang csharp ergaenzt eine SECHSTE Sprache demselben Mono-Repo — zwei
 # Projekte (src/App, tests/App.Tests) in einer klassischen Solution mit Directory.Build.props,
 # .editorconfig und Dockerfile, plus modul-scoped Code-Gate-Fragment und blocked/csharp. Danach
-# faehrt `make -j gates` zusaetzlich die realen C#-Gates im dotnet-sdk-Image (dotnet build,
+# faehrt `make -j gates` zusaetzlich die realen C#-Gates am Host (dotnet build,
 # dotnet test, dotnet format). Zwei rote Zaehne und ein gruener (test/mutations/716 bis 718): ein
 # unbenutztes using in Program.cs faerbt lint-apps-csharp rot mit IDE0005, eine nicht-statische
 # Methode ohne Instanzzugriff faerbt build-apps-csharp rot mit CA1822 (AnalysisLevel
@@ -3326,12 +3323,10 @@ if [ "$csharp_rc" -ne 0 ]; then
 	exit 1
 fi
 # Die drei C#-Gates MUESSEN real gelaufen sein: je Ziel die Recipe-Zeile des modul-scoped
-# Fragments (Kontext apps/csharp) und der Restore der toolchain-Stage sowie der Lint-Aufruf im
-# BuildKit-Protokoll — beide stehen dort auch, wenn die Schicht aus dem Cache kommt.
+# Fragments (Kontext apps/csharp) im make-Echo — die Rezept-Zeile steht dort nur bei dem
+# gelaufenen Rezept-Zweig, kein BuildKit-Lauf mehr, den der Cache-Eintrag ersetzt haette.
 csharp_missing=""
-for marker in "--target test -t apps-csharp:test apps/csharp" "--target lint -t apps-csharp:lint apps/csharp" \
-              "--target build -t apps-csharp:build apps/csharp" "RUN dotnet restore" \
-              "RUN dotnet format --verify-no-changes --no-restore"; do
+for marker in "dotnet test" "dotnet format --verify-no-changes" "dotnet build -c Release"; do
 	grep -qF -- "$marker" <<<"$csharp_out" || csharp_missing="$csharp_missing [$marker]"
 done
 if [ -n "$csharp_missing" ]; then
@@ -3463,8 +3458,7 @@ if [ "$cshex_rc" -ne 0 ]; then
 	exit 1
 fi
 cshex_missing=""
-for marker in "--target test -t apps-csharphexslice:test apps/csharphexslice" "--target lint -t apps-csharphexslice:lint apps/csharphexslice" \
-              "--target build -t apps-csharphexslice:build apps/csharphexslice"; do
+for marker in "dotnet test" "dotnet format --verify-no-changes" "dotnet build -c Release"; do
 	grep -qF -- "$marker" <<<"$cshex_out" || cshex_missing="$cshex_missing [$marker]"
 done
 # Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
@@ -3595,19 +3589,17 @@ for ziel in test lint build; do
 		exit 1
 	fi
 	# Beide Sprach-Fragmente MUessen gelaufen sein: die Recipe-Echo-Zeile des Go-Kontexts
-	# UND die des C++-Kontexts (Tag cpp:) — waere ein Rezept wieder ueberschrieben,
-	# stuende nur eins da (LH-QA-01, der direkte Aufruf verliert den zweiten Kontext
-	# nicht mehr). Die Marker sind die Recipe-Echo-Zeilen; das Go-Fragment faehrt am
-	# Host (ADR-0109: test/lint/build laufen go test/go build/golangci-lint direkt, die
-	# Dockerfile-Stages bleiben opt-in test-image &c), der C++-Kontext bleibt docker
-	# und traegt den Ziel-/Tag-Anteil denselben je Rezept.
+	# UND die des C++-Kontexts — waere ein Rezept wieder ueberschrieben, stuende nur
+	# eins da (LH-QA-01, der direkte Aufruf verliert den zweiten Kontext nicht mehr).
+	# Die Marker sind die Recipe-Echo-Zeilen; beide Kontexte fahren am Host (ADR-0109),
+	# die Dockerfile-Stages bleiben opt-in (-image-Varianten).
 	case "$ziel" in
-		test) go_marker="go test ./..." ;;
-		lint) go_marker="golangci-lint run" ;;
-		build) go_marker="go build -trimpath" ;;
+		test) go_marker="go test ./..."; cpp_marker="ctest --test-dir build" ;;
+		lint) go_marker="golangci-lint run"; cpp_marker="clang-tidy --warnings-as-errors" ;;
+		build) go_marker="go build -trimpath"; cpp_marker="cmake --build build" ;;
 	esac
 	mixed_missing=""
-	for marker in "$go_marker" "--target $ziel -t cpp:"; do
+	for marker in "$go_marker" "$cpp_marker"; do
 		grep -qF -- "$marker" <<<"$mixed_out" || mixed_missing="$mixed_missing [$marker]"
 	done
 	if [ -n "$mixed_missing" ]; then
@@ -3625,8 +3617,9 @@ done
 # Der GEMISCHTE ROOT mit DREI Sprach-Fragmenten (LH-FA-04, ADR-0088): add-lang kotlin . an
 # einem Root, an dem go.mk und cpp.mk schon liegen, waehlt die gemischte Fassung; der direkte
 # Aufruf bedient danach alle drei Kontexte ohne Rezept-Ueberschreibung. Gemessen sind die
-# Rezept-Zeilen, nicht das Kotlin-Geruest: das Dockerfile am Root ist das des ersten Moduls
-# (Skelett-Code skip-if-present), der Kontext kotlin: baut darum dieses.
+# Recipe-Echo-Zeilen je Kontext (alle drei am Host, ADR-0109); das Dockerfile am Root
+# gehoert dem ersten Modul (Skelett-Code skip-if-present) und traegt nur die opt-in
+# -image-Varianten.
 echo "full-smoke: gemischter Root go+cpp+kotlin — make test/lint/build direkt bedient drei Sprach-Fragmente ..."
 	e2e_abdeckung "LH-FA-04 LH-QA-01" "Der direkte Aufruf am gemischten Root bedient drei Sprach-Kontexte (go, cpp, kotlin) ohne Rezept-Ueberschreibung; gemessen sind die Rezept-Zeilen der drei Kontexte, nicht das Kotlin-Geruest — das Dockerfile am Root ist das des ersten Moduls" "am gemischten Root mit Kotlin"
 ( cd "$tmprepo_mixed" && "$tmpbin/ai-harness-init" add-lang kotlin . )
@@ -3646,12 +3639,12 @@ for ziel in test lint build; do
 		exit 1
 	fi
 	case "$ziel" in
-		test) go_marker="go test ./..." ;;
-		lint) go_marker="golangci-lint run" ;;
-		build) go_marker="go build -trimpath" ;;
+		test) go_marker="go test ./..."; kt_marker="gradle --no-daemon test"; cpp_marker="ctest --test-dir build" ;;
+		lint) go_marker="golangci-lint run"; kt_marker="gradle --no-daemon detekt"; cpp_marker="clang-tidy --warnings-as-errors" ;;
+		build) go_marker="go build -trimpath"; kt_marker="gradle --no-daemon assemble"; cpp_marker="cmake --build build" ;;
 	esac
 	mixedkt_missing=""
-	for marker in "$go_marker" "--target $ziel -t cpp:" "--target $ziel -t kotlin:"; do
+	for marker in "$go_marker" "$cpp_marker" "$kt_marker"; do
 		grep -qF -- "$marker" <<<"$mixedkt_out" || mixedkt_missing="$mixedkt_missing [$marker]"
 	done
 	if [ -n "$mixedkt_missing" ]; then
@@ -3823,7 +3816,7 @@ if [ "$cpphex_rc" -ne 0 ]; then
 	exit 1
 fi
 cpphex_missing=""
-for marker in "apps-cpphex:build" "apps-cpphex:lint"; do
+for marker in "cmake --build build" "clang-tidy --warnings-as-errors"; do
 	grep -qF -- "$marker" <<<"$cpphex_out" || cpphex_missing="$cpphex_missing [$marker]"
 done
 # Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
@@ -3945,8 +3938,7 @@ if [ "$kthex_rc" -ne 0 ]; then
 	exit 1
 fi
 kthex_missing=""
-for marker in "--target test -t apps-kthex:test apps/kthex" "--target lint -t apps-kthex:lint apps/kthex" \
-              "--target build -t apps-kthex:build apps/kthex"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$kthex_out" || kthex_missing="$kthex_missing [$marker]"
 done
 # Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
@@ -4015,8 +4007,8 @@ if [ "$jvhex_rc" -ne 0 ]; then
 	exit 1
 fi
 jvhex_missing=""
-for marker in "--target test -t apps-javahexslice:test apps/javahexslice" "--target lint -t apps-javahexslice:lint apps/javahexslice" \
-              "--target build -t apps-javahexslice:build apps/javahexslice"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon checkstyleMain checkstyleTest" \
+              "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$jvhex_out" || jvhex_missing="$jvhex_missing [$marker]"
 done
 # Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
@@ -4216,8 +4208,8 @@ if [ "$ktroot_rc" -ne 0 ]; then
 	exit 1
 fi
 ktroot_missing=""
-for marker in "--build-arg GRADLE_TAG=" "--target test -t app:test ." "--target lint -t app:lint ." \
-              "--target build -t app:build ." "\"$tmprepo_kthexroot\":/src:ro ghcr.io/pt9912/a-check"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble" \
+              "\"$tmprepo_kthexroot\":/src:ro ghcr.io/pt9912/a-check"; do
 	grep -qF -- "$marker" <<<"$ktroot_out" || ktroot_missing="$ktroot_missing [$marker]"
 done
 if [ -n "$ktroot_missing" ]; then

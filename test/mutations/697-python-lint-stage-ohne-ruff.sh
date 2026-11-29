@@ -10,4 +10,8 @@
 #
 # BRAUCHT NETZ, wie jeder full-smoke-Lauf.
 set -euo pipefail
-sed -i 's/^RUN ruff check \. && ruff format --check \. && mypy$/RUN true/' internal/gen/python.go
+# Der Anker liegt an der HOST-Rezept-Zeile des Lint (Root-Fassung, Tab-Einrueckung,
+# genau einmal — die -image-Fassungen tragen dieselbe Zeile mit dem cd-Praefix): nach
+# dem Zug fehlt der Beleg-Marker "ruff check …" am make-Echo, die Stufe misst den
+# gelaufenen Rezept-Zweig, nicht die Quell-Form.
+sed -i 's/^	ruff check \. && ruff format --check \. \&\& mypy$/	ruff format --check . \&\& mypy/' internal/gen/python.go
