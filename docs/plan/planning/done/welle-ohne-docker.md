@@ -38,7 +38,7 @@ Zwischenzustände sind **geplant, nicht geduldet**: Bis der letzte Rezept-Slice
 schließt, bleibt der Image-Pfad lauffähig unter Docker; der Stop-Hook und die
 CI tragen die Übergangs-Mengen, die Slices ihrer selbst tragen. Ein Carveout
 ist hier die falsche Antwort — genau wie in
-[welle-baseline-sprung-v7-0-0](../welle-baseline-sprung-v7-0-0.md) §1.
+[welle-baseline-sprung-v7-0-0](welle-baseline-sprung-v7-0-0/welle-baseline-sprung-v7-0-0.md) §1.
 
 ## 2. Trigger (Welle startet)
 
@@ -118,7 +118,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Roadmap-Struktur: fünf Abschnitte.
 
 - **Blockiert nichts** — die offenen Wellen ([welle-09](../welle-09-modul-15-konformitaet.md),
-  [welle-baseline-sprung-v7-0-0](../welle-baseline-sprung-v7-0-0.md)) und die
+  [welle-baseline-sprung-v7-0-0](welle-baseline-sprung-v7-0-0/welle-baseline-sprung-v7-0-0.md)) und die
   wellenlosen `in-progress`-Slices benutzen die Image-Pfade als lauffähig;
   bis der jeweilige Rezept-Slice schließt (siehe §1). Parallele
   Implementer-Läufe folgen dem WIP-Limit je Lauf (Modul 5).

@@ -140,12 +140,12 @@ Schritt 1 — keine Behauptung ohne nachprüfbaren Anker.
   `next/`).
 - `make full-smoke` grün — der Replay des emittierten Bootstrap an der
   emittierten Ebene; Beleg: der je-Variante-E2E-Stempel (sieben
-  `.harness/state/full-smoke-passed-*.key`, je ADR-0113) und der
+  `.harness/state/full-smoke-passed-*.key`, je [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)) und der
   CI-Lauf auf frischem Klon am push-`main` ([`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions),
   vollgrün am HEAD `0ba66ce5`).
 - `make gates` grün am Gesamt-Baum nach der geschlossenen Adaption —
   Beleg: der Endlauf dieser Closure unten (Stempel je Je-Check-Key,
-  ADR-0111); die Zwischen-Rots aus §1 sind sie nicht.
+  ​[ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)); die Zwischen-Rots aus §1 sind sie nicht.
 
 ## Register-Paarungen
 
