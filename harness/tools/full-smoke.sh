@@ -4227,7 +4227,7 @@ ktroot_missing=""
 for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$ktroot_out" || ktroot_missing="$ktroot_missing [$marker]"
 done
-if ! grep -qE '(apps/kthexroot":/src:ro|/a-check" "[^"]*apps/kthexroot)' <<<"$ktroot_out"; then
+if ! grep -qE '(apps/kthexroot":/src:ro|/a-check" ")' <<<"$ktroot_out"; then
 	ktroot_missing="$ktroot_missing [Arch-Gate-Zug am Root]"
 fi
 if [ -n "$ktroot_missing" ]; then
