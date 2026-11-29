@@ -8,4 +8,4 @@
 # gestellt, zieht der Faecher die Stufe des anderen Tokens nie, und der Basis-Zug bricht
 # an ihr erst am faulen Stufen-Vorlauf statt vor der ersten Mutation.
 set -euo pipefail
-sed -i 's/for mode_b in \$used_modes; do/for mode_b in "test-bats"; do/' harness/tools/mutate.sh
+sed -i 's/for mode_b in .used_modes; do/for mode_b in "test-bats"; do/' harness/tools/mutate.sh

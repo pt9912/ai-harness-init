@@ -9,4 +9,4 @@
 # leere Treffer-Set gruen durch, und der einzige Befund entsteht erst am anderen Zug
 # („blieb GRUEN“), statt an der Treffermenge.
 set -euo pipefail
-sed -i 's/if ! narrow_leer "\$narrow_sensor_name" "\$pre_out"; then/if false; then/' harness/tools/mutate.sh
+sed -i 's/if ! narrow_leer ".narrow_sensor_name" ".pre_out"; then/if false; then/' harness/tools/mutate.sh
