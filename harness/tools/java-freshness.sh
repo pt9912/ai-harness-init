@@ -18,8 +18,8 @@
 # VERALTET (Exit 1) · latest < Pin -> KEIN URTEIL (Exit 2): der Pin liegt ueber jedem
 # gelieferten Kandidaten, steht also nicht auf der gelesenen Seite, und ein hoeherer
 # Tag ist dort auch nicht. Begruendung der dritten Klasse: die Seite ist nach
-# last_updated sortiert, nicht nach Version (`name=jdk21` liefert 657 Tags auf 7
-# Seiten; Seite 1 trug 8.14.6/9.8.1, Seite 2 9.6.0-9.8.0). Ein Pin ausserhalb von
+# last_updated sortiert, nicht nach Version (Gleichlauf mit kotlin-freshness.sh —
+# dieselbe Tag-Seite, dieselbe Begruendung dort). Ein Pin ausserhalb von
 # Seite 1 ist darum entweder upstream nicht vorhanden oder seit laengerem nicht neu
 # gebaut — VERALTET mit einem NIEDRIGEREN latest riete eine Herabstufung, aktuell
 # behauptete einen latest-Wert, den keine Quelle geliefert hat. Kein Urteil allein

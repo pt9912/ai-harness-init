@@ -256,7 +256,7 @@ structure:
 # archive-welle, vendor-baseline, regelwerk-check, baseline-freshness,
 # history-range-guard, adr-immutable, doc-immutable, doc-commits, record-gates,
 # commit-msg-check, traeger-fetch, release-warten, traeger-pins-check, tap-check, tap-nachzug,
-# freshness-kotlin, freshness-digest.
+# freshness-kotlin, freshness-java, freshness-digest.
 #
 # (b) reine Utility-/Advisory-Ziele ohne Prosa-Erwaehnung — jedes traegt seinen
 # eigenen `## `-Hilfetext, sichtbar ueber `make help` bzw. `make doc-help`, und
@@ -290,6 +290,7 @@ targets:
     - regelwerk-check
     - baseline-freshness
     - freshness-kotlin
+    - freshness-java
     - freshness-digest
     - history-range-guard
     - adr-immutable
