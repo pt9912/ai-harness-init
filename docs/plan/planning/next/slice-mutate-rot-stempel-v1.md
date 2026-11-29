@@ -1,0 +1,269 @@
+# Slice mutate-rot-stempel-v1: Die Mutations-Rot-Stempel je Fall — Satzerzeuger, Schreiber-Zug, Nacht-Konsum
+
+**Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
+Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
+wechselt nur durch `git mv`, siehe
+Baseline-Regelwerk `modul-05-planning-harness.md` §Lifecycle als State Machine.
+Übernimmt ein anderer Slice den Gegenstand oder entfällt er, geht diese Datei
+aus `open/` oder `next/` nach `done/` — §7 nennt in der Zeile `Gegenstand:`
+Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
+(§Ein Slice, dessen Gegenstand ein anderer übernimmt).
+
+**Welle:** ohne Welle — keine Closure-Bedingung, die von der DoD dieses
+Slice verschieden ist.
+
+**Bezug:** `LH-QA-01`, `LH-QA-02` (Scope),
+[ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegungen 1–5 (die
+Schreiber-Verkabelung, Supersedes-Naht: ADR-0116 revidiert in zwei Sätzen die
+Festlegung 4 von
+[ADR-0114](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md) — davon
+hängen der Schreiber-Zug und der Konsum-Satz dieses Slices ab), Festlegung 6
+(implementierter Gegenstand), [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md),
+[ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md),
+[ADR-0107](../../adr/0107-die-mutations-record-granularitaet-ist-je-fall.md),
+[ADR-0103](../../adr/0103-mutations-records-nach-harness-stamp-mutate-und-die-hash-ausnahme.md),
+[ADR-0108](../../adr/0108-stempel-synthese-je-check-pruefgegenstand.md),
+[ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md),
+[ADR-0083](../../adr/0083-handoff-gate-bindet-an-den-commit-nicht-an-jedes-turn-ende.md) (Abgrenzung der Key-Klasse),
+[`MR-017`](../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed),
+[`MR-059`](../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang),
+[`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand),
+[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
+
+**Berührte Spec-Stellen:** `—` — die Stempel-Klasse ist Prozess-Form ohne
+Spec-Stratum; [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
+schärft keine Spec-Stelle (*„Schärft: —"*), und
+[`spec/spezifikation.md`](../../../spec/spezifikation.md) nennt den
+Mutations-Treiber nur in der Codepath-Tafel des Doc-Gates — dort steht kein
+Stempel-Vertrag. Dieselbe Lesart wie ADR-0114.
+
+**Verantwortlich:** —
+
+**Autor:** pt9912 (Rolle Planner). **Datum:** 2026-11-29.
+
+---
+
+## 1. Ziel und Abgrenzung
+
+**Ziel:** Die Mutations-Fälle bekommen eine committete Rot-Stempel-Klasse je
+Fall (`.harness/state/mutate-rot-<fall>.key`, drei Zeilen, gebunden an einen
+Prüfgegenstand-Hash aus der Fall-Anlage selbst) samt Satzerzeuger,
+Schreiber-Zug am Treiber und konsultierender Fall-Selektion des
+Nacht-Vollsweeps — die drei Liefer-Punkte der Festlegung 6 von
+[ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md), deren Bindungen in
+den Festlegungen 1–5 desselben ADR liegen.
+
+**Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
+
+- Der **Leakt-Zug** — übernommen von
+  [`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)
+  (liegt in `next/`): Er fährt in seinem eigenen Arbeitsbaum
+  `../ai-harness-init-leakt` und berührt allein die env-Zug-Zeilen des
+  Treibers; hier gelesen als Grenze, damit zwei Läufe nicht auf dieselben
+  Zeilen legen — sein Fall-Grund (der `MUTATE_CASES`-Leak in den
+  bats-Grün-Vorlauf) gehört seiner DoD, nicht dieser Stempel-Form.
+- Der **ADR-0117-Impl-Zug** — es wäre ein anderer Vorgang: Die Glob-Zeilen je
+  Fassungs-Klasse (`.d-check.yml` je Fassung) hängen am Umbenennungs-Auftrag
+  von [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
+  (Festlegungen 2, 3 und 6) und bekommen dort ihren eigenen Schnitt; das hier
+  neue Stempel-Glob `!.harness/state/mutate-rot-*.key` entsteht in der
+  committeten (slice-)Fassung, die ADR-0117 nicht berührt.
+- **Kein Retro-Stempel des Bestands** — Bestand bleibt bewusst leer
+  ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 5,
+  „Erstbestand: leer"): Eine Key-Datei ohne gelaufene Rot-Fahrt wäre eine
+  gefälschte Rot-Aussage (`AGENTS.md` §3.6-Form); der Schreiber der
+  Festlegung 3 ist der einzige Zugang.
+- **Kein Rück-Stempel aus der CI** — [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
+  Festlegung 3: kein `make`-Target committiert, der Nacht-Workflow hat keinen
+  Commit-Kontext; der Commit gehört dem aufrufenden Host-Zug, und der Konsum
+  trägt die fail-closed-Richtung (veralteter Satz → die Nacht fährt
+  die gedrifteten Fälle, kein Befund wird geschluckt).
+
+## 2. Definition of Done
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Ziel-Form: Slice — **≤ 3 Liefer-Punkte** ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
+Festlegung 6 nennt genau drei).
+
+- [ ] **(a) Satzerzeuger + Ausnahmen-Nachzug erfüllt:** `harness/tools/mutate-keys.sh`
+      steht in der Festlegung-2-Form (`menge <fall>` samt der Fall-Datei selbst,
+      `hash <fall>` 64 hex, `alle`, Hermetik `--wurzel`; fail-closed je Fall-Anlage
+      ohne lesbares `# files:`/`# verify:`-Paar; `MENGE_AUSSCHLUESS`), der
+      gitignore-/Hash-Nachzug liegt am selben Glob
+      (`!.harness/state/mutate-rot-*.key`, `HASH_AUSNAHMEN`-Eintrag, Festlegung 5) —
+      Wächter `test/mutate-keys.bats` hermetisch am Host (Happy: deterministischer
+      Hash, Inhalt-Edit innerhalb/außerhalb der Menge, Fall-Edit dreht den eigenen
+      Hash; Negative: Anlage ohne Paar, unbekannte/mehrdeutige Fall-Kennung;
+      Boundary: Key-Klasse nie in einer eigenen Menge), Fall-Anlage-Form je
+      [`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)
+      / [`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
+- [ ] **(b) Schreiber-Zug erfüllt:** `mutate.sh --stamp-keys <result-file>` schreibt
+      aus `ok` und entzieht aus `BEFUND` (Datei löschen), nur der Vollauf
+      (`MUTATE_FORCE=1`) schreibt und entzieht, der Teillauf (`MUTATE_CASES`) nie
+      (Festlegung 3; Beleg-Slot-Form je [ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)
+      Festlegung 5); jede Grenze bricht mit Meldung ohne den Bestand anzutasten.
+      Die fünf Rot-Belege stehen: (a-1) Key-Klasse in eigener Menge, (b-1)
+      `BEFUND` schreibt statt entzieht bzw. entzieht nicht, (c-1) fremdes Feld/
+      falsche `fall`-Zeile, (c-2) `narrow_sensor` geskippt, (c-3) Ausnahme still
+      weg — jeder greift über `make mutate MUTATE_CASES=…`; Messung dokumentiert.
+- [ ] **(c) Nacht-Konsum erfüllt:** die Fall-Selektion des Nacht-Workflows
+      (`.github/workflows/mutate.yml`) konsultiert je Fall — ein Skip braucht die
+      Stempel-Form **und** die Prüf-Klasse-Bindung je je-Check-Key des
+      `waechter`-Modus (Festlegung 4); `narrow_sensor` fährt immer, fehlend/
+      unformal/fremd/bricht der Satzerzeuger → fahren (fail-closed) — samt
+      hermetischem Wächter über der Selektions-Eingabe; die README-Zelle
+      [`harness/sensors/mutate.md`](../../../harness/sensors/mutate.md) §CI-Branch
+      nennt Stempel-Klasse, Unterkommando und Konsum (ADR-0116 Folgepflicht).
+- [ ] `make gates` grün.
+- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
+      Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
+- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues
+      Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen
+      `evidence/`; **kein Zähler wird gesetzt**, er folgt aus den Dateien. Keine
+      Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+      weiter offen).
+- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
+      Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der
+      nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
+
+## 3. Plan (vor Code)
+
+| Datei / Komponente | Änderungs-Art | Begründung |
+|---|---|---|
+| `harness/tools/mutate-keys.sh` | neu | Satzerzeuger der Festlegung 2: `menge <fall>` aus der `# files:`-Anlage samt Fall-Datei, `hash <fall>`, `alle`, `--wurzel`; fail-closed (MR-017-Form) je Anlage ohne Paar; `MENGE_AUSSCHLUESS` nach [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md) Festlegung 1 |
+| `.gitignore` | update | Ausnahme-Zeile `!.harness/state/mutate-rot-*.key` am state-Block — Festlegung 5 |
+| `harness/tools/working-tree-hash.sh` | update | `HASH_AUSNAHMEN`-Eintrag am selben Glob samt Kopf-Kommentar (ADR-0103-Festlegung-2-Fassung, fail-closed-Klausel unberührt) — Festlegung 5 |
+| `harness/tools/mutate.sh` | update | Unterkommando `--stamp-keys <result-file>` als verb-Schalter vor `main` (Form je [ADR-0107](../../adr/0107-die-mutations-record-granularitaet-ist-je-fall.md) Festlegung 3: schreiben aus `ok`, entziehen aus `BEFUND`, nur Vollauf, Grenzen brechen ohne den Bestand anzutasten) — Festlegung 3 |
+| `.github/workflows/mutate.yml` | update | die Shard-Selektion konsultiert je Fall Stempel-Form + Prüf-Klasse-Bindung (Festlegung 4) — MR-014-Form: die CI ruft nur make-Targets, die Selektion liegt im Nacht-Workflow |
+| `harness/sensors/mutate.md` | update | README-Zelle §CI-Branch nennt Klasse, Unterkommando, Konsum — Form der Folgepflicht je ADR-0107; Grenze: kein Wächter hält die Form-Zeile |
+| `test/mutate-keys.bats` | neu | Wächter des Satzerzeugers und der Selektions-Eingabe — hermetisch über `--wurzel`-Fixtures und Fall-Anlagen; Happy/Negative/Boundary nach ADR-0116 §Fitness Function (`LH-QA-01`) |
+| `test/mutations/…` (fünf neue Fälle) | neu | Rot-Belege (a-1, b-1, c-1, c-2, c-3) — Fall-Anlage je MR-071/MR-090, je Fall `# files:`/`# verify:` samt Fall-Datei in der Menge; greifen über `make mutate MUTATE_CASES` (`AGENTS.md` §3.6) |
+
+**Ansatz als Liste, weil der Konsum-Satz über mehrere Dateien liegt:**
+
+- Die Selektion des Nacht-Vollsweep-Schritts liest je `mengen-hash`-Vergleich
+  (Satzerzeuger gegen Stempel) plus je-Check-Key des `waechter`-Modus
+  (`test`-Key für die `test`-Nähe, `ci-lint`/`shell-lint` ihr Key,
+  `full-smoke` der je-Variante-Satz) und räumt die fahrenden Fälle in
+  `MUTATE_CASES` — überfahrende Richtung: ein Drift fährt mehr, nie weniger
+  (Festlegung 4, fail-closed).
+- Die Case-Verteilung des Nacht-Workflows (`steps.shard` → `MUTATE_CASES`)
+  bleibt die Zuteilungs-Stelle; die Konsultation sitzt **vor** ihr, nicht im
+  Shard-Job danach.
+
+## 4. Trigger
+
+**Start** (`next` → `in-progress`): [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
+ist Accepted (getan am 2026-11-28) und der Implementer-Lauf übernimmt mit
+Claim und eigenem Arbeitsbaum; Abhängigkeiten (Festlegungen 1–5) trägt der
+ADR, nichts blockiert.
+
+**Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
+
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Der Konsum-Zug
+  verlangt eine zweite Tafel neben der Fall-Anlage (etwa einen Index über
+  Stellvertreter-Hashes) oder ein zweites Unterkommen des Satzerzeugers —
+  die Fall-Anlage als einzige Tafel ist der Kern der Festlegung 2; wächst
+  sie hinaus, ist der LP gespalten und der Slice zerlegt.
+- `in-progress` → `open` (blockiert — Carveout?): Der Einweihungs-Vollauf
+  (`MUTATE_FORCE=1`) ist auf dem Host nicht fahrbar, oder der Fall-Sensor
+  bleibt über der Selektions-Eingabe rot mit Grund außerhalb der fünf
+  Fall-Klassen — dann fehlt die Rot-Fahrt der Festlegung 3 und der
+  Erstbestand darf nicht entstehen (Abgrenzung „Kein Retro-Stempel").
+
+## 5. Closure-Trigger
+
+DoD vollständig (§2) und Review-Schluss, **und**: die fünf Mutations-Fälle
+greifen am realen Treiber und Satzerzeuger (§3.6-Einweihung; die
+Nacht-Verdrahtung belegt der reale Nacht-Lauf, kein lokaler Wächter —
+[ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function
+„Was hier nicht behauptet wird") — **und** ein Lerneintrag, der den
+Schreiber-Rest (Festlegung 3) im Steering Loop benannt hält; ohne den ist
+der Slice nur abgelegt. Die drei Paarungen laufen nach dem `git mv` (Repo
+ohne Wellen-Betrieb).
+
+## 6. Risiken und offene Punkte
+
+- **Schreiber-Rest der Festlegung 3** — ein Host-Vollauf, der ohne den
+  `--stamp-keys`-Zug fährt, lässt einen veralteten Satz stehen; ein `BEFUND`,
+  dessen Entzug vergessen wird, hält kein Wächter — **Ausgang:** weiter
+  offen: → `BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`
+  im Register (Beleg-Datei kommt bei der Closure, 1× bleibt unter der Schwelle)
+- **Einweihung ohne gelaufene Rot-Fahrt** — der Erstbestand entsteht nur aus
+  dem echten Vollauf; gerät die Fahrt aus dem Slice (Rückführung oben), liegt
+  kein echter Stempel vor — **Ausgang:** eingetreten: → Carveout-Zweig im
+  Trigger-Audit; der Stempel-Baum bleibt leer, nichts wird nachgestempelt
+- **Ein falsches Namensmuster unter `.harness/state/`** — deckt der neue Glob
+  mehr als die Stempel-Klasse, rutscht ein fremder Key durch die
+  Baum-Hash-Ausnahme — **Ausgang:** entfallen: Grund — die Fail-closed-Klausel
+  im Kopf von `working-tree-hash.sh` hält den Bestand außerhalb der
+  deklarierten Klassen, und der Boundary-Fall von `test/mutate-keys.bats`
+  hält den Glob gegen die Key-Klasse (Festlegung 5)
+
+## 7. Closure-Notiz
+
+*(Wird vor dem `git mv` nach `done/` gefüllt; die drei Paarungen suchen in
+`done/`, also nach dem Move.)*
+
+- **Was hat funktioniert:** <…>
+- **Was ging anders als geplant:** <…>
+- **Steering-Loop-Eintrag:** <Guide oder Sensor> <geschärft/ergänzt>: <was
+  genau> *(„liegt in …" nur, wenn mit diesem Slice wirklich etwas verkörpert
+  wurde; sonst entfällt die Teil-Zeile — gezählt, nicht verkörpert)*
+- **Beobachtungs-Register (`../observations/`):** <`BEO-<KUERZEL>/<slug>/` neu
+  angelegt, Beleg `evidence/slice-mutate-rot-stempel-v1.md` | `evidence/…`
+  ergänzt — Zähler-Stand | keine Beobachtung angefallen>
+- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`;
+  sonst Zeile löschen>
+- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
+- **Drei Paarungen:** <Anker · Folge-Slice · Register — Ergebnis>
+
+## 8. Sub-Area-Prüfungen und Modus-Begründung
+
+**Vorgelagert — Sub-Area-Wahl prüfen:** drei berührte Sub-Areas, je zwei von
+drei Achsen: (1) **Mutations-Treiber + Satzerzeuger** (`harness/tools/mutate.sh`,
+`harness/tools/mutate-keys.sh`, `test/mutate-keys.bats`, `test/mutations/`) —
+Inhalt und Wandel tragen ADR-0103/0107/0111/0113/0116 und
+[`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)
+/ [`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit);
+(2) **Stempel-Bestand-Verkabelung** (`.gitignore`, `working-tree-hash.sh`) —
+die zwei Nachbar-Klassen der Festlegung 5 sind dieselbe Form am selben Block
+(ADR-0111 Festlegung 1, ADR-0113 Festlegung 5); (3) **CI-Nacht-Konsum**
+(`.github/workflows/mutate.yml`) — die Shard-Selektion ist bestehende
+Mechanik, der Konsum-Satz fügt eine Vorstufe hinzu (Festlegung 4,
+[`MR-014`](../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions)-Form).
+Keine der drei ist zu grob (*„Backend"-Form); der Treiber und der CI-Zug
+sind getrennt, weil ihre Zähler-Klassen verschieden sind.
+
+**Vorgelagert — offene Beobachtungen sichten** (Register-Verzeichnis,
+gemergte Zähler je `evidence/`-Datei):
+
+- `BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`
+  — **4×** — trägt genau den Zustand, dessen Adresse ADR-0116 setzt (Beleg
+  verfällt mit jedem Commit); der Schreiber-Zug dieses Slices liefert den
+  Beleg dazu bei der Closure — der Eintrag ist längst über der Schwelle,
+  kein neuer Folge-Slice aus dieser Ansicht.
+- `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf` — **3×** — gehört
+  dem Leakt-Zug
+  ([`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)),
+  nicht diesem; hier **keine Treffer** — die env-Zug-Zeilen werden
+  ausdrücklich nicht berührt.
+- `BEO-ALL/baum-hash-deckt-nicht-jeden-pruefgegenstand` — **4×** — trifft
+  die `HASH_AUSNAHMEN`-Hälfte der Festlegung 5 (der Baum-Hash deckt die
+  Stempel-Menge nie); Belege bei der Closure, Eintrag bleibt über der
+  Schwelle.
+- `BEO-ALL/stamp-abbruch-hinterlaesst-teilbestand` — **1×** — berührt den
+  Schreiber-Zug (Abbruch zwischen zwei Zeilen des Result-Files; die
+  Grenzen des Unterkommandos brechen hier ohne den Bestand anzutasten);
+  1× + dieser Slice bleibt unter der Schwelle.
+- Übrige `mutate-*`-Träger im Register (Fork-Erschöpfung, Shard-Kosten,
+  Zeitschranke, Runner-Last …) treffen keinen Pfad dieses Splits; siehe
+  die Sub-Area-Wahl oben.
+
+**Modus:** alle berührten Sub-Areas **GF** — Doc führt, Code folgt: die
+Festlegungen 1–5 von ADR-0116 tragen jede Form (Key-Klasse, Satzerzeuger,
+Schreiber-Kette, Konsum, Glob); der Implementierer rendert, und die
+Inventur-Richtung trifft nur Code-Konformität gegen die ADR.
