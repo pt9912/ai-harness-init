@@ -13,7 +13,7 @@ nur durch `git mv`, siehe Baseline-Regelwerk `modul-05-planning-harness.md`
 
 **Berührte Spec-Stellen:** — (die Pins tragen je Werkzeug-Soll je Form).
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-java-pin-hebung-gradle-v1)
 
 **Autor:** pt9912 (Rolle Planner). **Datum:** 2026-11-29.
 
