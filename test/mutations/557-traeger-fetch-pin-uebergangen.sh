@@ -13,4 +13,4 @@
 # BRAUCHT NETZ, wie jeder full-smoke-Lauf.
 # Der Lauf bricht an der Traeger-Stufe ab, lange vor dem Ende von harness/tools/full-smoke.sh.
 set -euo pipefail
-sed -i 's|if \[ "\$ist" != "\$sha" \]; then|if false; then|' internal/emit/templates/enforce/traeger-fetch.sh
+sed -i 's|if \[ "[$]ist" != "[$]sha" \]; then|if false; then|' internal/emit/templates/enforce/traeger-fetch.sh
