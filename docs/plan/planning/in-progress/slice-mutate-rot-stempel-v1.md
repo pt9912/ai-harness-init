@@ -58,7 +58,7 @@ den Festlegungen 1–5 desselben ADR liegen.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Der **Leakt-Zug** — übernommen von
-  [`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)
+  [`slice-mutate-cases-leakt-nicht-am-teillauf`](../done/slice-mutate-cases-leakt-nicht-am-teillauf.md)
   (liegt in `next/`): Er fährt in seinem eigenen Arbeitsbaum
   `../ai-harness-init-leakt` <!-- d-check:ignore (Pfad außerhalb dieses Baums: Arbeitsbaum-Nachbar des Leakt-Zugs, entsteht bei dessen Start) --> und berührt allein die env-Zug-Zeilen des
   Treibers; hier gelesen als Grenze, damit zwei Läufe nicht auf dieselben
@@ -250,7 +250,7 @@ gemergte Zähler je `evidence/`-Datei):
   kein neuer Folge-Slice aus dieser Ansicht.
 - `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf` — **3×** — gehört
   dem Leakt-Zug
-  ([`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)),
+  ([`slice-mutate-cases-leakt-nicht-am-teillauf`](../done/slice-mutate-cases-leakt-nicht-am-teillauf.md)),
   nicht diesem; hier **keine Treffer** — die env-Zug-Zeilen werden
   ausdrücklich nicht berührt.
 - `BEO-ALL/baum-hash-deckt-nicht-jeden-pruefgegenstand` — **4×** — trifft
