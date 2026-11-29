@@ -22,10 +22,16 @@ command -v dotnet >/dev/null || { curl -sSL https://dot.net/v1/dotnet-install.sh
 # ci-runner-setup-Form) — je bin je $HOME/.local/bin gelinkt (je PATH-stabler Fassung je
 # Wegwerf-Shell je Form je Form je Original-Zeile je golangci-lint):
 mkdir -p "$HOME/.local/bin"
-if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
-	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
-	[ -n "$gradle_dist" ] || gradle_dist="9.9.2"
-	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
+gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
+[ -n "$gradle_dist" ] || gradle_dist="9.9.2"
+if ! [ -e "$HOME/.local/bin/gradle" ] || ! /home/builder/.local/bin/gradle --version 2>/dev/null | grep -q "Gradle ${gradle_dist}"; then
+	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist
+fi
+# Der brew-gradle-Schim schreibt JAVA_HOME auf das openjdk des Formula-Vorbestands,
+# ehe er exec't (JAVA_HOME="${JAVA_HOME:-…opt/openjdk/libexec}") — der Distributions-
+# gradle liest java vom PATH und trägt damit die Fenster-Fassung über den java-bin-link.
+if [ -e /tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle ]; then
+	ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
 fi
 
 # JVM im Gate-Fenster je bin-link (kein PATH-Zug, kein export im ausgeführten
