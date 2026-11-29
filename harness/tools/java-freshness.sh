@@ -32,7 +32,8 @@
 #
 # Der Java-Pin teilt die gradle-Tag-Liste mit dem Kotlin-Pin (DefaultKotlinVersion, ADR-0088);
 # die zwei Sensoren sind zwei Anker ueber derselben Achse — einer faellt, wenn sich nur der
-# Java-Pin zurueckbleibt. Hebe-Hinweis nennt den Runner-Nachzug (GRADLE_DIST).
+# Java-Pin zurueckbleibt. Hebe-Hinweis nennt beide Nachzug-Stellen des gezogenen
+# Werts (GRADLE_DIST, Gradle-Fallback in .viper.sh).
 #
 # Den Vergleich traegt `component-freshness.sh --compare`; dieser Wrapper macht
 # Pin-Lesen, Fetch und Kandidaten-Filter (Arbeitsteilung wie cpp-freshness.sh).
@@ -53,7 +54,7 @@ REPO="$(cd "$HERE/../.." && pwd)"
 GENERIC="$HERE/component-freshness.sh"
 PIN_FILE="$REPO/internal/gen/java.go"
 NAME="java-gradle"
-ADVICE="DefaultJavaVersion (internal/gen/java.go) auf den neuen gradle-Tag heben und GRADLE_DIST in harness/tools/ci-runner-setup.sh nachziehen (emittiertes Java-Skelett)."
+ADVICE="DefaultJavaVersion (internal/gen/java.go) auf den neuen gradle-Tag heben und beide Nachzug-Stellen des gezogenen Werts nachziehen (emittiertes Java-Skelett): GRADLE_DIST in harness/tools/ci-runner-setup.sh und den Rest-Fallback der gradle_dist-Variablen in .viper.sh, solange er denselben Wert fest verdrahtet."
 TAGS_URL_BASE="https://hub.docker.com/v2/repositories/library/gradle/tags/?page_size=100&name="
 
 # Pin aus der Quelle lesen (netzlos). Keine Fundstelle -> leer.
