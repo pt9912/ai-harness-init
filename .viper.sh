@@ -13,7 +13,9 @@ fi
 if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
 	apt-get install -y cmake clang-tidy default-jdk-headless unzip 2>/dev/null || sudo apt-get install -y unzip cmake clang-tidy default-jdk-headless
 fi
-python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
+if command -v brew >/dev/null; then
+	brew install -y ruff mypy pytest 2>/dev/null || sudo brew install -y ruff mypy pytest
+elif pip install ruff mypy pytest 2>/dev/null || python3 -m pip install ruff mypy pytest 2>/dev/null; then : ; else { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; } fi
 command -v dotnet >/dev/null || { echo ".viper.sh: dotnet fehlt — Install je Distributions-Script (dotnet-install-Form, .net-Zug je Form)"; }
 
 # Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
