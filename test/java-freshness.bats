@@ -47,9 +47,9 @@ setup() {
 }
 
 @test "java-freshness: Varianten-Suffix, anderes JDK und Kurz-Tag zaehlen nicht als neuerer Tag" {
-  run bash "$JA_FRESH" --latest "9.9.0-jdk21" "$FIX_FREMD"
+  run bash "$JA_FRESH" --latest "9.9.2-jdk21" "$FIX_FREMD"
   [ "$status" -eq 0 ]
-  [ "$output" = "9.9.0-jdk21" ]
+  [ "$output" = "9.9.2-jdk21" ]
 }
 
 @test "java-freshness: latest kommt allein aus den gelieferten Tags, der Pin ist kein Kandidat" {
