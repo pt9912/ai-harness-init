@@ -13,7 +13,7 @@ Dem `smoke`-Modus ist sie mit
 aus der Vorbedingung entlassen (Rezept host-native: Traeger aus `make host-bin`,
 print-mk und docs-check am d-check-Carrier); `full-smoke` bleibt in ihr, bis die
 Sprach-Toolchain-Wegs den Rest tragen —
-[slice-full-smoke-gates-echt-gruen](../../../in-progress/slice-full-smoke-gates-echt-gruen.md)
+[slice-full-smoke-gates-echt-gruen](../../../done/slice-full-smoke-gates-echt-gruen.md)
 hat die Archiv-Leseprobe und den hexslice-Trakt (a-check-Carrier, §4 je
 2026-11-29) entlassen und die daemon-gebundene Restmenge (die Docker-Builds
 der Code-Gates des Mono-Repos, 1d)

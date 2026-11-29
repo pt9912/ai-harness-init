@@ -14,7 +14,7 @@ die vorige Wellen-Zugehörigkeit des Gegenstands
 ([welle-ohne-docker](../done/welle-ohne-docker.md)) ist geschlossen — die
 Umplanung trägt das Drift-Log der Roadmap, hier steht sie als `Gegenstand:`-Übernahme.
 
-**Übernimmt:** [slice-full-smoke-gates-echt-gruen](../in-progress/slice-full-smoke-gates-echt-gruen.md)
+**Übernimmt:** [slice-full-smoke-gates-echt-gruen](../done/slice-full-smoke-gates-echt-gruen.md)
 — LP1-Teil 1d und LP2 (§4 dessen Rückführung 2026-11-29
 §*Schnitt des Folge-Slices*, §7 dessen Closure-Notiz). Der 1c-Lieferstand
 (a-check-Hol-Carrier der Emission-Tore, `make acheck-fetch` je Pin) ist
@@ -88,7 +88,7 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
 - [ ] **Liefer-Punkt 3:** der Beleg-Marker der hexslice-gates-Stufen misst den
       ausgeführten Rezept-Zweig, nicht die Quell-Form der Rezept-Zeile
       (Übergabe F-4 des Reviews 2026-11-29 an
-      [`slice-full-smoke-gates-echt-gruen`](../in-progress/slice-full-smoke-gates-echt-gruen.md)
+      [`slice-full-smoke-gates-echt-gruen`](../done/slice-full-smoke-gates-echt-gruen.md)
       — `'apps/pythonhexslice":/src:ro'`, `harness/tools/full-smoke.sh:3239–3243`).
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
@@ -113,7 +113,7 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
 ## 4. Trigger
 
 **Start** (`next` → `in-progress`):
-[`slice-full-smoke-gates-echt-gruen`](../in-progress/slice-full-smoke-gates-echt-gruen.md)
+[`slice-full-smoke-gates-echt-gruen`](../done/slice-full-smoke-gates-echt-gruen.md)
 liegt in `done/` und sein 1c-Lieferstand trägt (§7 dessen Closure-Notiz);
 Priorisierung setzt `Verantwortlich:`.
 
