@@ -1168,6 +1168,179 @@ stamp_records_main() {
   return 0
 }
 
+# STAMP-KEYS (ADR-0116 Festlegung 3): der Schreiber-Zug der je-Fall-Rot-Stempel.
+# `mutate.sh --stamp-keys <result-file> [--wurzel <dir>]` liest das Result-File
+# eines Vollen Laufs (Fassung des CI-Vollsweeps, mutate-ergebnis.txt, und die
+# Lauf-Ausgabe des Host-Vollaufs, `make mutate … > result-file 2>&1`) EINMAL
+# vollstaendig und traegt je Urteil-Zeile einen Zug: aus `ok` schreibt es den Key
+# des Falls, aus `BEFUND` entzieht es einen bestehenden desselben Falls (Datei
+# loeschen) — das Entziehen ist die fail-closed-Richtung (LH-QA-01 eine Ebene
+# tiefer). Der Stempel traegt drei Zeilen je ADR-0116 Festlegung 1 (`fall
+# <stamm>`, `waechter <modus>`, `pruefgegenstand <64-hex>`, der Hash des
+# Satzerzeugers harness/tools/mutate-keys.sh `hash <fall>`, der `waechter`-Wert
+# der Anlage, sonst narrow_sensor); kein Datums- und kein Commit-Feld — die
+# Chronik tragen git und die Fall-Records (ADR-0107).
+# NUR DER VOLLAUF SCHREIBT (ADR-0035 Festlegung 5, hier ueberommen): MUTATE_FORCE
+# muss 1 sein und MUTATE_CASES darf nicht gesetzt sein — jede andere Umgebung
+# bricht mit Meldung, bevor der Bestand angetastet wird.
+# FAIL-CLOSED, alle Grenzen pruefen VOR dem ersten Zug und fassen den
+# Stempel-Bestand nicht an: fehlendes, leeres oder unlesbares Result-File
+# (unlesbar ist eine Zeile von keiner bekannten Form des Vorgangs), doppelte
+# Bestimmung (derselbe Fall zweimal, zwei Kennungen auf denselben Stamm),
+# unbekannte oder mehrdeutige Fall-Kennung (Fundliste in der Meldung, MR-059), eine
+# Host-BEFUND-Zeile, deren Name nicht gegen test/mutations/ loest
+# (vollstaendigkeit-, host-baum-Zeilen — ein unvollstaendiger Lauf stempelt
+# nichts), ein Bruch des Satzerzeugers je ok-Fall, mehrfacher '# verify:'-Kopf.
+# Der Commit gehoert dem aufrufenden Host-Zug; kein make-Target committiert und
+# die CI stempelt nicht zurueck (Festlegung 3). DER SCHREIBER-REST (Festlegung 3):
+# ein verpasster Stempel-Zug oder verpasster Entzug haelt kein Waechter — sein
+# Traeger ist die Aufrufer-Reihenfolge (Result-File lesen -> --stamp-keys ->
+# committen -> raeumen) und der Re-Evaluierungs-Trigger 3.
+# GRENZE: FEHLT-, UNERWARTET-Zeilen und Fall-Zeilen der Form
+# "BEFUND (kein Ergebnis im Log)" tragen keinen Zug — ein Fall ohne Fall-Ergebnis
+# stempelt und entzieht nicht (ADR-0107 Festlegung 1-Form).
+stamp_keys_abbruch() {
+  echo "stamp-keys: ABBRUCH — $1" >&2
+  exit 1
+}
+
+stamp_keys_main() {
+  local resultfile="" wurzel="$REPO" line st fall stamm expect verify out
+  local cases state satzerzeuger fall_file hash_val
+  local -a faelle=() formen=()
+  local -a zielnamen=() werte=() weiche=()
+  declare -A gesehene=() aufgeloest=()
+  local i n_schreiben=0 n_entziehen=0 n_ohne=0
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --stamp-keys) shift ;;
+      --wurzel)
+        if [ "$#" -lt 2 ]; then
+          stamp_keys_abbruch "--wurzel braucht einen Pfad"
+        fi
+        wurzel="$2"
+        shift 2
+        ;;
+      *)
+        if [ -n "$resultfile" ]; then
+          stamp_keys_abbruch "genau ein Result-File; zusaetzliches Argument: '$1'"
+        fi
+        resultfile="$1"
+        shift
+        ;;
+    esac
+  done
+  if [ -z "$resultfile" ]; then
+    stamp_keys_abbruch "Aufruf-Form: --stamp-keys <result-file> [--wurzel <dir>]"
+  fi
+  if [ -n "${MUTATE_CASES+x}" ]; then
+    stamp_keys_abbruch "MUTATE_CASES ist gesetzt — der Teillauf schreibt und entzieht nie (ADR-0035 Festlegung 5)"
+  fi
+  if [ "${MUTATE_FORCE:-}" != "1" ]; then
+    stamp_keys_abbruch "MUTATE_FORCE ist nicht 1 — nur der Vollauf (MUTATE_FORCE=1) schreibt und entzieht (ADR-0116 Festlegung 3)"
+  fi
+  cases="$wurzel/test/mutations"
+  state="$wurzel/.harness/state"
+  satzerzeuger="$wurzel/harness/tools/mutate-keys.sh"
+  [ -d "$cases" ] || stamp_keys_abbruch "kein Fall-Verzeichnis: $cases"
+  [ -f "$satzerzeuger" ] || stamp_keys_abbruch "der Satzerzeuger fehlt: $satzerzeuger"
+  if [ ! -f "$resultfile" ]; then
+    stamp_keys_abbruch "Result-File fehlt: $resultfile"
+  fi
+  if [ ! -s "$resultfile" ]; then
+    stamp_keys_abbruch "Result-File ist leer: $resultfile"
+  fi
+
+  # EINE volle Lesung vor dem ersten Zug; jede Grenze hier faellt, ohne den
+  # Stempel-Bestand anzutasten.
+  local re_ci='^(ok|BEFUND)[[:space:]]+([^[:space:]]+)[[:space:]]+Shard[[:space:]]+[0-9]+[[:space:]]*$'
+  local re_host='^mutate:[[:space:]]+(ok|BEFUND)[[:space:]]+([^[:space:]]+)'
+  local re_ohne='^(FEHLT|UNERWARTET)[[:space:]]+([^[:space:]]+)[[:space:]]*$'
+  local re_kein='^BEFUND \(kein Ergebnis im Log\)'
+  local -a kopf_re=("^mutate-ergebnis: " "^gepruefter Commit: " "^Basis \(Claim-Commit\): " "^Shard [0-9]+: " "^Fallmenge: " "^Wanduhr" "^Urteil: ")
+  while IFS= read -r line || [ -n "$line" ]; do
+    [ -n "${line//[[:space:]]/}" ] || continue
+    if [[ "$line" =~ $re_ci ]]; then
+      st="${BASH_REMATCH[1]}"
+      fall="${BASH_REMATCH[2]}"
+    elif [[ "$line" =~ $re_host ]]; then
+      st="${BASH_REMATCH[1]}"
+      fall="${BASH_REMATCH[2]}"
+      # die Host-BEFUND-Zeile des Treibers hat zwei Namen — Fall-Urteil und
+      # Vollstaendigkeits-/Baum-Zeile; die Aufloesung in Pass 2 bricht an der
+      # unloesbaren laut, ein unvollstaendiger Vollauf stempelt nicht.
+    elif [[ "$line" =~ $re_ohne ]] || [[ "$line" =~ $re_kein ]]; then
+      n_ohne=$((n_ohne + 1))
+      continue
+    elif [[ "$line" =~ ${kopf_re[0]} || "$line" =~ ${kopf_re[1]} || "$line" =~ ${kopf_re[2]} || "$line" =~ ${kopf_re[3]} || "$line" =~ ${kopf_re[4]} || "$line" =~ ${kopf_re[5]} || "$line" =~ ${kopf_re[6]} ]] \
+      || [[ "$line" =~ ^mutate: ]]; then
+      :
+    else
+      stamp_keys_abbruch "unlesbare Result-File-Zeile: $line"
+    fi
+    # eine Fall-Urteils-Zeile
+    if [ -n "${gesehene[$fall]+x}" ]; then
+      stamp_keys_abbruch "doppelte Bestimmung: der Fall '$fall' steht zweimal im Result-File"
+    fi
+    gesehene[$fall]=1
+    faelle+=("$fall")
+    formen+=("$st")
+  done <"$resultfile"
+  if [ "${#faelle[@]}" -eq 0 ]; then
+    stamp_keys_abbruch "das Result-File traegt keine Fall-Urteil-Zeile (ok|BEFUND) — kein Zug"
+  fi
+
+  for i in "${!faelle[@]}"; do
+    fall="${faelle[$i]}"
+    if ! stamm="$(stamp_records_kennung_benennen "$fall" "$cases")"; then
+      stamp_keys_abbruch "die Fall-Kennung '$fall' loest nicht gegen test/mutations/ auf — kein Zug"
+    fi
+    if [ -n "${aufgeloest[$stamm]+x}" ]; then
+      stamp_keys_abbruch "doppelte Bestimmung: die Kennungen '$fall' und '${aufgeloest[$stamm]}' loesen beide auf '$stamm' auf"
+    fi
+    aufgeloest[$stamm]="$fall"
+    zielnamen+=("$stamm")
+    fall_file="$cases/$stamm.sh"
+    if [ "$(grep -c '^# verify: ' "$fall_file")" -gt 1 ]; then
+      stamp_keys_abbruch "mehrfacher '# verify:'-Kopf im Fall $stamm"
+    fi
+    expect="$(sed -n 's/^# expect: //p' "$fall_file")"
+    verify="$(sed -n 's/^# verify: //p' "$fall_file")"
+    [ -n "$verify" ] || verify="$(narrow_sensor "$expect")"
+    weiche+=("$verify")
+    hash_val=""
+    if [ "${formen[$i]}" = "ok" ]; then
+      # die Frisch-Rechnung je ok-Fall vor dem ersten Zug — der Bruch des
+      # Satzerzeugers oder einer Anlage faellt laut und ohne Bestand
+      hash_val="$(bash "$satzerzeuger" --wurzel "$wurzel" hash "$stamm")" ||
+        stamp_keys_abbruch "der Satzerzeuger bricht fuer $stamm (siehe Meldung oben)"
+    fi
+    werte+=("$hash_val")
+  done
+
+  mkdir -p "$state"
+  for i in "${!faelle[@]}"; do
+    stamm="${zielnamen[$i]}"
+    out="$state/mutate-rot-$stamm.key"
+    if [ "${formen[$i]}" = "ok" ]; then
+      {
+        printf 'fall %s\n' "$stamm"
+        printf 'waechter %s\n' "${weiche[$i]}"
+        printf 'pruefgegenstand %s\n' "${werte[$i]}"
+      } >"$out"
+      n_schreiben=$((n_schreiben + 1))
+    else
+      if [ -f "$out" ]; then
+        rm -f "$out"
+        n_entziehen=$((n_entziehen + 1))
+      fi
+    fi
+  done
+  printf 'stamp-keys: %s Key(s) geschrieben, %s entzogen, %s ohne Bestimmung (FEHLT/UNERWARTET/kein Fall-Ergebnis — kein Zug).\n' "$n_schreiben" "$n_entziehen" "$n_ohne"
+  printf 'stamp-keys: der Commit traegt der aufrufende Host-Zug — kein make-Target committiert, die CI stempelt nicht zurueck (ADR-0116 Festlegung 3); Reihenfolge lesen -> stampen -> committen -> raeumen.\n'
+  return 0
+}
+
 # green_prerun faehrt jeden uebergebenen Modus EINMAL, bevor die erste Mutation laeuft
 # (Review-Befund slice-026 F-6). Ohne ihn wuerde jeder Fall auf einem bereits roten
 # Baum "bestehen" — aus dem falschen Grund. Der Fall ist nicht theoretisch: waehrend des
@@ -2278,6 +2451,8 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     greift_main "$CASES_DIR" "$REPO"
   elif [ "${1:-}" = "--stamp-records" ]; then
     stamp_records_main "$@"
+  elif [ "${1:-}" = "--stamp-keys" ]; then
+    stamp_keys_main "$@"
   else
     main "$@"
   fi
