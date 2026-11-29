@@ -68,6 +68,10 @@ jobs:
       # Gradle-Achse bei fester JDK-Achse des Pins.
       - if: '!cancelled()'
         run: make freshness-kotlin
+      # Java/gradle-Image-Tag-Achse: dieselbe Tag-Liste wie die Kotlin-Achse, verankert
+      # am Java-Pin (DefaultJavaVersion, ADR-0094 Festlegung 2).
+      - if: '!cancelled()'
+        run: make freshness-java
       # Digest-Achse (LH-QA-02): jeder `@sha256`-Digest eines Image-Pins gegen seinen Tag.
       # Ein Digest, der nicht zu seinem Tag gehoert, faerbt den Lauf; ein Registry-Ausfall
       # faerbt nur diesen Nacht-Lauf, keinen Push.

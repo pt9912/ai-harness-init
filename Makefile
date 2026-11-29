@@ -79,7 +79,7 @@ A_CHECK_IMAGE ?= ghcr.io/pt9912/a-check:v0.23.2
 A_CHECK_DIGEST ?= sha256:2368f7b3a84f1dc5d075edccfe2201e19947d12fcbc8eaf4df84ef162d94f422
 A_CHECK_CARRIER ?= .harness/state/bin/a-check
 
-.PHONY: help gates record-gates environment-check test test-bats test-bats-image test-go test-go-image test-go-pids-guard lint lint-image build build-image compile artifact artifact-host release-artifacts smoke smoke-host full-smoke full-smoke-host shell-lint shell-lint-image ci-lint ci-lint-image docs-check-host ci-runner-setup comment-claims register-ausgang history-range-guard adr-immutable commit-msg-check hooks-install host-bin host-bin-image release-artifacts-host span-check span-clean span-report hook-overhead agent-watch baseline-verify regelwerk-check baseline-freshness freshness-golangci freshness-dcheck freshness-go freshness-cpp freshness-kotlin freshness-digest mutate mutate-greift slice-mv archive-welle traeger-fetch traeger-fetch-image dcheck-fetch acheck-fetch release-warten traeger-pins-check tap-check tap-nachzug vendor-baseline
+.PHONY: help gates record-gates environment-check test test-bats test-bats-image test-go test-go-image test-go-pids-guard lint lint-image build build-image compile artifact artifact-host release-artifacts smoke smoke-host full-smoke full-smoke-host shell-lint shell-lint-image ci-lint ci-lint-image docs-check-host ci-runner-setup comment-claims register-ausgang history-range-guard adr-immutable commit-msg-check hooks-install host-bin host-bin-image release-artifacts-host span-check span-clean span-report hook-overhead agent-watch baseline-verify regelwerk-check baseline-freshness freshness-golangci freshness-dcheck freshness-go freshness-cpp freshness-kotlin freshness-java freshness-digest mutate mutate-greift slice-mv archive-welle traeger-fetch traeger-fetch-image dcheck-fetch acheck-fetch release-warten traeger-pins-check tap-check tap-nachzug vendor-baseline
 
 # d-check-Tag aus DCHECK_IMAGE (d-check.mk) fuer die Freshness-Achse: der Tag
 # steht rechts vom LETZTEN ':' (ghcr.io/pt9912/d-check:v0.74.1 -> v0.74.1). Aus
@@ -604,6 +604,13 @@ freshness-cpp: ## Neueres ubuntu-LTS als DefaultCppVersion melden (read-only, Qu
 # liest sie selbst, KOTLIN_PINNED ersetzt sie (ADR-0088 Festlegung 2).
 freshness-kotlin: ## Neueren gradle-Image-Tag als DefaultKotlinVersion melden (read-only, Quelle Docker Hub) — Maintenance/CI, NICHT in gates
 	@bash harness/tools/kotlin-freshness.sh
+
+# Java/gradle-Achse: dieselbe Tag-Liste wie die Kotlin-Achse, verankert am Java-Pin.
+# Pin-Quelle: DefaultJavaVersion in internal/gen/java.go — das Skript liest sie selbst,
+# JAVA_PINNED ersetzt sie (ADR-0094 Festlegung 2); der Hebe-Hinweis nennt den
+# Runner-Nachzug (GRADLE_DIST in ci-runner-setup.sh).
+freshness-java: ## Neueren gradle-Image-Tag als DefaultJavaVersion melden (read-only, Quelle Docker Hub) — Maintenance/CI, NICHT in gates
+	@bash harness/tools/java-freshness.sh
 
 # Digest-Achse: haelt den `@sha256`-Digest jedes tag-tragenden Image-Pins gegen seinen Tag
 # (Dockerfile, d-check.mk, die zwei emittierten Default-Pins). Netz, read-only, NICHT in
