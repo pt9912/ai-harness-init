@@ -71,9 +71,22 @@ jobs:
           set -euo pipefail
           cases="$(make -s --no-print-directory mutate-auswahl SLICE=--alle SHARDS='${{ strategy.job-total }}' SHARD='${{ matrix.shard }}')"
           echo "cases=$cases" >> "$GITHUB_OUTPUT"
+      - name: Fall-Selektion konsultieren (je-Fall-Rot-Stempel, make mutate-konsum)
+        id: konsum
+        # ADR-0116 Festlegung 4: die Zuteilung oben bleibt die Zuteilungs-Stelle;
+        # dieser Schritt sitzt vor ihrer Uebergabe an MUTATE_CASES und raeumt je
+        # Fall die gedeckten heraus — Skip nur, wenn Stempel und je-Check-Key der
+        # Pruef-Klasse decken; fail-closed faehrt mehr, nie weniger (MR-017).
+        # Der Schritt committet nichts und stempelt nicht zurueck (Festlegung 3).
+        run: |
+          set -euo pipefail
+          fahrend="$(make -s --no-print-directory mutate-konsum FALLLISTE='${{ steps.shard.outputs.cases }}')"
+          echo "cases=$fahrend" >> "$GITHUB_OUTPUT"
       - name: d-check-Carrier ablegen (die smoke-Faelle fahren den Smokedocker-los, harness/tools/smoke.sh braucht das Binary am Carrier-Pfad)
         run: make dcheck-fetch
-      - run: make mutate
+      - name: Mutations-Sensor je Shard (nur mit Fahrenden; ein voll gedeckter Shard faehrt nichts)
+        if: steps.konsum.outputs.cases != ''
+        run: make mutate
         env:
-          MUTATE_CASES: ${{ steps.shard.outputs.cases }}
+          MUTATE_CASES: ${{ steps.konsum.outputs.cases }}
           DCHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/d-check
