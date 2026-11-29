@@ -25,6 +25,16 @@ if ! python3 -c "import pytest, mypy, ruff" >/dev/null 2>&1; then
 	python3 -c "import pytest, mypy, ruff" || { echo "viper: python3 trägt die Gate-Module nicht (import-Probe rot)" >&2; false; }
 fi
 command -v dotnet >/dev/null || { curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 8.0 --install-dir "$HOME/.dotnet" && ln -sf "$HOME/.dotnet/dotnet" "$HOME/.local/bin/dotnet"; }
+# Das csharp-Skelett pinnt die TFM auf Major.Minor des SDK-Tags (TAG-Pin, ADR-0096);
+# der SDK-Zug trägt die Fassung in denselben muxer, falls der Vorbestand unter der
+# Pin-Schwelle liegen bleibt (dotnet --list-sdks liest je Instanz, muxer nimmt den
+# neuesten SDK-Ablage an — kein Zweite-Ablage-Zug).
+sdk_pin="$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' internal/gen/csharp.go | head -1 | tr -d '"')"
+sdk_pin_major="${sdk_pin%%.*}"
+if ! dotnet --list-sdks 2>/dev/null | grep -q "^${sdk_pin_major}\." ; then
+	curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+		&& bash /tmp/dotnet-install.sh --channel "${sdk_pin_major}.0" --install-dir "$HOME/.dotnet"
+fi
 
 # Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
 # ci-runner-setup-Form) — je bin je $HOME/.local/bin gelinkt (je PATH-stabler Fassung je
