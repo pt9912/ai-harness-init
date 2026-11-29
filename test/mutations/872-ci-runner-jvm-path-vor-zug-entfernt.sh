@@ -12,4 +12,4 @@
 # Fall jvm21-Vor-Zug). Die Wirkung am Runner trägt der reale CI-Lauf, nicht
 # dieser Fall (Grenze im Kopf der Bats-Datei).
 set -euo pipefail
-sed -i 's|>> "$GITHUB_PATH"|>> /dev/null|' harness/tools/ci-runner-setup.sh
+sed -i "s|>> \"\$GITHUB_PATH\"|>> /dev/null|" harness/tools/ci-runner-setup.sh

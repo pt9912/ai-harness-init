@@ -13,4 +13,4 @@
 # Runner — der PATH trägt JVM 21 vor dem Vorbestand — trägt der reale CI-Lauf,
 # nicht dieser Fall (Grenze im Kopf der Bats-Datei).
 set -euo pipefail
-sed -i 's/"openjdk-\${JVM_SOLL}-jdk-headless"/default-jdk-headless/' harness/tools/ci-runner-setup.sh
+sed -i "s/\"openjdk-\${JVM_SOLL}-jdk-headless\"/default-jdk-headless/" harness/tools/ci-runner-setup.sh
