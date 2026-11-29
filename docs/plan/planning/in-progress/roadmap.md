@@ -26,7 +26,7 @@ und [slice-stamp-records-konsum-v1](../done/welle-baseline-sprung-v7-0-0/slice-s
 welle-ohne-docker-Slices liegen in `done/` — das Wellen-Closure-Log steht in
 [Abgeschlossene Wellen](#abgeschlossene-wellen).
 
-In `in-progress/`: [`slice-wave-kennungs-mechanik-v1`](slice-wave-kennungs-mechanik-v1.md)
+In `in-progress/`: [`slice-wave-kennungs-mechanik-v1`](../done/slice-wave-kennungs-mechanik-v1.md)
 (Zweig slice-wave-kennungs-mechanik-v1).
 
 ## Nächste Wellen
