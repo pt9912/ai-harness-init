@@ -473,3 +473,59 @@ func TestSubkommandoRouting_UnbekannterNameSchreibtNicht(t *testing.T) {
 		t.Fatalf("Arbeitsverzeichnis nach dem Lauf = %v, want nur .git — der vertippte Name ist in den schreibenden Init-Pfad durchgefallen", namen)
 	}
 }
+
+// TestArchiveWelleNimmtDieBestandsFassungAn: die Ablage liest die Kennung, nicht
+// ihr Praefix — der schreibende Lauf ueber der Bestands-Fassung welle-10 lebt
+// denselben Zug wie ueber wave-10: er oeffnet sein Verzeichnis, ohne das Praefix
+// zu benoetigen. Gegenprobe: das wave-10-Verzeichnis bleibt uneröffnet — der
+// Lauf ueber eine Fassung zieht die andere nicht hinueber.
+func TestArchiveWelleNimmtDieBestandsFassungAn(t *testing.T) {
+	root := sperrenfreierBaumKennung(t, "welle-10")
+	dateien := indexAttrappe(t, root)
+	vorher := baumAbdruck(t, root)
+
+	g := &gitStumm{}
+	var out, errb bytes.Buffer
+	archiveWelleLauf(root, einCommit(t, root), "welle-10", "", false, "", dateien, g, &out, &errb)
+
+	if len(g.rufe) == 0 {
+		t.Fatalf("ueber der Bestands-Fassung keine einzige git-Operation — der Zug liegt nicht:\n%s", out.String())
+	}
+	if _, err := os.Stat(filepath.Join(root, "docs/plan/planning/done/welle-10")); err != nil {
+		t.Fatalf("der Lauf ueber welle-10 oeffnete done/welle-10 nicht:\n%s", out.String())
+	}
+	if _, err := os.Stat(filepath.Join(root, "docs/plan/planning/done/wave-10")); err == nil {
+		t.Fatal("Gegenprobe: der Lauf ueber welle-10 oeffnete das wave-10-Verzeichnis — die Fassung trifft hinueber")
+	}
+	_ = vorher
+}
+
+// sperrenfreierBaumKennung legt denselben Sperr-freien Baum wie sperrenfreierBaum
+// an, in der uebergebenen Kennungs-Fassung: Dateinamen und Kopf-Felder, die
+// wave-10 tragen, lesen die uebergebene Kennung — die Ablage liest die Kennung,
+// nicht ihr Praefix (MR-059).
+func sperrenfreierBaumKennung(t *testing.T, kennung string) string {
+	t.Helper()
+	root := sperrenfreierBaum(t)
+	done := filepath.Join(root, "docs", "plan", "planning", "done")
+	zuordnung := map[string]string{
+		"wave-10-eine-welle.md": kennung + "-eine-welle.md",
+		"wave-10-results.md":    kennung + "-results.md",
+	}
+	for alt, neu := range zuordnung {
+		inhalt, err := os.ReadFile(filepath.Join(done, alt))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(done, neu), bytes.ReplaceAll(inhalt, []byte("wave-10"), []byte(kennung)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Remove(filepath.Join(done, alt)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if sliceInhalt, serr := os.ReadFile(filepath.Join(done, "slice-100-a.md")); serr == nil {
+		_ = os.WriteFile(filepath.Join(done, "slice-100-a.md"), bytes.ReplaceAll(sliceInhalt, []byte("wave-10"), []byte(kennung)), 0o644)
+	}
+	return root
+}

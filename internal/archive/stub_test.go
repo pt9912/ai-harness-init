@@ -228,6 +228,11 @@ func TestTitelVonStreiftDenNamen(t *testing.T) {
 		{"# Slice slice-archivierung-erkennt-benannte-slices: Die Archivierung", "Die Archivierung"},
 		{"# slice-foo-bar — Der Titel", "Der Titel"},
 		{"# Welle wave-adopter-weg-im-ziel — Der Titel", "Der Titel"},
+		{"# Welle welle-87: Der Titel", "Der Titel"},
+		{"# welle-09-modul-15-konformitaet — Der Titel", "Der Titel"},
+		// Gegenprobe: das Wort wellenlos ohne Praefix-Bindestrich trifft die
+		// welle-Alternative nicht hinueber — es bleibt im Titel stehen.
+		{"# Welle wellenlos-geblieben: Der Titel", "wellenlos-geblieben: Der Titel"},
 	}
 	for _, f := range faelle {
 		if got := archive.TitelVon(f.kopf); got != f.want {

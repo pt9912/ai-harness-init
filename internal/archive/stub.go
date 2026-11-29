@@ -227,12 +227,16 @@ func ohneUeberschriften(inhalt string, fehlt []string, erlaubte map[string]bool)
 }
 
 // kennungRE trifft eine Kennung am Anfang der Titelzeile, gefolgt von einem der
-// drei Trenner — die Nummer (`slice-190`) wie den Namen (`slice-<name>`, MR-057
-// Setzung 1); beide beginnen mit einem Zeichen aus [0-9A-Za-z]. Der
+// drei Trenner — die Nummer (`slice-190`, `welle-87`, `wave-87`) wie den Namen
+// (`slice-<name>`, `wave-<name>`, MR-057 Setzung 1); beide beginnen mit einem
+// Zeichen aus [0-9A-Za-z]. Die Welle-Klasse traegt beide Kennungs-Fassungen, die
+// Bestands-Fassung `welle-` neben der Baseline-Fassung `wave-` (Fundliste je
+// slice-c2-template-renames-und-kennungs-formen-v7-0-0 §3); die Kennungs-Erkennung
+// traegt die Fassung der Kennung, ihr Praefix geht sie nicht an (MR-059). Der
 // Gedankenstrich steht als ALTERNATIVE und nicht in einer Zeichenklasse — Go
 // liest die Datei als UTF-8, und die Alternative sagt dasselbe ohne die
 // Byte-Frage aufzuwerfen. Gedeckt von TestTitelVonStreiftDenNamen.
-var kennungRE = regexp.MustCompile(`^(?:slice|wave)-[0-9A-Za-z][A-Za-z0-9-]*\s*(?::|—|-)\s*`)
+var kennungRE = regexp.MustCompile(`^(?:slice|welle|wave)-[0-9A-Za-z][A-Za-z0-9-]*\s*(?::|—|-)\s*`)
 
 var rautenRE = regexp.MustCompile(`^#\s*`)
 var wortRE = regexp.MustCompile(`^(?:Slice|Welle)\s+`)
