@@ -15,7 +15,15 @@ if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
 fi
 if command -v brew >/dev/null; then
 	brew install -y ruff mypy pytest 2>/dev/null || sudo brew install -y ruff mypy pytest
-elif pip install ruff mypy pytest 2>/dev/null || python3 -m pip install ruff mypy pytest 2>/dev/null; then : ; else { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; } fi
+fi
+# Die Python-Gate-Module (pytest, mypy, ruff) tragen der gleiche Interpreter, den das
+# Gate liest — `python3 -m pytest` am PATH, kein zweiter Soll-Stand (Import-Probe je
+# Modulmenge, --break-system-packages je extern-verwalteter Fassung wie brew python).
+if ! python3 -c "import pytest, mypy, ruff" >/dev/null 2>&1; then
+	python3 -m pip install --break-system-packages ruff mypy pytest 2>/dev/null \
+		|| python3 -m pip install ruff mypy pytest
+	python3 -c "import pytest, mypy, ruff" || { echo "viper: python3 trägt die Gate-Module nicht (import-Probe rot)" >&2; false; }
+fi
 command -v dotnet >/dev/null || { curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 8.0 --install-dir "$HOME/.dotnet" && ln -sf "$HOME/.dotnet/dotnet" "$HOME/.local/bin/dotnet"; }
 
 # Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
