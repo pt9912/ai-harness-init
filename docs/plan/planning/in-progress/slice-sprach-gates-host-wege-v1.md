@@ -69,11 +69,17 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
   geändert ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit));
   ein Wegfall einer Deklaration ist eine Senkung mit ADR (§3.5), kein Teil
   dieses Slices.
-- **Das tool-generierte `a-check.mk` des Modul-Roots** — Bestand bleibt
-  bewusst stehen: es bleibt mit seinen `$(DOCKER)`-Rezepten am opt-in Weg
-  (die Adaption hängt am Print-MK-Ausgang nur den Pin um; in `full-smoke`
-  läuft kein Root-Target — Grenze benannt im
-  [`acheck-fetch`-Sensor](../../../../harness/sensors/acheck-fetch.md)).
+- ~~**Das tool-generierte `a-check.mk` des Modul-Roots** — Bestand bleibt
+  bewusst stehen~~ **in den Lieferstand gezogen (Entscheidung je Lauf,
+  2026-11-29, vorgelegt vom Auftraggeber):** die Adaption (`AdaptArchMK`)
+  trägt dem Root-`a-check.mk` dieselbe Carrier-Auswahl-Form an, die das
+  modul-scoped Fragment und die d-check-Emission tragen — die Rezepte fahren
+  am Carrier (`A_CHECK_CARRIER`), wenn die Ablage liegt, sonst bleibt der
+  docker-Lauf der Rückfall am opt-in Weg. Gemessen ist LP1 (vollgrün ohne
+  Daemon): der bisherige Ausschluss machte sie unerreichbar — die Root-Stufen
+  27–29 fahren das tool-generierte Target. Die Grenze im
+  [`acheck-fetch`-Sensor](../../../../harness/sensors/acheck-fetch.md) zieht
+  den Text nach.
 
 ## 2. Definition of Done
 
