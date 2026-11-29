@@ -116,7 +116,8 @@ Modus-Liste `daemon_gebundene_modi` ist **leer** · seit
 [`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md)
 (Entlassung der `full-smoke`-Spur aus der Daemon-Vorbedingung), der Abbruch läuft damit über
 keinen Modus mehr: die Stufen der Spur fahren host-native (die Code-Gate-Rezepte rufen keinen
-docker-Aufruf; der a-check-/docs-check-Anteil fährt am Carrier, ADR-0109). Der Mutations-Fall,
+docker-Aufruf; der a-check-/docs-check-Anteil fährt am Carrier,
+[`ADR-0109`](../../docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)). Der Mutations-Fall,
 der die Liste wieder füllt, färbt den Daemon-Wächter der Fake-Belebung
 (`test/mutate-driver.bats`) rot. `smoke` ist aus
 dieser Prüfung raus: sein Rezept fährt host-native (Träger aus `make host-bin`, print-mk und
