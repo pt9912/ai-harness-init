@@ -14,4 +14,4 @@
 # MR-071: das Muster trifft die `$(if $(A_CHECK_CARRIER),…`-Auswahl der Rezept-Zeile
 # an der realen Quelle dieses Commits.
 set -euo pipefail
-sed -i 's@$(if $(A_CHECK_CARRIER),@$(if $(A_CHECK_DROPPED),@' internal/emit/archgate.go
+sed -i "s@\$(if \$(A_CHECK_CARRIER),@\$(if \$(A_CHECK_DROPPED),@" internal/emit/archgate.go
