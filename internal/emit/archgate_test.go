@@ -202,6 +202,8 @@ func readFileT(t *testing.T, path string) string {
 // $(DCHECK_RUN)-Auswahl des d-check-Fragments) — liegt die Ablage (make acheck-fetch)
 // bzw. ist die Umgebung gesetzt, faehrt es die a-check-Binary am Host mit dem
 // Modul-Pfad als Scan-Wurzel; sonst bleibt der docker-Lauf der Rueffall am opt-in Weg.
+// Die Auswahl-Variable traegt den Modul-Namen (<MODUL>_A_CHECK_RUN); ihre
+// Zusammensetzung ueber ZWEI Fragmente haelt TestArchGateMk_MonoRepoKompositionTraegtJeModulPfad.
 // Ohne die Vorhandensein-Lese faehrt der Rueffall-Zweig des `make -j gates`-Zugs des
 // full-smoke (ohne die Carrier-Umgebung) einen Pfad aus, an dem keine Binary liegt.
 func TestArchGateMk_ModuleTargetTraegtCarrierAuswahl(t *testing.T) {
@@ -209,9 +211,9 @@ func TestArchGateMk_ModuleTargetTraegtCarrierAuswahl(t *testing.T) {
 	for _, want := range []string{
 		"A_CHECK_CARRIER ?= .harness/state/bin/a-check",
 		"ifeq ($(wildcard $(A_CHECK_CARRIER)),)",
-		`A_CHECK_RUN = docker run --rm --network none -v "$(CURDIR)/apps/hex":/src:ro $(A_CHECK_IMAGE) /src`,
-		`A_CHECK_RUN = "$(A_CHECK_CARRIER)" "$(CURDIR)/apps/hex"`,
-		"\t$(A_CHECK_RUN)\n",
+		`APPS_HEX_A_CHECK_RUN = docker run --rm --network none -v "$(CURDIR)/apps/hex":/src:ro $(A_CHECK_IMAGE) /src`,
+		`APPS_HEX_A_CHECK_RUN = "$(A_CHECK_CARRIER)" "$(CURDIR)/apps/hex"`,
+		"\t$(APPS_HEX_A_CHECK_RUN)\n",
 		"endif",
 	} {
 		if !strings.Contains(scoped, want) {
@@ -226,6 +228,56 @@ func TestArchGateMk_ModuleTargetTraegtCarrierAuswahl(t *testing.T) {
 	root := emit.ArchGateMk("go", ".")
 	if strings.Contains(root, "A_CHECK_CARRIER") {
 		t.Errorf("Root-Fragment traegt die Carrier-Auswahl (dort bleibt das tool-generierte a-check.mk Quelle):\n%s", root)
+	}
+}
+
+// TestArchGateMk_MonoRepoKompositionTraegtJeModulPfad (ADR-0109): ZWEI HexSlice-Module
+// in einem Ziel kommen ueber ZWEI ArchGate-Emissionen — deren
+// Fragmente teilen den make-Namensraum des Aggregators (`include harness/mk/*.mk`,
+// alphabetische Ordnung). An den Modul-Namen gebundene Auswahl-Variablen montieren
+// JE Target seinen EIGENEN Pfad; an einer gemeinsamen A_CHECK_RUN klebte der
+// gebackene Modul-Pfad am ZULETZT eingebundenen Fragment, und das Target des
+// FRUEHER eingebundenen (hier: apps-cshex, c vor p) faehrt den fremden Pfad.
+// Geprueft ist der EXPANDIERTE Ziel-Zug (`make -n gates`) ueber den EMITTIERENDEN
+// Fragmenten, nicht einem nachgebauten Paar.
+func TestArchGateMk_MonoRepoKompositionTraegtJeModulPfad(t *testing.T) {
+	dir := t.TempDir()
+	opts := emit.Options{Image: emit.DefaultArchImage, Digest: emit.DefaultArchDigest}
+	for _, modul := range []struct{ name, pfad string }{
+		{"apps-cshex", "apps/cshex"},
+		{"apps-pyhex", "apps/pyhex"},
+	} {
+		if err := emit.ArchGate(context.Background(), dir, modul.pfad, modul.name, "layers: …\n",
+			opts, fakePrintMK(rawArchMK, nil)); err != nil {
+			t.Fatalf("ArchGate (%s): %v", modul.name, err)
+		}
+		frag := readFileT(t, filepath.Join(dir, filepath.FromSlash(emit.ArchGateMkPath(modul.name))))
+		want := "\t$(" + strings.ToUpper(strings.ReplaceAll(modul.name, "-", "_")) + "_A_CHECK_RUN)\n"
+		if !strings.Contains(frag, want) {
+			t.Errorf("Fragment %s ohne Rezept-Zeile ueber der modul-eigenen Auswahl-Variable:\n%s", modul.name, frag)
+		}
+	}
+	root := "include harness/mk/arch-apps-cshex.mk\ninclude harness/mk/arch-apps-pyhex.mk\n" +
+		"gates: $(GATE_CHECKS)\n\n.PHONY: gates $(GATE_CHECKS)\n"
+	if err := os.WriteFile(filepath.Join(dir, "Makefile"), []byte(root), 0o644); err != nil {
+		t.Fatalf("Root-Makefile schreiben: %v", err)
+	}
+	stdout, stderr := &bytes.Buffer{}, &bytes.Buffer{}
+	cmd := exec.Command("make", "-n", "gates")
+	cmd.Dir, cmd.Env, cmd.Stdout, cmd.Stderr = dir, envOhneWaechter(t), stdout, stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("make -n gates (zwei Arch-Gate-Fragmente): %v\n%s", err, stderr.String())
+	}
+	for _, zeile := range strings.Split(stdout.String(), "\n") {
+		if strings.Contains(zeile, "apps/pyhex") && strings.Contains(zeile, "apps/cshex") {
+			t.Errorf("ein Ziel-Zug montiert BEIDE Modul-Pfade (Auswahl klebt am fremden Modul):\n%s", stdout.String())
+		}
+	}
+	if !strings.Contains(stdout.String(), `-v "`+dir+`/apps/cshex":/src:ro`) {
+		t.Errorf("Ziel-Zug der zweiten Emission (frueher eingebunden) traegt nicht ihren Pfad:\n%s", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), `-v "`+dir+`/apps/pyhex":/src:ro`) {
+		t.Errorf("Ziel-Zug des zweiten Moduls traegt nicht seinen Pfad:\n%s", stdout.String())
 	}
 }
 

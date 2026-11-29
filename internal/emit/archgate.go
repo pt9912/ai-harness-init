@@ -57,6 +57,15 @@ const archIncludeSentinel = "ARCH_GATE_MK_INCLUDED"
 // koexistieren, statt sich eine Root-Config zu teilen.
 func ArchGateMkPath(modul string) string { return "harness/mk/arch-" + modul + ".mk" }
 
+// modulRunVar gibt der Arch-Gate-Auswahl-Variable den Modul-Namen
+// (<MODUL>_A_CHECK_RUN, Grossschreibung, `_` statt `-`). Die Fragmente mehrerer
+// HexSlice-Module in einem Ziel teilen den make-Namensraum des Aggregators
+// (`include harness/mk/*.mk`) — nur der Modul-Namen im Variablen-Namen haelt
+// jede modul-scoped Auswahl an ihrem eigenen Pfad.
+func modulRunVar(modul string) string {
+	return strings.ToUpper(strings.ReplaceAll(modul, "-", "_")) + "_A_CHECK_RUN"
+}
+
 // ArchGateMk liefert den Inhalt des Arch-Gate-Fragments fuer Modul modul am Pfad path.
 // Am Root (path ".") haengt es das Tool-eigene Target `a-check` an GATE_CHECKS
 // (byte-nah an der kanonischen Nutzung); im Unterverzeichnis definiert es das
@@ -79,8 +88,13 @@ func ArchGateMk(modul, path string) string {
 		return head + "GATE_CHECKS += a-check\n"
 	}
 	target := "a-check-" + modul
+	runVar := modulRunVar(modul)
 	return head +
-		"\n# Host-Carrier des Arch-Gates: die Auswahl (A_CHECK_RUN) liest per wildcard, ob die\n" +
+		"\n# Host-Carrier des Arch-Gates. Die Auswahl-Variable " + runVar + " traegt\n" +
+		"# den Modul-Namen: die Fragmente mehrerer HexSlice-Module eines Ziels\n" +
+		"# teilen den make-Namensraum des Aggregators (`include harness/mk/*.mk`),\n" +
+		"# und nur der Modul-Namen im Variablen-Namen haelt jede modul-scoped\n" +
+		"# Auswahl an ihrem eigenen Pfad. Die Auswahl liest per wildcard, ob die\n" +
 		"# a-check-Binary liegt — dieselbe Form wie die $(DCHECK_RUN)-Auswahl des\n" +
 		"# d-check-Fragments. Liegt sie (Umgebung oder Ablage am Default-Pfad\n" +
 		"# .harness/state/bin/a-check), faehrt sie am Host; fehlt sie, bleibt der docker-\n" +
@@ -95,13 +109,13 @@ func ArchGateMk(modul, path string) string {
 		"# Carrier-Weg traegt hier das modul-scoped Target.\n" +
 		"A_CHECK_CARRIER ?= .harness/state/bin/a-check\n" +
 		"\nifeq ($(wildcard $(A_CHECK_CARRIER)),)\n" +
-		"A_CHECK_RUN = docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src\n" +
+		runVar + " = docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src\n" +
 		"else\n" +
-		"A_CHECK_RUN = \"$(A_CHECK_CARRIER)\" \"$(CURDIR)/" + path + "\"\n" +
+		runVar + " = \"$(A_CHECK_CARRIER)\" \"$(CURDIR)/" + path + "\"\n" +
 		"endif\n" +
 		"\n.PHONY: " + target + "\n" +
 		target + ": ## Architektur-Gate Modul " + modul + " (a-check, netzlos, read-only)\n" +
-		"\t$(A_CHECK_RUN)\n" +
+		"\t$(" + runVar + ")\n" +
 		"GATE_CHECKS += " + target + "\n"
 }
 
