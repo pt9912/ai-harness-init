@@ -69,7 +69,17 @@ export TRAEGER_TAG TRAEGER_SHA256_LINUX_AMD64 TRAEGER_SHA256_LINUX_ARM64 TRAEGER
 # sie. Ein Override, wie bei TRAEGER_CARRIER.
 DCHECK_CARRIER ?= .harness/state/bin/d-check
 
-.PHONY: help gates record-gates environment-check test test-bats test-bats-image test-go test-go-image test-go-pids-guard lint lint-image build build-image compile artifact artifact-host release-artifacts smoke smoke-host full-smoke full-smoke-host shell-lint shell-lint-image ci-lint ci-lint-image docs-check-host ci-runner-setup comment-claims register-ausgang history-range-guard adr-immutable commit-msg-check hooks-install host-bin host-bin-image release-artifacts-host span-check span-clean span-report hook-overhead agent-watch baseline-verify regelwerk-check baseline-freshness freshness-golangci freshness-dcheck freshness-go freshness-cpp freshness-kotlin freshness-digest mutate mutate-greift slice-mv archive-welle traeger-fetch traeger-fetch-image dcheck-fetch release-warten traeger-pins-check tap-check tap-nachzug vendor-baseline
+# a-check-Pins (ADR-0109, slice-full-smoke-gates-echt-gruen, LH-QA-02): dieselbe
+# Pin-Stelle in zwei Formen — die Emission (internal/emit/archgate.go) traegt dieselben
+# Werte als Defaults; ein Pin-Bump nur in einer Haelfte fuhr den acheck-fetch an einen
+# anderen Ursprung als den Bootstrap, und die Kopplung haelt der Go-Test
+# TestArchPrintMK_PinKoppeltMakefile. Der Dogfood traegt kein a-check (flach, LH-QA-01:
+# kein Gate ohne Pruefbereich) — der Pin ist die Carrier-Ablage des full-smoke.
+A_CHECK_IMAGE ?= ghcr.io/pt9912/a-check:v0.23.2
+A_CHECK_DIGEST ?= sha256:2368f7b3a84f1dc5d075edccfe2201e19947d12fcbc8eaf4df84ef162d94f422
+A_CHECK_CARRIER ?= .harness/state/bin/a-check
+
+.PHONY: help gates record-gates environment-check test test-bats test-bats-image test-go test-go-image test-go-pids-guard lint lint-image build build-image compile artifact artifact-host release-artifacts smoke smoke-host full-smoke full-smoke-host shell-lint shell-lint-image ci-lint ci-lint-image docs-check-host ci-runner-setup comment-claims register-ausgang history-range-guard adr-immutable commit-msg-check hooks-install host-bin host-bin-image release-artifacts-host span-check span-clean span-report hook-overhead agent-watch baseline-verify regelwerk-check baseline-freshness freshness-golangci freshness-dcheck freshness-go freshness-cpp freshness-kotlin freshness-digest mutate mutate-greift slice-mv archive-welle traeger-fetch traeger-fetch-image dcheck-fetch acheck-fetch release-warten traeger-pins-check tap-check tap-nachzug vendor-baseline
 
 # d-check-Tag aus DCHECK_IMAGE (d-check.mk) fuer die Freshness-Achse: der Tag
 # steht rechts vom LETZTEN ':' (ghcr.io/pt9912/d-check:v0.74.1 -> v0.74.1). Aus
@@ -314,9 +324,11 @@ smoke-host: ## Wie smoke — Träger fuer die HOST-Plattform (host-bin, docker-l
 # des Laufs fahren am Carrier (d-check, ADR-0109); die Stufen ueber dem
 # emittierten d-check.mk fahren ueber dessen Rezept-Auswahl $(DCHECK_RUN), und
 # die Archiv-Leseprobe liest am Host durch das Traeger-Unterkommando
-# archive-lesen. Daemon-gebundene Rest-Stufen, am daemon-losen Host die ersten
-# Abbruch-Punkte: die hexslice-/hexagonal-Bootstraps (a-check --print-mk ohne
-# Host-Carrier) und danach die Docker-Builds der nicht-Go-Code-Gates. Die weiter
+# archive-lesen. Daemon-gebundene Rest-Stufen, am daemon-losen Host die
+# Abbruch-Punkte: die Docker-Builds der Code-Gates des Mono-Repos und das
+# tool-generierte a-check.mk des Modul-Roots (die Inventar-Ableitung der Emission
+# liefert je Sprach-Skelett nil); der hexslice-Trakt (Bootstraps, Arch-Gate-Zaehne)
+# faehrt am a-check-Carrier (`make acheck-fetch`, A_CHECK_CARRIER). Die weiter
 # gates-Laeufe des Mono-Repos sind CARRIER-gebunden (docs-check-host, fail-closed
 # ohne Ablage), nicht daemon-gebunden. Netz-Pull ggf., deshalb NICHT in gates (LH-QA-01).
 full-smoke: ## Voll-E2E: Bootstrap in tmp-Repo -> dort make gates out-of-the-box gruen (Träger docker-los, Rest am Daemon, ADR-0109) — NICHT in gates
@@ -794,6 +806,18 @@ traeger-fetch-image: ## Träger aus dem gepinnten Release nachholen (opt-in, Tra
 # Braucht Netz an genau diesem Aufruf. KEIN Gate, KEIN Prerequisite.
 dcheck-fetch: ## d-check-Binary nach .harness/state/bin/ ziehen (docker-los per OCI-Digest, braucht Netz) — NICHT in gates
 	@DCHECK_IMAGE="$(DCHECK_IMAGE)" DCHECK_DIGEST="$(DCHECK_DIGEST)" bash harness/tools/dcheck-fetch.sh
+
+# Zieht die a-check-Binary docker-los aus dem digest-gepinnten OCI-Image
+# (slice-full-smoke-gates-echt-gruen, ADR-0109/LH-QA-02): anonymer OCI-Pull nach dem
+# A_CHECK_DIGEST-Pin oben — SELBE Pin-Stelle wie der Image-Weg der Arch-Gate-Rezepte
+# (A_CHECK_IMAGE); Kette Index↔Manifest↔Layer je Blob-Digest geprueft, fail-closed
+# vor der Ablage; Skriptkopf (harness/tools/acheck-fetch.sh) traegt Zuordnung und
+# Grenze. Ablageort: gitignoriertes .harness/state/bin/a-check — die Carrier-Ablage
+# der modul-scoped Arch-Gate-Rezepte (emittiert) und der hexslice-Bootstraps
+# (full-smoke, A_CHECK_CARRIER). Der gepinnte Image-Weg bleibt der Rueffall der
+# Rezept-Auswahl. Braucht Netz an genau diesem Aufruf. KEIN Gate, KEIN Prerequisite.
+acheck-fetch: ## a-check-Binary nach .harness/state/bin/ ziehen (docker-los per OCI-Digest, braucht Netz) — NICHT in gates
+	@A_CHECK_IMAGE="$(A_CHECK_IMAGE)" A_CHECK_DIGEST="$(A_CHECK_DIGEST)" bash harness/tools/acheck-fetch.sh
 
 # Runner-Setup der CI-Jobs (ci.yml, mutate.yml, mutate-branch.yml; ADR-0109, MR-014):
 # die Pflicht-Werkzeuge des Inventars an deren Soll stellen — exakt-Werkzeuge (go,

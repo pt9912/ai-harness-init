@@ -298,16 +298,21 @@ func AdaptMK(raw []byte, digest string) ([]byte, error) {
 	return []byte(adopterHeader + streicheFremdeKennungen(body)), nil
 }
 
-// printMK ruft `--print-mk` auf und liefert die rohe Ausgabe. ADR-0109: ist
-// DCHECK_CARRIER gesetzt und ausfuehrbar, faehrt der Lauf das Binary am Host (der
+// printMK ruft `--print-mk` auf und liefert die rohe Ausgabe. ADR-0109: ist die
+// Carrier-Umgebung gesetzt und ausfuehrbar, faehrt der Lauf das Binary am Host (der
 // Carrier-Weg, wie ihn `make dcheck-fetch` in diesem Repo und im Ziel anlegt); der
 // docker-Lauf (`docker run <ref> --print-mk`) bleibt unveraenderter Rueffall fuer den
 // opt-in Weg mit Daemon. --network none haertet den docker-Lauf (--print-mk braucht
 // kein Netz; der Image-Pull, falls noetig, laeuft ueber den Daemon, nicht das
-// Container-Netz). Tool-neutral: d-check und a-check teilen dieselbe
-// --print-mk-Konvention.
-func printMK(ctx context.Context, ref string) ([]byte, error) {
-	if carrier := os.Getenv("DCHECK_CARRIER"); carrier != "" {
+// Container-Netz). d-check und a-check teilen dieselbe --print-mk-Konvention, aber
+// NICHT dieselbe Binary — der Carrier-Name ruft der Lauf darum je Tor separat
+// umgebungsgesetzt: der d-check-Tor ueber DocPrintMK (DCHECK_CARRIER), der a-check-Tor
+// ueber ArchPrintMK (A_CHECK_CARRIER). Ein gemeinsamer Name wuerde am a-check-Tor die
+// d-check-Binary mit der a-check-Referenz laufen lassen und an der fehlenden
+// A_CHECK_IMAGE-Anker-Zeile mit "unerwartete --print-mk-ausgabe" abbrechen.
+func printMK(ctx context.Context, ref, carrierEnvName string) ([]byte, error) {
+	carrier := os.Getenv(carrierEnvName)
+	if carrier != "" {
 		out, err := exec.CommandContext(ctx, carrier, "--print-mk").Output()
 		if err != nil {
 			return nil, fmt.Errorf("%s --print-mk: %w", carrier, execErr(err))
@@ -320,6 +325,15 @@ func printMK(ctx context.Context, ref string) ([]byte, error) {
 	}
 	return out, nil
 }
+
+// DocPrintMK ist die reale PrintMK-Bindung des Doc-Gate-Tors: der d-check-Carrier
+// (DCHECK_CARRIER) am Host, sonst der docker-Rueffall am opt-in Weg.
+func DocPrintMK(ctx context.Context, ref string) ([]byte, error) { return printMK(ctx, ref, "DCHECK_CARRIER") }
+
+// ArchPrintMK ist die reale PrintMK-Bindung des Arch-Gate-Tors: der a-check-Carrier
+// (A_CHECK_CARRIER) am Host, sonst der docker-Rueffall am opt-in Weg. Zwei Tore, zwei
+// Umgebungen — s. printMK.
+func ArchPrintMK(ctx context.Context, ref string) ([]byte, error) { return printMK(ctx, ref, "A_CHECK_CARRIER") }
 
 // execErr haengt den stderr eines fehlgeschlagenen Kommandos an die Fehlermeldung.
 func execErr(err error) error {

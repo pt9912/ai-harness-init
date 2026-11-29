@@ -193,3 +193,70 @@ func readFileT(t *testing.T, path string) string {
 	}
 	return string(b)
 }
+
+// TestArchGateMk_ModuleTargetTraegtCarrierAuswahl (slice-full-smoke-gates-echt-gruen,
+// ADR-0109): das modul-scoped Arch-Gate-Fragment haengt seine Rezept-Auswahl an
+// A_CHECK_CARRIER — liegt die Ablage (make acheck-fetch) bzw. ist die Umgebung gesetzt,
+// faehrt es die a-check-Binary am Host mit dem Modul-Pfad als Scan-Wurzel; sonst bleibt
+// der docker-Lauf der Rueffall am opt-in Weg. Ohne die Auswahl bliebe der Arch-Gate-Zahn
+// am Daemon, und der hexslice-Trakt des full-smoke brach an ihm.
+func TestArchGateMk_ModuleTargetTraegtCarrierAuswahl(t *testing.T) {
+	scoped := emit.ArchGateMk("apps-hex", "apps/hex")
+	for _, want := range []string{
+		"A_CHECK_CARRIER ?= .harness/state/bin/a-check",
+		`$(if $(A_CHECK_CARRIER),"$(A_CHECK_CARRIER)" "$(CURDIR)/apps/hex"`,
+		`docker run --rm --network none -v "$(CURDIR)/apps/hex":/src:ro $(A_CHECK_IMAGE) /src`,
+	} {
+		if !strings.Contains(scoped, want) {
+			t.Errorf("scoped Fragment ohne Carrier-Auswahl-Teil %q:\n%s", want, scoped)
+		}
+	}
+	root := emit.ArchGateMk("go", ".")
+	if strings.Contains(root, "A_CHECK_CARRIER") {
+		t.Errorf("Root-Fragment traegt die Carrier-Auswahl (dort bleibt das tool-generierte a-check.mk Quelle):\n%s", root)
+	}
+}
+
+// TestArchPrintMK_TraegtDenEigenenCarrier (slice-full-smoke-gates-echt-gruen): der
+// a-check-Tor liest A_CHECK_CARRIER, NICHT den d-check-Carrier — d-check- und a-check-
+// Binary sind zwei Teile, und ein gemeinsamer Name liesse am a-check-Tor die d-check-
+// Binary laufen, deren Ausgabe an der A_CHECK_IMAGE-Anker-Zeile bricht.
+func TestArchPrintMK_TraegtDenEigenenCarrier(t *testing.T) {
+	carrierAblage := filepath.Join(t.TempDir(), "a-check")
+	script := "#!/bin/sh\nprintf 'A_CHECK_IMAGE ?= vom-carrier\\n'\n"
+	if err := os.WriteFile(carrierAblage, []byte(script), 0o755); err != nil {
+		t.Fatalf("carrier stub: %v", err)
+	}
+	t.Setenv("A_CHECK_CARRIER", carrierAblage)
+	t.Setenv("DCHECK_CARRIER", filepath.Join(t.TempDir(), "d-check")) // liegt nicht — wuerde als Docker-Fall fehlen, nicht am Arch-Tor laufen
+	out, err := emit.ArchPrintMK(context.Background(), "ghcr.io/pt9912/a-check@sha256:1111")
+	if err != nil {
+		t.Fatalf("ArchPrintMK am Carrier: %v", err)
+	}
+	if !strings.Contains(string(out), "A_CHECK_IMAGE ?= vom-carrier") {
+		t.Errorf("ArchPrintMK las nicht den a-check-Carrier: %q", out)
+	}
+	t.Setenv("A_CHECK_CARRIER", "")
+	_, dockerErr := emit.ArchPrintMK(context.Background(), "ghcr.io/pt9912/a-check@sha256:1111")
+	if dockerErr == nil || !strings.Contains(dockerErr.Error(), "docker run") {
+		t.Errorf("ArchPrintMK ohne Carrier liess nicht den docker-Rueffall fallen: %v", dockerErr)
+	}
+}
+
+// TestArchPrintMK_PinKoppeltMakefile (LH-QA-02): der Makefile-Pin des acheck-fetch
+// (A_CHECK_IMAGE/A_CHECK_DIGEST) und der Default des Tool (DefaultArchImage/
+// DefaultArchDigest) sind dieselbe Stelle in zwei Formen — ein Bump der einen Haelfte
+// ohne die andere fuhr den Fetch an einen anderen Ursprung als den Tool-Bootstrap.
+func TestArchPrintMK_PinKoppeltMakefile(t *testing.T) {
+	mk, err := os.ReadFile(filepath.Join("..", "..", "Makefile"))
+	if err != nil {
+		t.Fatalf("Makefile lesen: %v", err)
+	}
+	s := string(mk)
+	if !strings.Contains(s, "A_CHECK_IMAGE ?= "+emit.DefaultArchImage+"\n") {
+		t.Errorf("Makefile pinnt A_CHECK_IMAGE nicht auf den Tool-Default %s", emit.DefaultArchImage)
+	}
+	if !strings.Contains(s, "A_CHECK_DIGEST ?= "+emit.DefaultArchDigest+"\n") {
+		t.Errorf("Makefile pinnt A_CHECK_DIGEST nicht auf den Tool-Default %s", emit.DefaultArchDigest)
+	}
+}

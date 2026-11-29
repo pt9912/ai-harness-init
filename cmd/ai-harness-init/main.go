@@ -791,7 +791,7 @@ func initSources() sources {
 	return sources{
 		baseline:    fetch.DownloadBaseline,
 		baselineSHA: envOr("BASELINE_SHA256", fetch.DefaultBaselineSHA256),
-		archMK:      emit.DockerPrintMK,
-		docMK:       emit.DockerPrintMK,
+		archMK:      emit.ArchPrintMK,
+		docMK:       emit.DocPrintMK,
 	}
 }

@@ -80,20 +80,25 @@ func ArchGateMk(modul, path string) string {
 	}
 	target := "a-check-" + modul
 	return head +
+		"\n# Host-Carrier des Arch-Gates (ADR-0109): die Rezept-Auswahl faehrt die\n" +
+		"# a-check-Binary am Host, wenn die Ablage liegt (make acheck-fetch legt sie an,\n" +
+		"# die Umgebung A_CHECK_CARRIER ueberschreibt); sonst bleibt der docker-Lauf\n" +
+		"# der Rueffall am opt-in Weg. Beide Formen lesen denselben Pin (A_CHECK_IMAGE).\n" +
+		"# Das TOOL-generierte a-check.mk (Modul-Root, Target a-check) bleibt mit seinen\n" +
+		"# $(DOCKER)-Rezepten am opt-in Weg — die Adaption haengt nur den Pin um; der\n" +
+		"# Carrier-Weg traegt hier das modul-scoped Target.\n" +
+		"A_CHECK_CARRIER ?= .harness/state/bin/a-check\n" +
 		"\n.PHONY: " + target + "\n" +
 		target + ": ## Architektur-Gate Modul " + modul + " (a-check, netzlos, read-only)\n" +
-		"\tdocker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src\n" +
+		"\t$(if $(A_CHECK_CARRIER),\"$(A_CHECK_CARRIER)\" \"$(CURDIR)/" + path + "\",docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src)\n" +
 		"GATE_CHECKS += " + target + "\n"
 }
 
-// PrintMK ist die Quelle des tool-generierten Gate-Fragments: `docker run <ref> --print-mk`.
-// Als Typ injizierbar, damit der Emit-Pfad OHNE Docker unit-testbar bleibt (der add-lang-
-// Pfad hat, anders als der Bootstrap, netzlose Erfolgs-Faelle) — dieselbe Linie wie die
-// injizierte Baseline-Quelle in cmd.
+// PrintMK ist die Quelle des tool-generierten Gate-Fragments: `docker run <ref> --print-mk`
+// oder der Carrier am Host, je Tor. Als Typ injizierbar, damit der Emit-Pfad OHNE
+// Docker unit-testbar bleibt (der add-lang-Pfad hat, anders als der Bootstrap,
+// netzlose Erfolgs-Faelle) — dieselbe Linie wie die injizierte Baseline-Quelle in cmd.
 type PrintMK func(ctx context.Context, ref string) ([]byte, error)
-
-// DockerPrintMK ist die reale PrintMK-Implementierung (Docker-only, ADR-0003).
-func DockerPrintMK(ctx context.Context, ref string) ([]byte, error) { return printMK(ctx, ref) }
 
 // ArchGate emittiert das Architektur-Gate eines Moduls nach targetDir: die Schicht-Config
 // <path>/.a-check.yml (SKIP-IF-PRESENT — der Adopter passt seine Schichten an, sobald er

@@ -89,6 +89,9 @@ pins() {
   emit a-check-emit "$(wert internal/emit/archgate.go 's/^[[:space:]]*DefaultArchImage[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p')" \
     "$(wert internal/emit/archgate.go 's/^[[:space:]]*DefaultArchDigest[[:space:]]*=[[:space:]]*"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')" \
     "internal/emit/archgate.go DefaultArchDigest"
+  emit a-check-makefile "$(wert Makefile 's/^A_CHECK_IMAGE ?= \([^ ]*\).*/\1/p')" \
+    "$(wert Makefile 's/^A_CHECK_DIGEST ?= \(sha256:[0-9a-f]\{64\}\).*/\1/p')" \
+    "Makefile A_CHECK_DIGEST"
   return "$rc"
 }
 
