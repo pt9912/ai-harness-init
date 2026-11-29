@@ -70,7 +70,13 @@
 - **Archivierung (Schritt 4):** der Vorschau-Lauf meldete vor Schritt 3 die
   zwei Ordnungs-Sperren (Ergebnis-Notiz fehlt, Plan liegt noch nicht in
   `done/`) — beide sind die eigene Reihenfolge (Schritt 4 folgt auf
-  Schritt 3), keine Blockade. Der Träger-Lauf fuhr nach dem Move; sein
+  Schritt 3), keine Blockade. Der Träger-Lauf fuhr nach dem Move: der erste
+  Versuch trug im Commit-Aufruf keine Kennung und fiel am
+  Commit-Message-Wächter (ADR-0053 Festlegung 4 nennt die Klasse), nichts
+  war bewegt; der zweite Lauf mit `KENNUNG=LH-FA-01` (ADR-0090 Festlegung 1)
+  fuhr — Move-Commit je Archiv-Verzeichnis, dann der Inhalts-Commit (Stubs,
+  Verweis-Nachzug über 23 Datei-Nennungen, `archive.zip`), und
+  `make docs-check-host` steht nach der Reconciliation auf **0 Befunde**.
   Ergebnis steht unten unter *Register-Paarungen*.
 
 ## Steering-Loop-Einträge
@@ -143,11 +149,28 @@ Schritt 1 — keine Behauptung ohne nachprüfbaren Anker.
   `.harness/state/full-smoke-passed-*.key`, je [ADR-0113](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)) und der
   CI-Lauf auf frischem Klon am push-`main` ([`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions),
   vollgrün am HEAD `0ba66ce5`).
-- `make gates` grün am Gesamt-Baum nach der geschlossenen Adaption —
-  Beleg: der Endlauf dieser Closure unten (Stempel je Je-Check-Key,
-  ​[ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)); die Zwischen-Rots aus §1 sind sie nicht.
+- `make gates` grün am Gesamt-Baum nach der geschlossenen Adaption — der
+  Lauf dieses Closures folgt einmal je Schluss-Commit; sein Stempel liegt in
+  den `.harness/state/gates-passed-*.key`-Nachläufen (je
+  [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md));
+  die Zwischen-Rots aus §1 sind sie nicht.
 
 ## Register-Paarungen
 
-*(ergebnis nach dem `git mv` und dem Archiv-Lauf; Abschnitt schließt der
-Endlauf unten.)*
+Geprüft nach dem `git mv` und dem Archiv-Lauf (Modul 6, Schritt 3c):
+- **(a) Anker:** kein Eintrag dieser Closure trägt ein `liegt in`-Zielort —
+  die Lese-Schritts-Verkörperungen laufen in den Architektur-Zügen oben
+  (ADR-0035) bzw. im Nehmer-Slice in `open/`; kein neuer Anker versprochen.
+- **(b) Folge-Slice:** beide genannten existieren als Datei im
+  Planning-Lifecycle — `../open/slice-113-co-001-ist-faellig.md` und
+  `../open/slice-zwei-fassungen-eines-waechters-bekommen-ihren-vergleichenden-sensor.md`
+  (geprüft über Datei-Existenz).
+- **(c) Register:** jede genannte `BEO-ALL/<slug>`-Form existiert als
+  Verzeichnis mit nicht leerem `evidence/` —
+  `gates-keys-fork-erschoepfung-bricht-den-ci-gates-lauf`,
+  `mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`,
+  `baum-hash-deckt-nicht-jeden-pruefgegenstand`,
+  `zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor` (je geprüft).
+  **Register-Paarung (c), zweite Hälfte: 1 Verzeichnis ohne Beleg, namentlich
+  `docs/plan/planning/observations/BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab/`;
+  nicht als getragen behauptet.**
