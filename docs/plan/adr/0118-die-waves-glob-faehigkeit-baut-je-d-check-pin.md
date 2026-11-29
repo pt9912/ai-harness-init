@@ -42,7 +42,7 @@ Der Dogfood trägt die Wellen-Klasse in zwei Fassungen
 `welle-` Bestand, `wave-` Neuvergabe). Die Festlegung 3 jenes ADRs bindet die
 Dogfood-Glob-Zeilen, beide Fassungen je eigenem Eintrag zu tragen — und der
 Implementer-Lauf von
-[`slice-wave-kennungs-mechanik-v1`](../../../docs/plan/planning/in-progress/slice-wave-kennungs-mechanik-v1.md)
+[`slice-wave-kennungs-mechanik-v1`](../../../docs/plan/planning/done/slice-wave-kennungs-mechanik-v1.md)
 fand die Werkzeug-Grenze, die diesen Zug nicht baut: der gepinnte d-check liest
 `planning.waves.glob` und `results-glob` je als **Skalar** (`d-check --manual
 planning` §W1: je Block genau ein Wert je Zeile, `mode: one | many`). Gemessen
@@ -139,7 +139,7 @@ Ausnahme ohne Ende.
 
 **4. Die bautbaren Züge des Kennungs-Slices gelten; die Stundung trägt sie
 nicht weg.** Aus der Übergabe
-([`slice-wave-kennungs-mechanik-v1`](../../../docs/plan/planning/in-progress/slice-wave-kennungs-mechanik-v1.md)):
+([`slice-wave-kennungs-mechanik-v1`](../../../docs/plan/planning/done/slice-wave-kennungs-mechanik-v1.md)):
 der `exempt-paths`-Zug trägt `done/wave-*.md` neben `done/welle-*.md`
 (Stubs-Aussnahme, je Fassung ein eigener Eintrag — Retirement je Form); die
 Ablage-Werkzeuge erkennen die Baseline-Fassung neben dem Bestand (`kennungRE`
