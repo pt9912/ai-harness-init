@@ -5,7 +5,12 @@ make -C "$(dirname "$0")" dcheck-fetch
 
 # Die Sprach-Toolchains je host-nativ Slice-sprach-gates-host-wege-v1 — Host-Gegenspiel
 # je ci-runner-setup.sh je CI-Form (ADR-0109): je PATH je Form, je Gates je Sprach-Stufe.
-if command -v apt-get >/dev/null; then
+# Je brew-first je Formen (llvm trägt clang-tidy; openjdk je default-jdk-Gegenspiel),
+# je apt-Fallback je nicht-brew Formen je Host je Form.
+if command -v brew >/dev/null; then
+	brew install cmake llvm openjdk unzip python3 2>/dev/null || sudo brew install cmake llvm openjdk unzip python3
+fi
+if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
 	apt-get install -y cmake clang-tidy default-jdk-headless unzip 2>/dev/null || sudo apt-get install -y unzip cmake clang-tidy default-jdk-headless
 fi
 python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
