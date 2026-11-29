@@ -3543,7 +3543,7 @@ echo "full-smoke: C#-port-locality-Zahn belegt (zweite Slice Other, fremder Port
 grep -F -- 'port-locality' <<<"$cshexloc_out" | sed -n '1,2s/^/full-smoke:   /p'
 sleep "$cshex_pause"
 cshexloc2_rc=0
-cshexloc2_out="$( make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexloc2_rc=$?
+cshexloc2_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexloc2_rc=$?
 if [ "$cshexloc2_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — das C#-Arch-Gate ist nach der Ruecknahme des fremden Port-using NICHT gruen (C#-hexSlice-Gate kaputt)." >&2
 	einordnen "make a-check-apps-csharphexslice (nach Ruecknahme des Port-using)" "$cshexloc2_out"
@@ -3765,7 +3765,7 @@ cp "$hexdomain" "$hexdomain.orig"
 # Richtung) — der sed haengt ihn an die vorhandene errors-Import-Zeile.
 psed_i 's|^import "errors"$|import (\n\t"errors"\n\n\t_ "app/internal/adapters/driven/notify"\n)|' "$hexdomain"
 teeth_rc=0
-teeth_out="$( make -C "$tmprepo_doc" a-check-apps-hex 2>&1 )" || teeth_rc=$?
+teeth_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-hex 2>&1 )" || teeth_rc=$?
 mv "$hexdomain.orig" "$hexdomain"
 if [ "$teeth_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte Arch-Gate bleibt bei einem VERBOTENEN Import gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -3894,7 +3894,7 @@ psed_i '1i\
 #include "src/adapters/driven/notify/stdout.hpp"
 ' "$cpparch_layer"
 cpparch_rc=0
-cpparch_out="$( make -C "$tmprepo_doc" a-check-apps-cpphex 2>&1 )" || cpparch_rc=$?
+cpparch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-cpphex 2>&1 )" || cpparch_rc=$?
 mv "$cpparch_layer.orig" "$cpparch_layer"
 if [ "$cpparch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte cpp-Arch-Gate bleibt bei einem VERBOTENEN Import gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -3960,7 +3960,7 @@ psed_i 's|^package app.hexagon.domain.example$|&\
 \
 import app.adapters.driven.notify.StdoutNotifier|' "$kthex_layer"
 kthexarch_rc=0
-kthexarch_out="$( make -C "$tmprepo_doc" a-check-apps-kthex 2>&1 )" || kthexarch_rc=$?
+kthexarch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-kthex 2>&1 )" || kthexarch_rc=$?
 mv "$kthex_layer.orig" "$kthex_layer"
 if [ "$kthexarch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte Kotlin-Arch-Gate bleibt bei einem Import aus der Domain in einen Adapter gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -4030,7 +4030,7 @@ psed_i 's|^package app.hexagon.domain.example;$|&\
 \
 import app.adapters.driven.notify.StdoutNotifier;|' "$jvhex_layer"
 jvhexarch_rc=0
-jvhexarch_out="$( make -C "$tmprepo_doc" a-check-apps-javahexslice 2>&1 )" || jvhexarch_rc=$?
+jvhexarch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-javahexslice 2>&1 )" || jvhexarch_rc=$?
 mv "$jvhex_layer.orig" "$jvhex_layer"
 if [ "$jvhexarch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte Java-Arch-Gate bleibt bei einem Import aus der Domain in einen Adapter gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -4047,7 +4047,7 @@ echo "full-smoke: Java-Arch-Gate-Zaehne belegt (Import aus der Domain in einen A
 grep -F -- 'core-impurity' <<<"$jvhexarch_out" | sed -n '1,2s/^/full-smoke:   /p'
 # Gegenprobe: nach der Ruecknahme ist das Arch-Gate wieder gruen.
 jvhexarch2_rc=0
-jvhexarch2_out="$( make -C "$tmprepo_doc" a-check-apps-javahexslice 2>&1 )" || jvhexarch2_rc=$?
+jvhexarch2_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-javahexslice 2>&1 )" || jvhexarch2_rc=$?
 if [ "$jvhexarch2_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — das Java-Arch-Gate ist nach der Ruecknahme des Imports NICHT gruen (Java-hexSlice-Gate kaputt)." >&2
 	einordnen "make a-check-apps-javahexslice (nach Ruecknahme)" "$jvhexarch2_out"
@@ -4071,7 +4071,7 @@ for rel in .a-check.yml a-check.mk harness/mk/arch-go.mk internal/hexagon/domain
 	fi
 done
 roothex_rc=0
-roothex_out="$( make -C "$tmprepo_hex" a-check 2>&1 )" || roothex_rc=$?
+roothex_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_hex" a-check 2>&1 )" || roothex_rc=$?
 printf '%s\n' "$roothex_out"
 if [ "$roothex_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make a-check am Root-Modul ist NICHT Exit 0 (Schicht-Config falsch verortet oder Baseline-Verzeichnis nicht traversierbar? slice-046/LH-FA-07)." >&2
@@ -4094,7 +4094,10 @@ if [ "$dryrun_rc" -ne 0 ]; then
 	printf '%s\n' "$dryrun_out" >&2
 	exit 1
 fi
-if ! grep -qF -- ':/src:ro' <<<"$dryrun_out"; then
+# Der Beleg misst den ausgefuehrten Rezept-Zweig, nicht eine Form: der Docker-Mount
+# (`:/src:ro`) oder der Carrier-Zug (`"<a-check>" "<pfad>"`), je Umgebungs-Zug desselben
+# emittierten Ziels.
+if ! grep -qE '(:/src:ro|/a-check" ")' <<<"$dryrun_out"; then
 	echo "full-smoke: FEHLER — das Root-Arch-Gate haengt nicht in make gates (GATE_CHECKS-Verdrahtung, slice-046)." >&2
 	exit 1
 fi
@@ -4114,16 +4117,16 @@ for rel in .a-check.yml a-check.mk harness/mk/arch-cpp.mk src/hexagon/domain/exa
 	fi
 done
 cpproot_rc=0
-cpproot_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_cpphex" gates 2>&1 )" || cpproot_rc=$?
+cpproot_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_cpphex" gates 2>&1 )" || cpproot_rc=$?
 printf '%s\n' "$cpproot_out"
 if [ "$cpproot_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates am cpp-Root-Modul ist NICHT Exit 0 (Include-Pfad am Root? Schicht-Config falsch verortet? slice-054)." >&2
 	einordnen "make -j gates am cpp-Root-Modul" "$cpproot_out"
 	exit 1
 fi
-# Das Arch-Gate muss im Lauf WIRKLICH vorgekommen sein — der Mount ist der Beleg, nicht
+# Der Beleg misst den ausgefuehrten Rezept-Zweig (Docker-Mount oder Carrier-Zug), nicht
 # das blosse Wort a-check (das steht auch in Kommentaren und Dateinamen).
-if ! grep -qF -- ':/src:ro' <<<"$cpproot_out"; then
+if ! grep -qE '(:/src:ro|/a-check" ")' <<<"$cpproot_out"; then
 	echo "full-smoke: FEHLER — am cpp-Root-Modul lief das Arch-Gate nicht mit (GATE_CHECKS-Verdrahtung, slice-054)." >&2
 	exit 1
 fi
@@ -4139,7 +4142,10 @@ if [ -z "$override_ref" ]; then
 	exit 1
 fi
 override_rc=0
-override_out="$( A_CHECK_IMAGE="$override_ref" make -C "$tmprepo_hex" a-check 2>&1 )" || override_rc=$?
+override_out="$( A_CHECK_IMAGE="$override_ref" A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_hex" a-check 2>&1 )" || override_rc=$?
+# A_CHECK_IMAGE prueft hier die Verdrahtung; der Carrier-Zug traegt den Lauf im
+# Gelingens-Fall am Host, A_CHECK_IMAGE bleibt in der Auswahl unbenutzt — der
+# include-once-Waechter liest auf keine der beiden Formen.
 if [ "$override_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — mit gesetztem A_CHECK_IMAGE ist das Arch-Gate weg oder rot (keyt der include-once-Waechter auf den Adopter-Override? Review F-1). rc=$override_rc" >&2
 	printf '%s\n' "$override_out" >&2
@@ -4202,7 +4208,7 @@ for rel in .a-check.yml a-check.mk harness/mk/arch-kotlin.mk harness/mk/kotlin.m
 	fi
 done
 ktroot_rc=0
-ktroot_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_kthexroot" gates 2>&1 )" || ktroot_rc=$?
+ktroot_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_kthexroot" gates 2>&1 )" || ktroot_rc=$?
 printf '%s\n' "$ktroot_out"
 if [ "$ktroot_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates am Kotlin-Root-Modul ist NICHT Exit 0 (Gradle-Kontext am Root? Schicht-Config falsch verortet?)." >&2
@@ -4210,10 +4216,12 @@ if [ "$ktroot_rc" -ne 0 ]; then
 	exit 1
 fi
 ktroot_missing=""
-for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble" \
-              "\"$tmprepo_kthexroot\":/src:ro ghcr.io/pt9912/a-check"; do
+for marker in "gradle --no-daemon test" "gradle --no-daemon detekt" "gradle --no-daemon assemble"; do
 	grep -qF -- "$marker" <<<"$ktroot_out" || ktroot_missing="$ktroot_missing [$marker]"
 done
+if ! grep -qE '(apps/kthexroot":/src:ro|/a-check" "[^"]*apps/kthexroot)' <<<"$ktroot_out"; then
+	ktroot_missing="$ktroot_missing [Arch-Gate-Zug am Root]"
+fi
 if [ -n "$ktroot_missing" ]; then
 	echo "full-smoke: FEHLER — make gates am Kotlin-Root-Modul ohne Beleg fuer:$ktroot_missing — Gradle-Gate oder Arch-Gate lief nicht am Root?" >&2
 	exit 1
@@ -4229,7 +4237,7 @@ psed_i 's|^package app.hexagon.domain.example$|&\
 \
 import app.adapters.driven.notify.StdoutNotifier|' "$ktroot_layer"
 ktrootarch_rc=0
-ktrootarch_out="$( make -C "$tmprepo_kthexroot" a-check 2>&1 )" || ktrootarch_rc=$?
+ktrootarch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_kthexroot" a-check 2>&1 )" || ktrootarch_rc=$?
 mv "$ktroot_layer.orig" "$ktroot_layer"
 if [ "$ktrootarch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das Kotlin-Arch-Gate am Root bleibt bei einem Import aus der Domain in einen Adapter gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -4359,7 +4367,7 @@ hexcore="$tmprepo_doc/apps/hexagonal/internal/hexagon/core/greeting.go"
 cp "$hexcore" "$hexcore.orig"
 psed_i 's|^import "errors"$|import (\n\t"errors"\n\n\t_ "app/internal/adapter/driven/memory"\n)|' "$hexcore"
 impurity_rc=0
-impurity_out="$( make -C "$tmprepo_doc" a-check-apps-hexagonal 2>&1 )" || impurity_rc=$?
+impurity_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-hexagonal 2>&1 )" || impurity_rc=$?
 mv "$hexcore.orig" "$hexcore"
 if [ "$impurity_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — core -> driven laesst das Arch-Gate GRUEN (zahnloses Gate, AGENTS.md 3.6/LH-QA-01)." >&2
@@ -4382,7 +4390,7 @@ hexdriving="$tmprepo_doc/apps/hexagonal/internal/adapter/driving/cli/cli.go"
 cp "$hexdriving" "$hexdriving.orig"
 psed_i 's|^\t"app/internal/hexagon/core"$|\t"app/internal/hexagon/core"\n\t_ "app/internal/adapter/driven/memory"|' "$hexdriving"
 lateral_rc=0
-lateral_out="$( make -C "$tmprepo_doc" a-check-apps-hexagonal 2>&1 )" || lateral_rc=$?
+lateral_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-hexagonal 2>&1 )" || lateral_rc=$?
 mv "$hexdriving.orig" "$hexdriving"
 if [ "$lateral_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — driving -> driven laesst das Arch-Gate GRUEN (die tragende Regel dieses Layouts ist nur behauptet, ADR-0010 Folgepflicht 7)." >&2
