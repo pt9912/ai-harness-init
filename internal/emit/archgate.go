@@ -80,10 +80,13 @@ func ArchGateMk(modul, path string) string {
 	}
 	target := "a-check-" + modul
 	return head +
-		"\n# Host-Carrier des Arch-Gates (ADR-0109): die Rezept-Auswahl faehrt die\n" +
-		"# a-check-Binary am Host, wenn die Ablage liegt (make acheck-fetch legt sie an,\n" +
-		"# die Umgebung A_CHECK_CARRIER ueberschreibt); sonst bleibt der docker-Lauf\n" +
-		"# der Rueffall am opt-in Weg. Beide Formen lesen denselben Pin (A_CHECK_IMAGE).\n" +
+		"\n# Host-Carrier des Arch-Gates: die Rezept-Auswahl faehrt die a-check-Binary\n" +
+		"# am Host, wenn die Umgebung A_CHECK_CARRIER (oder die Ablage am Default-Pfad\n" +
+		"# .harness/state/bin/a-check) sie traegt; sonst bleibt der docker-Lauf der\n" +
+		"# Rueffall am opt-in Weg. Beide Formen lesen denselben Pin (A_CHECK_IMAGE).\n" +
+		"# DAS ZIEL TRAEGT KEINE BESORGUNG FUER DIESE BINARY — der d-check-Seite liegt\n" +
+		"# ihre Besorgung emittiert bei, der a-check-Seite nicht; die Binary kommt von\n" +
+		"# aussen (Umgebung) oder der Lauf faellt auf das Bild zurueck.\n" +
 		"# Das TOOL-generierte a-check.mk (Modul-Root, Target a-check) bleibt mit seinen\n" +
 		"# $(DOCKER)-Rezepten am opt-in Weg — die Adaption haengt nur den Pin um; der\n" +
 		"# Carrier-Weg traegt hier das modul-scoped Target.\n" +

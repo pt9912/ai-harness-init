@@ -79,7 +79,7 @@ func archMKFixture() emit.PrintMK {
 func testSources(t *testing.T) sources {
 	t.Helper()
 	asset, sum := baselineFixture(t)
-	return sources{baseline: asset, baselineSHA: sum, archMK: archMKFixture(), docMK: emit.DockerPrintMK}
+	return sources{baseline: asset, baselineSHA: sum, archMK: archMKFixture(), docMK: emit.DocPrintMK}
 }
 
 // gitRepo legt ein temporaeres, leeres Git-Repo an. Der Zielordner des
