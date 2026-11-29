@@ -25,7 +25,7 @@ Historie-Spalten; `spec/spezifikation.md` → nicht). Die Form-Deklaration liegt
 im Adaptions-Block ([`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)),
 die Schärfung bindet [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md) §Schärft.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-wave-kennungs-mechanik-v1)
 
 **Autor:** pt9912 (Rolle Planner). **Datum:** 2026-11-29.
 
