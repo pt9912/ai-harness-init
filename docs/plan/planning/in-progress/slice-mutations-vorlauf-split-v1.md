@@ -8,7 +8,9 @@ Festlegung 5, nicht in einer Welle.
 
 **Bezug:** [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
 (implementiert; Festlegungen 1–5), [ADR-0114](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md)
-(Festlegung 1 teilsuperseded durch ADR-0120; Festlegung 2 env-Auszug in Kraft,
+(Festlegung 1 teilsuperseded durch
+[ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md);
+Festlegung 2 env-Auszug in Kraft,
 Festlegung 3 Fall-Sensor-Form), [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
 (Festlegung 4 — Konsum-Selektion; Festlegung 3 — kein Rück-Stempel),
 [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
@@ -218,7 +220,9 @@ die drei Paarungen — prüft die nächste Welle-Closure.)*
 - **Beobachtungs-Register (`../observations/`):** <Beleg / keine Beobachtung
   angefallen>
 - **Folge-Slices:** <Konsum-Eröffnung der Wächter-Fälle (b-1)/(b-2) samt
-  README-Zelle je ADR-0120 Festlegung 5, falls offen>
+  README-Zelle je
+  [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+  Festlegung 5, falls offen>
 - **Risiken aus §6:** <jedes mit genau einem Ausgang>
 - **Drei Paarungen:** <geprüft von der nächsten Welle-Closure>
 
@@ -261,7 +265,11 @@ der Sub-Area im Register.
 - **Phase-Reife:** Phase 4 — der Treiber ist betrieben (Nacht-Vollsweep im
   CI, gemessen 49m54s), seine Regeln sind verkörpert
   (Anker `· seit slice-mutate-cases-leakt-nicht-am-teillauf`); Wahlen der
-  Form stehen in ADR-0114, ADR-0116, ADR-0119, ADR-0120.
+  Form stehen in
+  [ADR-0114](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md),
+  [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md),
+  [ADR-0119](../../adr/0119-der-gruen-vorlauf-leack-slice-ist-geliefert-nicht-gegenstandslos.md),
+  [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md).
 - **Evidenz-/Diskrepanz-Risiko:** moderate — der verkörperte Zähler der
   Sub-Area steht bei 4 und ist geschlossen; neu anfallen kann die
   diff-geleitete Auswahl als zweite Quelle derselben Fallmenge-Zusage —
