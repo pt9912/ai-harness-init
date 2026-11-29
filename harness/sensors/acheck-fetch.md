@@ -53,3 +53,9 @@ Defaults (`DefaultArchImage`/`DefaultArchDigest`); die Kopplung haelt der Go-Tes
   Print-MK-Ausgang nur den Pin um, nicht die Rezept-Form; der Carrier-Weg trägt
   dort das modul-scoped Target. Grenze benannt im Kopf der
   `ArchGateMk`-Fassung (`internal/emit/archgate.go`).
+- **Die Makefile-Pin-Stelle liest kein Freshness-Sensor selbst.**
+  [`make freshness-digest`](digest-freshness.md) liest den a-check-Pin an der
+  Emission (`DefaultArchImage`/`DefaultArchDigest`); die Makefile-Stelle hängt an
+  der Kopplung — `TestArchPrintMK_PinKoppeltMakefile` färbt `make test-go` rot,
+  wenn eine Hälfte ohne die andere bumpt. Kein Sensor liest die Makefile-Stelle
+  direkt gegen einen Upstream-Tag.
