@@ -166,6 +166,6 @@ kein Kommando — Schätzung.
 
 ## 7. Closure-Notiz
 
-<!-- Erst nach Welle-Abschluss füllen; Verweis auf
-welle-baseline-sprung-v7-0-0-results.md (Geschwister im Ruheort done/) und das
-Beobachtungs-Register (eine Ebene über dem Ruheort). -->
+Siehe [`welle-baseline-sprung-v7-0-0-results.md`](welle-baseline-sprung-v7-0-0-results.md)
+(Geschwister im Ruheort `done/`) und das Beobachtungs-Register
+([`../observations/`](../observations/)).

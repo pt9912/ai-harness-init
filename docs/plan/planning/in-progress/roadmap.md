@@ -17,7 +17,6 @@ Welle-Dateien; woran gearbeitet wird, sagt das `Welle:`-Feld der Slices in
 nicht hier.
 
 - [welle-09 — Modul-15-Konformität](../welle-09-modul-15-konformitaet.md)
-- [welle-baseline-sprung-v7-0-0 — Baseline-Sprung v6.18.1 → v7.0.0](../welle-baseline-sprung-v7-0-0.md)
 - [welle-ohne-docker — Gates und Lab-Läufer docker-los](../done/welle-ohne-docker.md)
 
 **In Arbeit:** wellenlos
@@ -148,6 +147,7 @@ Ergebnis-Notiz, keine Nummernfolge.
 | [welle-kotlin-skelett](../done/welle-kotlin-skelett.md) | 2026-10-09 | [welle-kotlin-skelett-results.md](../done/welle-kotlin-skelett-results.md) |
 | [welle-sprachprofile-java-python-csharp](../done/welle-sprachprofile-java-python-csharp.md) | 2026-10-20 | [welle-sprachprofile-java-python-csharp-results.md](../done/welle-sprachprofile-java-python-csharp-results.md) |
 | [welle-ohne-docker](../done/welle-ohne-docker.md) | 2026-11-27 | [welle-ohne-docker-results.md](../done/welle-ohne-docker-results.md) |
+| [welle-baseline-sprung-v7-0-0](../done/welle-baseline-sprung-v7-0-0.md) | 2026-11-29 | [welle-baseline-sprung-v7-0-0-results.md](../done/welle-baseline-sprung-v7-0-0-results.md) |
 
 Die Tabelle ist nach Wellen-Nummer sortiert, nicht nach Abschluss-Datum; `welle-10` schloss nach
 `welle-12`, und `welle-emittierte-werkzeuge` sowie `welle-v021-faehigkeit` stehen am Ende, weil
