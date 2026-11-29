@@ -72,7 +72,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 - [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
       *(Zelle `SKEL_KOTLIN_VERSION` → `9.9.2-jdk21`, Zug `db5fdc3a`.)*
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag. *(§7.)*
-- [ ] Je Risiko je Ausgang, drei Paarungen je Form.
+- [x] Je Risiko je Ausgang, drei Paarungen je Form. *(Je Ausgang in §7,
+      beide entfallen; die drei Paarungen stehen in §7.)*
 
 ## 3. Plan (vor Code)
 
@@ -142,7 +143,12 @@ DoD je Form je Gates je Form.
   Varianten-/Kurz-Tag-Filter, Verifier LP1 und Review-Negativbefund). (2) *Registry-Zug
   je Abbruch* — **entfallen:** die anonyme Lesung fuhr an beiden Sensoren Exit 0
   (`make freshness-kotlin`, `make freshness-digest`), kein Abbruch eingetreten.
-- **Drei Paarungen:** *(Füllung nach dem `git mv`)*
+- **Drei Paarungen:** Anker — keine Verkörperung aus diesem Slice, kein
+  `liegt in`-Feld (Eintrag gezählt, nicht verkörpert, Normalfall); Folge-Slice —
+  keiner (kein Mutations-Fall angelegt, CI-Branch-Pflicht greift erst ab neun
+  Fällen je [`MR-091`](../../../../harness/conventions.md#mr-091--ab-neun-fällen-läuft-die-mutations-probe-eines-slice-über-einen-ci-branch-dessen-ergebnis-job-schreibt));
+  Register — `BEO-ALL/nachzug-lesung-docker-los-nicht-durch-ein-repo-werkzeug-getragen`
+  1× und offen (`state.md`), `evidence/slice-pin-nachzug-nacht-freshness-v1.md`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
