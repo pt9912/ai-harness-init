@@ -3252,7 +3252,7 @@ for marker in "--target test -t apps-pythonhexslice:test apps/pythonhexslice" "-
               "--target build -t apps-pythonhexslice:build apps/pythonhexslice"; do
 	grep -qF -- "$marker" <<<"$pyhex_out" || pyhex_missing="$pyhex_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$pyhex_out" apps/pythonhexslice || pyhex_missing="$pyhex_missing [a-check apps/pythonhexslice]"
 if [ -n "$pyhex_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$pyhex_missing — Python-hexSlice-Gate oder sein Arch-Gate lief nicht?" >&2
@@ -3467,7 +3467,7 @@ for marker in "--target test -t apps-csharphexslice:test apps/csharphexslice" "-
               "--target build -t apps-csharphexslice:build apps/csharphexslice"; do
 	grep -qF -- "$marker" <<<"$cshex_out" || cshex_missing="$cshex_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$cshex_out" apps/csharphexslice || cshex_missing="$cshex_missing [a-check apps/csharphexslice]"
 if [ -n "$cshex_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$cshex_missing — C#-hexSlice-Gate oder sein Arch-Gate lief nicht?" >&2
@@ -3826,7 +3826,7 @@ cpphex_missing=""
 for marker in "apps-cpphex:build" "apps-cpphex:lint"; do
 	grep -qF -- "$marker" <<<"$cpphex_out" || cpphex_missing="$cpphex_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$cpphex_out" apps/cpphex || cpphex_missing="$cpphex_missing [a-check apps/cpphex]"
 if [ -n "$cpphex_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$cpphex_missing — C++-hexSlice-Gate oder sein Arch-Gate lief nicht? (slice-053/LH-QA-01)." >&2
@@ -3949,7 +3949,7 @@ for marker in "--target test -t apps-kthex:test apps/kthex" "--target lint -t ap
               "--target build -t apps-kthex:build apps/kthex"; do
 	grep -qF -- "$marker" <<<"$kthex_out" || kthex_missing="$kthex_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$kthex_out" apps/kthex || kthex_missing="$kthex_missing [a-check apps/kthex]"
 if [ -n "$kthex_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$kthex_missing — Kotlin-hexSlice-Gate oder sein Arch-Gate lief nicht?" >&2
@@ -4019,7 +4019,7 @@ for marker in "--target test -t apps-javahexslice:test apps/javahexslice" "--tar
               "--target build -t apps-javahexslice:build apps/javahexslice"; do
 	grep -qF -- "$marker" <<<"$jvhex_out" || jvhex_missing="$jvhex_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$jvhex_out" apps/javahexslice || jvhex_missing="$jvhex_missing [a-check apps/javahexslice]"
 if [ -n "$jvhex_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$jvhex_missing — Java-hexSlice-Gate oder sein Arch-Gate lief nicht?" >&2
@@ -4286,7 +4286,7 @@ if [ -n "$two_missing" ]; then
 	echo "full-smoke: FEHLER — mit zwei hexSlice-Modulen fehlt der Gate-Lauf fuer:$two_missing (ein Modul stillgelegt? slice-046/LH-QA-01)." >&2
 	exit 1
 fi
-# Beide Lauf-Zeilen SICHTBAR machen (je Emit-Form, arch_gate_belegt): die
+# Beide Lauf-Zeilen SICHTBAR machen (je Emit-Form des a-check-Laufs, arch_gate_belegt): die
 # Assertion oben lebt im Puffer, und ein „beide liefen"-Satz ohne die zwei Zeilen ist eine
 # Behauptung ohne Beleg (dieselbe Sichtbarkeits-Disziplin wie beim Zaehne-Beweis).
 echo "full-smoke: beide Arch-Gates liefen im selben make-gates-Lauf:"
@@ -4346,12 +4346,12 @@ if [ "$hexagonal_rc" -ne 0 ]; then
 fi
 # Die Marker sind die Recipe-Echo-Zeilen: build/lint je drei Host-Fassung (der Modul-Lauf
 # faehrt am Host je Emit-Form, ADR-0109; die Dockerfile-Stages bleiben opt-in images) und
-# das Arch-Gate je Form (Docker-Mount oder Träger-Fassung, arch_gate_belegt).
+# das Arch-Gate je Form (Docker-Mount oder a-check-Träger-Fassung, arch_gate_belegt).
 hexagonal_missing=""
 for marker in "cd apps/hexagonal && CGO_ENABLED=0" "cd apps/hexagonal && golangci-lint run --allow-parallel-runners"; do
 	grep -qF -- "$marker" <<<"$hexagonal_out" || hexagonal_missing="$hexagonal_missing [$marker]"
 done
-# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt).
+# Das Arch-Gate je Emit-Form im selben gates-Zug (arch_gate_belegt: Docker-Mount oder a-check-Träger-Fassung).
 arch_gate_belegt "$hexagonal_out" apps/hexagonal || hexagonal_missing="$hexagonal_missing [a-check apps/hexagonal]"
 if [ -n "$hexagonal_missing" ]; then
 	echo "full-smoke: FEHLER — make gates ohne Beleg fuer:$hexagonal_missing — Code-Gate oder Arch-Gate des hexagonalen Moduls lief nicht? (slice-058/LH-QA-01)." >&2
