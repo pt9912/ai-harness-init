@@ -28,8 +28,8 @@
 #
 # DER SPIEGEL: der Funktionskoerper dieses Skripts (alles ab der ersten `set`-Zeile)
 # liegt byte-gleich neben der docker-losen Dogfood-Fassung
-# (harness/tools/traeger-fetch-host.sh im Herkunfts-Repo); den Spiegel haelt
-# test/traeger-fetch.bats dort — hier haelt ihn der bats-Lauf dieses Repos.
+# (harness/tools/traeger-fetch-host.sh im Herkunfts-Repo); den Spiegel haelt die
+# Test-Suite des Herkunfts-Repos (test/traeger-fetch.bats).
 OPT_IN_HINT=""
 set -euo pipefail
 
