@@ -72,8 +72,8 @@
   `done/`) — beide sind die eigene Reihenfolge (Schritt 4 folgt auf
   Schritt 3), keine Blockade. Der Träger-Lauf fuhr nach dem Move: der erste
   Versuch trug im Commit-Aufruf keine Kennung und fiel am
-  Commit-Message-Wächter (ADR-0053 Festlegung 4 nennt die Klasse), nichts
-  war bewegt; der zweite Lauf mit `KENNUNG=LH-FA-01` (ADR-0090 Festlegung 1)
+  Commit-Message-Wächter ([ADR-0053](../../adr/0053-traeger-der-commit-kennung-am-commit-und-am-agenten.md) Festlegung 4 nennt die Klasse), nichts
+  war bewegt; der zweite Lauf mit `KENNUNG=[LH-FA-01](../../../../spec/lastenheft.md#lh-fa-01--repo-bootstrappen)` ([ADR-0090](../../adr/0090-altbestand-commit-traegt-die-kennung-des-aufrufers.md) Festlegung 1)
   fuhr — Move-Commit je Archiv-Verzeichnis, dann der Inhalts-Commit (Stubs,
   Verweis-Nachzug über 23 Datei-Nennungen, `archive.zip`), und
   `make docs-check-host` steht nach der Reconciliation auf **0 Befunde**.
@@ -160,7 +160,7 @@ Schritt 1 — keine Behauptung ohne nachprüfbaren Anker.
 Geprüft nach dem `git mv` und dem Archiv-Lauf (Modul 6, Schritt 3c):
 - **(a) Anker:** kein Eintrag dieser Closure trägt ein `liegt in`-Zielort —
   die Lese-Schritts-Verkörperungen laufen in den Architektur-Zügen oben
-  (ADR-0035) bzw. im Nehmer-Slice in `open/`; kein neuer Anker versprochen.
+  ( [ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)) bzw. im Nehmer-Slice in `open/`; kein neuer Anker versprochen.
 - **(b) Folge-Slice:** beide genannten existieren als Datei im
   Planning-Lifecycle — `../open/slice-113-co-001-ist-faellig.md` und
   `../open/slice-zwei-fassungen-eines-waechters-bekommen-ihren-vergleichenden-sensor.md`
