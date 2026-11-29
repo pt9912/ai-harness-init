@@ -3,14 +3,14 @@
 # expect: konsum: fehlt eines der zwei Klassen-Skripte, faehrt jede Klasse (fail-closed, MR-017)
 # verify: test-bats
 #
-# Stellt die Kante der initialisiere_klassen still: das fehlende Klassen-Skript
-# liest dann als vorhanden (KLASSEN_LEHRE 0) und die Meldung "jede Klasse faehrt"
-# fehlt auf stderr — die fail-closed-Kante (MR-017: laut) läuft ohne Meldung, und
-# je Klasse liest klasse_frisch über fehlenden Werkzeugen allein (ADR-0116
-# Festlegung 4, fail-closed je Grenze). Der Wächter "konsum: fehlt eines der zwei
+# Stellt die laut-Hälfte der fail-closed-Kante der initialisiere_klassen still:
+# das fehlende Klassen-Skript liest dann ohne Meldung auf stderr — die
+# fahrt-Richtung der Kante liest klasse_frisch je `|| return 1` (der Fall fährt
+# weiter), aber die Kante schweigt, wo sie laut lesen soll (MR-017: fail-closed
+# mit Meldung; ADR-0116 Festlegung 4). Der Wächter "konsum: fehlt eines der zwei
 # Klassen-Skripte, faehrt jede Klasse (fail-closed, MR-017)" in
 # test/mutate-keys.bats fällt an der Rot-Phase. Anlage misst den sed-Anker gegen
 # den Quell-Bestand (MR-071: die Zeile steht genau einmal); Anker am Commit
 # (MR-090).
 set -euo pipefail
-sed -i "s,    KLASSEN_LEHRE=1,    KLASSEN_LEHRE=0," harness/tools/mutate-keys.sh
+sed -i "s,^    echo 'mutate-keys: konsum,    : 'mutate-keys: konsum," harness/tools/mutate-keys.sh

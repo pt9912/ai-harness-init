@@ -1205,7 +1205,7 @@ stamp_keys_abbruch() {
 }
 
 stamp_keys_main() {
-  local resultfile="" wurzel="$REPO" line st fall stamm expect verify out
+  local resultfile="" wurzel="$REPO" line st fall stamm verify out
   local cases state satzerzeuger fall_file hash_val
   local -a faelle=() formen=()
   local -a zielnamen=() werte=() weiche=()
@@ -1304,9 +1304,13 @@ stamp_keys_main() {
     if [ "$(grep -c '^# verify: ' "$fall_file")" -gt 1 ]; then
       stamp_keys_abbruch "mehrfacher '# verify:'-Kopf im Fall $stamm"
     fi
-    expect="$(sed -n 's/^# expect: //p' "$fall_file")"
     verify="$(sed -n 's/^# verify: //p' "$fall_file")"
-    [ -n "$verify" ] || verify="$(narrow_sensor "$expect")"
+    # Das waechter-Feld traegt den '# verify:'-Wert der Anlage, sonst das Literal
+    # narrow_sensor (ADR-0116 Festlegung 1) — dieselbe Lesung wie der Konsum
+    # (harness/tools/mutate-keys.sh menge_fall). Die narrow_sensor-Derivation aus
+    # '# expect:' ist die Sensor-Wahl DES LAUFS (run_case), kein Stempel-Wert;
+    # eine Derivation hier schriebe ein Feld, das Festlegung 1 nicht traegt.
+    [ -n "$verify" ] || verify='narrow_sensor'
     weiche+=("$verify")
     hash_val=""
     if [ "${formen[$i]}" = "ok" ]; then

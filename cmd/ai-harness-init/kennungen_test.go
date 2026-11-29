@@ -142,6 +142,12 @@ func erlaubteKennungen() map[string][]string {
 		// getroffenen Baum (ausnahmegrund, AGENTS.md 3.5 — die Begründung nennt
 		// ihren ganzen Gegenstand) und die Norm, die die Klasse einbracht hat.
 		".d-check.yml": {"ADR-0061"},
+		// Das emittierte Fetch-Script spiegelt die docker-lose Fassung byte-gleich
+		// (harness/tools/traeger-fetch-host.sh, ADR-0110): die Prosa nennt die
+		// Asset-Matrix der Release je Dogfood-Verweis — die Kennung löst im Dogfood
+		// auf (spec/lastenheft.md), im Ziel nicht, wo die Spiegel-Fassung das
+		// Reservoir je Klartext trägt (keine Meldung, je Text-Zug).
+		"tools/harness/traeger-fetch.sh": {"LH-QA-04", "Prosa: Dogfood"},
 	}
 }
 
@@ -296,6 +302,11 @@ func TestEmittierteDateienTragenNurImZielAufloesendeKennungen(t *testing.T) {
 // Zeichenkette, deren Kennung funktionale Nutzlast ist. Sie ist leer: die Commit-Kennung
 // von archive-welle nennt der Aufrufer (ADR-0090), der Traeger bringt keine mit. Ein
 // Eintrag hier verlangt, dass die Kennung im Ziel aufloest.
+// traegerAusnahmen ist die Ausnahme-Liste des Meldungs-Wächters: Datei →
+// Kennungs-Menge, die der Traeger in seinen Meldungen tragen darf. Der Meldungs-Zug
+// liest cmd/ und internal/-Literale — die emittierte Spiegel-Datei trägt hier keine
+// Ausnahme (die Prosa-Kennung je Form löst der emitted-Wächter darunter je eigener
+// Liste: die Spiegel-Fassung trägt die Dogfood-Verweise je Text, nicht je Meldung).
 func traegerAusnahmen() map[string][]string {
 	return map[string][]string{}
 }
