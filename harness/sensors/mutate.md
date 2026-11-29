@@ -137,7 +137,11 @@ Festlegungen 1–2) · seit slice-mutations-vorlauf-split-v1:
 
 1. **Der Basis-Zug — einmal je Lauf, fail-closed.** Unmittelbar nach den Isolationskopien,
    vor dem ersten Fall, fährt der Treiber an der Kopie 1 die Basis-Suite — `make test-bats`
-   und `make test-go` ganz, je Stufe der Modi des Laufs (der Modus `test` zieht beide).
+   und `make test-go` ganz, je Stufe, die ein Modus des Laufs trägt: der Modus `test`
+   trägt beide, jeder Einzelmodus seine, und ein Mix aus Einzeltokens (`test-go` neben
+   `test-bats`) fährt JEDE vorkommende Stufe. Ein Token, für das `failure_form` kein
+   Fehlschlag-Muster kennt, bricht am Fächer ab (`mutate: ABBRUCH — Basis-Zug:
+   unbekannter Modus …`).
    Rot dort bricht den Lauf **vor der ersten Mutation** ab
    (`mutate: ABBRUCH — make <stufe> ist in der isolierten Kopie ohne Mutation rot.`),
    mit derselben Meldungs-Form wie der Stufen-Vorlauf unten. Der Beweis gilt über dem
@@ -146,10 +150,16 @@ Festlegungen 1–2) · seit slice-mutations-vorlauf-split-v1:
    `# expect:`-Zeile einen einzelnen Wächter-Namen trägt, fährt vor der Mutation das
    Narrow-Target in seiner Kopie und nach ihr dasselbe Target: Bats über
    `bats -f <filter> test/` (Wortlaut-Filter, ERE-Metazeichen entkoppelt), Go über
-   `go test -count=1 -run <filter> ./...`. Grün vor der Mutation ist Zusage — rot dort
+   `go test -count=1 -v -run <filter> ./...` (das `-v` ist das Treffer-Kennzeichen: ohne
+   es trägt ein Filter ohne jeden Treffer dasselbe Protokoll-Bild wie ein Treffer-Set).
+   Grün vor der Mutation ist Zusage — rot dort
    meldet den Fall laut als Befund („faellt schon VOR der Mutation …"), statt den Ausgang
    der Mutation zuzurechnen; nach der Mutation gilt die Rot-Form wie bisher
-   (`form_matched` am selben `# expect:`-Text). Den env-Auszug trägt auch dieser
+   (`form_matched` am selben `# expect:`-Text). Ein Filter, der NULL Tests fährt, bricht
+   schon im Vorlauf laut („kein Test je Filter: der Narrow-Zug … fuhr NULL Tests“ —
+   `narrow_leer` zählt die ok/not-ok-TAP-Zeile in bats, die `=== RUN`-Zeile in Go); ein
+   Filter, der einen ANDEREN Namen trifft, trägt `form_matched` nach der Mutation
+   („rot, aber … falscher Grund“). Den env-Auszug trägt auch dieser
    Direktaufruf (`env -u MUTATE_CASES …`, Carrier-Pfad wie beim `make`-Zug).
 
 **Fälle ohne Narrow-Target** bleiben bei der heutigen Form: `# verify:`-Stufen oberhalb

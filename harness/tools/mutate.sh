@@ -608,8 +608,9 @@ narrow_filter() {
 # Liste: ein ausdruecklicher `# verify:`-Kopf schlaegt die Ableitung aus `# expect:`.
 # FAIL-CLOSED in beide Richtungen: eine Erwartung ohne Zeile (leer, mehrzeilig) traegt
 # keinen Namen und darum kein Target, und ein Go-Target nur bei Go-Test-Form oder
-# ausdruecklicher Go-Stufe — ein Filter, der NICHTS trifft, wuerde im Waechter-Vorlauf
-# still gruen stehen, statt am benannten Waechter zu messen (LH-QA-01).
+# ausdruecklicher Go-Stufe — ein Filter, der NICHTS trifft, haelt den Vorlauf nicht:
+# er faehrt NULL Tests und bricht am Fall laut (narrow_leer im Wacht-Zug von run_case),
+# statt vakuumgruen durchzulaufen (LH-QA-01).
 # Sensor: test/mutate-driver.bats „driver: narrow_case ..."; · seit
 # slice-mutations-vorlauf-split-v1 (ADR-0120 Festlegung 2).
 narrow_case() {
@@ -757,11 +758,31 @@ show_failures() {
   ' "$1" | sed -e 's/^/    | /' >&2
 }
 
+# narrow_leer misst, ob der Narrow-Zug des Sensors <1> ueber dem Protokoll <2> einen Test
+# gefuehrt hat: bats an der ok/not-ok-TAP-Zeile, Go an der RUN-Zeile des -v-Laufs. Ein
+# `# expect:`-Filter ohne jeden Treffer endet bei beiden mit Exit 0 ueber NULL Tests; sein
+# Vorlauf stunde vakuumgruen, ohne am benannten Waechter zu messen — ein leerer Treffer-
+# Set bricht darum am Fall laut (run_case), statt gruen durchzulaufen (LH-QA-01). Ein
+# Filter, der einen ANDEREN Namen trifft, ist hier kein leerer Set; ihn haelt form_matched
+# nach der Mutation („rot, aber … falscher Grund”). Nicht gemessen ist ein Go-Lauf, dessen
+# Paket den -run-Namen kennt, aber kein `=== RUN` schreibt (Skipped-Form) — er tritt im
+# Vorlauf als laut ab, nicht als Rueckfall.
+# Sensor: test/mutate-driver.bats „driver: ein Narrow-Filter, der NULL Tests faehrt, bricht
+# laut statt vakuumgruen"; · seit slice-mutations-vorlauf-split-v1.
+narrow_leer() {
+  case "$1" in
+    test-bats) [ "$(grep -cE '^(ok |not ok )' "$2")" -gt 0 ] ;;
+    test-go)   grep -q '^=== RUN' "$2" ;;
+  esac
+}
+
 # sensor_lauf fuehrt den Narrow-Zug eines Falls an der Kopie <1> aus: der Sensor <2>
 # test-bats traegt den Wchter am Namen (`bats -f <filter> test/`, dieselbe Ziel-Form
 # wie das Rezept `make test-bats`, gefiltert), der Sensor test-go den Test-Namen
-# (`go test -count=1 -run <filter> ./...`); <3> ist der Wortlaut-Filter aus
-# narrow_case (narrow_filter).
+# (`go test -count=1 -v -run <filter> ./...`); <3> ist der Wortlaut-Filter aus
+# narrow_case (narrow_filter). Das -v ist die Lesbarkeit des Treffer-Sets: ohne es
+# traege ein Filter ohne jeden Treffer dasselbe protokollierte Bild wie ein
+# Treffer-Set (ok-Zeile je Paket), und narrow_leer haette kein Kennzeichen.
 # Der env-Auszug gilt JEDEM dieser Zuege — auch den Direktaufrufen von bats/go, nicht
 # nur dem make-Zug: dieselbe ADR-0114-Festlegung-2-Zusage mit demselben Grund, dass
 # ein mutiertes Suite-Ziel sonst den Teillauf-Selektor aus der Umgebung liest.
@@ -773,7 +794,7 @@ sensor_lauf() {
     test-bats)
       ( cd "$work" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS bats -f "$filter" test/ ) ;;
     test-go)
-      ( cd "$work" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS go test -count=1 -run "$filter" ./... ) ;;
+      ( cd "$work" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS go test -count=1 -v -run "$filter" ./... ) ;;
   esac
 }
 
@@ -867,6 +888,14 @@ run_case() {
     if [ "$pre_rc" -ne 0 ]; then
       report_fail "$name" "der Waechter-Zug (${narrow_sensor_name}-Narrow) faellt schon VOR der Mutation — '$expect' waere der Mutation nicht zuzurechnen"
       show_tail "$pre_out"
+      restore
+      return
+    fi
+    # Loud statt still: der Fall faellt hier, bevor die Mutation ueber ein
+    # Nicht-Urteil hinweglaufen kann — narrow_leer haelt die Treffermenge,
+    # form_matched nach der Mutation den Namen.
+    if ! narrow_leer "$narrow_sensor_name" "$pre_out"; then
+      report_fail "$name" "kein Test je Filter: der Narrow-Zug (${narrow_sensor_name}-Narrow, '$narrow_flt') fuhr NULL Tests — kein Beweis am benannten Waechter"
       restore
       return
     fi
@@ -2498,15 +2527,37 @@ main() {
   # fail-closed-Richtung, die der faule je-Worker-Vorlauf fuer die Faelle ohne
   # Narrow-Target traegt (MR-017).
   # Uebersprungen, wenn kein Fall eine der beiden Stufen faehrt: dann gibt es keinen
-  # Basis-Zug und keinen Fall-Zug ueber sie. Die Stufen-Auswahl folgt den Modi des
-  # Laufs: der Modus `test` (beide Stufen) zieht beide, die Einzelmodes je ihre.
-  local warm_seen=""
-  local -a basis_zuege=()
-  case "$used_modes" in
-    *" test "*) basis_zuege=(test-bats test-go) ;;
-    *" test-bats "*) basis_zuege=(test-bats) ;;
-    *" test-go "*) basis_zuege=(test-go) ;;
-  esac
+  # Basis-Zug und keinen Fall-Zug ueber sie. Der Faecher folgt JEDEM vorkommenden Token —
+  # ein `case` wuerde einem Mix aus Einzeltokens nur den zuerst passenden Zweig zuweisen
+  # und die zweite Stufe still fallen lassen. Der Modus `test` traegt beide Stufen, jeder
+  # Einzelmodus seine. Ein Modus ohne Test-Stufe (smoke, full-smoke, ci-lint, shell-lint,
+  # der Pseudo-Modus '-') traegt keinen Basis-Zug; ein Token, fuer das failure_form kein
+  # Fehlschlag-Muster kennt, bricht ab — dieselbe Zulassung, die die Mode-Pruefung oben
+  # je Fall treibt, hier am Faecher.
+  local warm_seen="" mode_b stufe
+  local -a basis_zuege=() basis_stufen=()
+  local basis_seen=" "
+  for mode_b in $used_modes; do
+    case "$mode_b" in
+      test)      basis_stufen=(test-bats test-go) ;;
+      test-bats) basis_stufen=(test-bats) ;;
+      test-go)   basis_stufen=(test-go) ;;
+      -)         basis_stufen=() ;;
+      *)
+        if ! failure_form "$mode_b" >/dev/null; then
+          echo "mutate: ABBRUCH — Basis-Zug: unbekannter Modus '$mode_b' in test/mutations/." >&2
+          echo "  Erlaubt ist, wofuer failure_form ein Fehlschlag-Muster kennt." >&2
+          exit 1
+        fi
+        basis_stufen=() ;;
+    esac
+    for stufe in "${basis_stufen[@]}"; do
+      if ! grep -qF " $stufe " <<<"$basis_seen"; then
+        basis_zuege+=("$stufe")
+        basis_seen="$basis_seen$stufe "
+      fi
+    done
+  done
   if [ "${#basis_zuege[@]}" -gt 0 ]; then
     WORK="$ISO_ROOT/w1/repo"
     require_isolated || exit 1

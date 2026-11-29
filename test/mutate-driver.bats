@@ -1956,3 +1956,68 @@ STUB
   fi
   rm -rf "$TL_ROOT"
 }
+
+# DER EINZELTOKEN-MIX: ein Lauf, dessen Faelle test-go und test-bats als EINZELMODUS
+# tragen, faehrt im Basis-Zug JEDE vorkommende Stufe. Ein `case` ueber `used_modes` waere
+# ein Zweig-Eins: der Faecher folgt JEDEM Token. Der Stump macht make test-go IMMER rot:
+# post-Fix bricht der Lauf AM BASIS-ZUG ab, bevor ein Fall faehrt; ohne den Faecher stuende
+# derselbe rote Baum erst am faulen Stufen-Vorlauf, und die Faelle wuerden ihm zugerechnet.
+
+@test "driver: der Basis-Zug faehrt im Einzeltoken-Mix JEDE vorkommende Stufe (test-go neben test-bats)" {
+  teillauf_fake
+  printf '%s\n' '#!/usr/bin/env bash' '# files: datei.txt' '# expect: erwartet-x' '# verify: test-go' \
+    'set -euo pipefail' "sed -i 's/inhalt/mutiert/' datei.txt" >"$TL_FAKE/test/mutations/04-go.sh"
+  printf '%s\n' '#!/usr/bin/env bash' '# files: andere.txt' '# expect: erwartet-y' '# verify: test-bats' \
+    'set -euo pipefail' "sed -i 's/inhalt/mutiert/' andere.txt" >"$TL_FAKE/test/mutations/05-bats.sh"
+  cat >"$TL_ROOT/bin/make" <<'STUB'
+#!/usr/bin/env bash
+for a in "$@"; do
+  if [ "$a" = "environment-check" ]; then exit 0; fi
+done
+if [ "$1" = "test-go" ]; then printf '%s\n' '--- FAIL: TESTGO-IMMER-ROT'; exit 1; fi
+if grep -q mutiert datei.txt 2>/dev/null; then printf '%s\n' 'not ok 1 erwartet-x'; exit 1; fi
+exit 0
+STUB
+  chmod +x "$TL_ROOT/bin/make"
+  teillauf '04-go 05-bats'
+  [ "$status" -eq 1 ]
+  grep -qF 'Basis-Zug einmal vor dem Fork (Kopie 1) — test-go test-bats, keine Mutation' <<<"$output"
+  grep -qF 'ABBRUCH — make test-go ist in der isolierten Kopie ohne Mutation rot' <<<"$output"
+  if grep -qE '^mutate: ok' <<<"$output"; then
+    echo "die Faelle liefen am roten test-go-Baum — der Basis-Zug liess die Stufe fallen" >&3
+    false
+  fi
+  rm -rf "$TL_ROOT"
+}
+
+# DER LEERE TREFFER-SET (narrow_leer): ein `# expect:`-Filter, der keinen Testnamen trifft,
+# endet bei bats mit Exit 0 ueber NULL Tests — der Vorlauf stunde vakuumgruen. Der Stump
+# gibt KEINE TAP-Zeile aus: der Fall-Zug muss das laut am Fall melden, nicht ok stehen
+# lassen ("kein Test je Filter — kein Beweis"). Positiv-Sonde ist die Wache darueber, dass
+# ein Filter mit Treffern den Fall-Zug normal durchlaesst (die Wache VOR/nach rot).
+
+@test "driver: ein Narrow-Filter, der NULL Tests faehrt, bricht laut statt vakuumgruen" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie" "$iso/baum"
+  printf 'alt\n' >"$iso/kopie/ziel.txt"
+  printf 'alt\n' >"$iso/baum/ziel.txt"
+  cat >"$stub/bats" <<'STUB'
+#!/usr/bin/env bash
+# Der Stump fuert NULL Tests: Exit 0 ohne eine ok/not-ok-Zeile — genau die
+# Vakuum-Form, die ein `# expect:`-Filter ohne jeden Treffer faehrt.
+exit 0
+STUB
+  chmod +x "$stub/bats"
+  narrow_case_fixture "$cases"
+  run env "PATH=$stub:/usr/bin:/bin" bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
+    run_case '$cases/01-narrow.sh'"
+  echo "$output" >&3
+  rm -rf "$iso"
+  grep -qF 'fuhr NULL Tests' <<<"$output"
+  if grep -qE '^mutate: ok' <<<"$output"; then
+    echo "der Fall stand ueber NULL Tests als ok — der Vorlauf war vakuumgruen" >&3
+    false
+  fi
+}
