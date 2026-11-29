@@ -34,6 +34,11 @@ die Glob-Form am Adaptions-Eintrag
 
 ## 1. Ziel und Abgrenzung
 
+**Übernimmt:** `slice-wave-kennungs-mechanik-v1` — den geblockten Rest der
+Glob-Hälfte (Zug 1 des Ziels); Zug 2 ist eigener Auslöser
+([ADR-0118](../../adr/0118-die-waves-glob-faehigkeit-baut-je-d-check-pin.md)
+Festlegung 5).
+
 **Ziel:** Die zweite Wellen-Fassung `wave-`
 ([ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
 Festlegung 1) kommt an die zwei Glob-Zeilen des

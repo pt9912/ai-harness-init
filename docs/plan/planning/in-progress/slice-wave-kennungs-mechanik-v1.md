@@ -79,41 +79,54 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
 
 **Liefer-Punkte** (drei, je [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md) Konsequenzen):
 
-- [ ] **(a) Config-Zeilen je Fassung:** `.d-check.yml` Modul `planning.waves`
+- [x] **(a) Config-Zeilen je Fassung:** `.d-check.yml` Modul `planning.waves`
   (`glob`, `results-glob`) und die `exempt-paths`-Zeile tragen **je Fassung
   einen eigenen Eintrag** (`welle-*.md` Bestand bleibt, `wave-*.md` kommt;
   keine Alternation in einem Eintrag — Festlegung 3). Wächter-Nachzug
   `test/waves-modul-wiring.bats` je Fassung je Eintrag, Rot-Beleg je Fall
   (`test/mutations/`, [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
-- [ ] **(b) Ablage-Werkzeuge je Fassung:** `internal/archive/` (Sammel-, Grenz-
+  *(Beleg: Fall 841 je `wave`-Form am `exempt-paths`-Eintrag, Polarität je Review; die Glob-Zeilen
+  bleiben bestandsform-getrennt je Skalar-Grenze — [ADR-0118](../../adr/0118-die-waves-glob-faehigkeit-baut-je-d-check-pin.md),
+  Rest an `slice-dcheck-waves-glob-liste`.)*
+- [x] **(b) Ablage-Werkzeuge je Fassung:** `internal/archive/` (Sammel-, Grenz-
   und Refs-Züge) und `cmd/ai-harness-init/archive_welle.go` erkennen die
   Baseline-Fassung (`wave-*`) neben dem Bestand (`welle-*`) — die
   Kennungs-Ableitung im Ablage-Lauf trägt beide Fassungen, die waves-Fähigkeit
   liest sie je Kennung. Go-Wächter (`internal/archive/*_test.go`) je Ablage je
   Form **+ je Gegenprobe** (die andere Fassung trifft nicht hinüber),
   Rot-Beleg je reale Quelle ([§3.6](../../../../AGENTS.md), Falsch-Form Fixture).
-- [ ] **(c) Kennungs-Guard je full-smoke trägt die `wave`-Fassung:** den
+  *(Beleg: Rot am realen Quell-Zug — Fassung der `kennungRE` entzogen, `make test-go` rot an
+  `internal/archive` (TitelVon-Anteil) je Fall-848-Nachzug; Gegenproben grün.)*
+- [x] **(c) Kennungs-Guard je full-smoke trägt die `wave`-Fassung:** den
   in-flight-Stand des Hauptkontexts (Commit `be35b14e` — die drei
   Gegenbeispielformen und ihre Schwaechungen je `wave`-Klasse) *halten, was er
   ließ*, je Fall der drei Formen je `wave`-Klasse behauptet und behalten;
   die Dogfood-Config-Zeilen aus (a) tragen ihre Fälle je Form je
   Wächter-Nachzug dort (derselbe Fall-Anlage-Auftrag wie (a)).
+  *(Beleg: Fälle 842–844 je Fall polar gemessen — nur der benannte Test färbt, die übrigen zwei
+  bleiben grün; Grenze „Text-Wächter hält die Form-Zeilen, nicht die Ziel-Wirkung" im Kopf
+  benannt.)*
 
 **Feste DoD-Reste:**
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün. *(Beleg: CI grün je `96476565`/`0ba66ce5`-Kette; der Hauptkontext fährt
+      `make gates` über denselben HEAD.)*
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist: die Sensor-Zelle
+      *(Beleg: `docs/reviews/2026-11-29-slice-wave-kennungs-mechanik-v1.md` — MEDIUM F-1 je Fall 848
+      behoben, INFO F-2 je Historie; Verdikt nicht merge-blockierend begründet.)*
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist: die Sensor-Zelle
       der `docs-check`-Fähigkeit ([`harness/sensors/docs-check.md`](../../../../harness/sensors/docs-check.md))
       und die `planning`-Zelle ihrer Module-Liste nennen die `waves`-Eintrag-Form —
       wächst sie um die zweite Fassung, zieht die Doku nach.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Reconciliation-Register (`../reconciliation.md` <!-- d-check:ignore (Platzhalter-Pfad: existiert nur in einem Brownfield-Bootstrap, dieses Repos führt die Datei nicht) -->) fortgeschrieben, **falls dieser Slice einen Inventur-Fund auflöst** — Zeile mit Datum und auflösendem Artefakt nach *Aufgelöste Einträge* verschoben. Repos ohne Brownfield-Bootstrap haben die Datei nicht; dann entfällt das Item.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
+      *(kein Nachzug ausgelöst — die Zelle nennt die `welle-*`-Form unverändert, die Form ist dort
+      nicht gewachsen; Negativbefund Zug (a) je Review.)*
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Reconciliation-Register (`../reconciliation.md` <!-- d-check:ignore (Platzhalter-Pfad: existiert nur in einem Brownfield-Bootstrap, dieses Repos führt die Datei nicht) -->) fortgeschrieben, **falls dieser Slice einen Inventur-Fund auflöst** — Zeile mit Datum und auflösendem Artefakt nach *Aufgelöste Einträge* verschoben. Repos ohne Brownfield-Bootstrap haben die Datei nicht; dann entfällt das Item. *(entfällt — das Repo führt die Datei nicht; kein Inventar-Fund.)*
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert. *(Beleg ergänzt: `../observations/BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor/evidence/slice-wave-kennungs-mechanik-v1.md`.)*
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen). *(vier Ausgänge je §6.)*
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit). *(geprüft — Ergebnis je §7.)*
 
 ## 3. Plan (vor Code)
 
@@ -182,6 +195,12 @@ Closure-Notiz mit Lerneintrag fortgeschrieben.
   Carveout je Stufe mit Folge-Slice; der Beleg ist der Lauf, der eine
   `wave-*`-Datei im gebootstrappten Ziel liest (`make full-smoke`), nicht die
   Config-Zeile selbst.
+  **Ausgang (2026-11-29):** eingetreten → `slice-dcheck-waves-glob-liste` (in
+  `next/`) — die Sondierung am realen Binary bestätigte die Skalar-Grenze je
+  Mehr-Entry-Liste (`yaml: unmarshal !!seq into string`, W1 in
+  `d-check --manual planning`); der Carveout trägt
+  [ADR-0118](../../adr/0118-die-waves-glob-faehigkeit-baut-je-d-check-pin.md),
+  der geblockte Rest ist übergeben (§7 `Gegenstand:`).
 - **Zwei Fassungen in einer Klasse tragen Zweideutigkeit in Review-Greifen**:
   ein Kennungs-Greif, der die eine sieht, sucht die zweite nicht
   ([ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
@@ -189,36 +208,76 @@ Closure-Notiz mit Lerneintrag fortgeschrieben.
   `BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor` im
   Register; der vergleichende Sensor-Zug (`slice-zwei-fassungen-eines-waechters-bekommt-ihren-vergleichenden-sensor`,
   in `open/`) trägt die Schärfung.
+  **Ausgang (2026-11-29):** weiter offen →
+  `BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor` — Beleg
+  dieses Slices ergänzt, Zähler steht damit bei 7×; die Schärfung bleibt an der
+  `open/`-Adresse.
 - **Die Ziffern-Grenze der Klasse trifft die neue Namensform anders** —
   `wave-<name>` ohne Ziffern-Langform gegen die Grenze, die `welle-1` von
   `welle-14` trennt (`nenntWelle`) — Ausgang: falls eingetreten, Folge-Slice
   je Grenz-Zug; die Gegenprobe-Fälle von LP (b) decken sie und sind der
   Rot-Beleg, solange die Suite grün bleibt.
+  **Ausgang (2026-11-29):** entfallen — nicht eingetreten: die Gegenprobe-Fälle
+  von LP (b) blieben grün (Rot-Beleg je reale Quelle, Fall-848-Nachzug), und der
+  Review prüfte die Grenz-Züge ohne Befund (Negativbefunde Zug (b), `kennungRE`).
 - **`make mutate` färbt einen neuen Fall an der falschen Stelle** (die
   `(c)`-Fallanlage am `full-smoke`-Greif: ein Fall mit `wave`-Klasse färbt eine
   andere Zeile der drei Formen als die behauptete) — Ausgang:
   falls eingetreten, der Fall korrigiert; die Fallanlage nennt je Fall die
   rot färbende Stelle am Commit ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
+  **Ausgang (2026-11-29):** entfallen — nicht eingetreten: Polarität je Fall
+  842–844 gemessen, nur der benannte Test färbt, die übrigen zwei bleiben grün
+  (Negativbefunde Zug (c) je Review).
 
 ## 7. Closure-Notiz
 
 <!-- §7 vor dem `git mv` nach done/ fuellen (Rolle Planner, §3.10); die
 Paarungen suchen in `done/`, also nach dem `git mv`. -->
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Gegenstand:** <übernommen von `slice-<Kennung>` | entfallen: <Grund>>
-  *(nur beim Ausgang ohne Arbeit; sonst Zeile löschen)*
-- **Steering-Loop-Eintrag:** <Guide oder Sensor> <geschärft/ergänzt>: <was genau>
-  — liegt in `<AGENTS.md §X | Makefile:<target> | .harness/skills/…>`.
-  Auslöser: `BEO-<KUERZEL>/<slug>` (<slice-kennung-a>, <slice-kennung-b>, <slice-kennung-c> — 3×).
-  *(Wurde mit diesem Slice nichts verkörpert — der Normalfall —, entfällt die
-  Teil-Zeile `— liegt in …` ersatzlos. Der Eintrag ist dann gezählt, nicht
-  verkörpert.)*
-- **Beobachtungs-Register (`../observations/`):** <`BEO-<KUERZEL>/<slug>/` neu angelegt, Beleg `evidence/slice-<Kennung>.md` | `evidence/slice-<Kennung>.md` in `BEO-<KUERZEL>/<slug>/` ergaenzt — Zaehler steht damit bei <N>x | keine Beobachtung angefallen>
-- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <nur im Repo ohne Wellen-Betrieb — Anker · Folge-Slice · Register, Ergebnis>
+- **Was hat funktioniert:** die drei Liefer-Punkte in ihrer gelieferten Form —
+  `exempt-paths` je Fassung ein eigener Eintrag samt Fall 841 (LP (a)), die
+  Ablage-Werkzeuge erkennen die Baseline-Fassung je Ablage-Zug mit Gegenproben
+  (LP (b), Rot am realen Quell-Zug je Fall-848-Nachzug), der Kennungs-Guard
+  hält die drei Gegenbeispielformen je `wave`-Klasse mit Fall-Polarität 842–844
+  (LP (c)); CI grün je `96476565`/`0ba66ce5`-Kette.
+- **Was ging anders als geplant:** der Rückführungs-Zug `in-progress → open`
+  aus §4 trat nicht ein — die Sondierung am realen Binary bestätigte zwar die
+  Skalar-Grenze der `waves`-Glob-Zeilen, aber
+  [ADR-0118](../../adr/0118-die-waves-glob-faehigkeit-baut-je-d-check-pin.md)
+  trug den Block als Carveout mit befristetem Trigger je d-check-Pin statt als
+  Blocker-Carveout am offenen Slice: der geblockte Glob-Rest gehört
+  `slice-dcheck-waves-glob-liste` (in `next/`), und dieses Slice schließt mit
+  dem gelieferten Rest nach `done/`. Der Review-Fund F-1 (MEDIUM — die
+  Rot-Beleg-Zusage von LP (b) deckte `TestArchiveWelleNimmtDieBestandsFassungAn`
+  nicht) wurde je Fall 848 am realen Quell-Zug behoben; F-2 (INFO) ist ein
+  Rebase-/Merge-Artefakt der Historie, Endzustand je `roadmap.md` korrekt.
+- **Gegenstand:** geliefert (LP (a) ohne Glob-Hälfte, LP (b), LP (c) — Belege
+  je DoD); der geblockte Glob-Rest an `slice-dcheck-waves-glob-liste` übergeben
+  (in `next/`).
+- **Steering-Loop-Eintrag:** `BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor`
+  — zwei Fassungen eines Wächters ohne vergleichenden Sensor; gezählt, nicht
+  verkörpert (dieser Slice verkörpert nichts — die Schärfung ist
+  `slice-zwei-fassungen-eines-waechters-bekommen-ihren-vergleichenden-sensor`,
+  in `open/`).
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-wave-kennungs-mechanik-v1.md`
+  in `BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor/`
+  ergänzt — Zähler steht damit bei 7×.
+- **Folge-Slices:** `slice-dcheck-waves-glob-liste` (Die zweite Wellen-Fassung
+  an den `waves`-Glob-Zeilen) — Datei in `next/`;
+  `slice-zwei-fassungen-eines-waechters-bekommen-ihren-vergleichenden-sensor`
+  — Datei in `open/` (Adresse aus §6, Risiko 2).
+- **Risiken aus §6:** vier Ausgänge getragen — (1) eingetreten →
+  `slice-dcheck-waves-glob-liste`; (2) weiter offen →
+  `BEO-ALL/zwei-fassungen-eines-waechters-ohne-vergleichenden-sensor` (Zähler
+  7×); (3) entfallen — nicht eingetreten, Gegenproben grün, Grenz-Züge ohne
+  Befund; (4) entfallen — nicht eingetreten, Fall-Polarität je gemessen.
+- **Drei Paarungen (Repo ohne Wellen-Betrieb):** Anker — kein Eintrag
+  verkörpert, kein `liegt in`-Feld gesetzt (gezählt, nicht verkörpert);
+  Folge-Slice — `slice-dcheck-waves-glob-liste` nimmt an (`Übernimmt:` in dessen
+  §1 nennt die Kennung), die `open/`-Adresse führt den Register-Gegenstand;
+  Register — Beleg ergänzt, Zähler 7×, die übrigen genannten Einträge
+  ([`BEO-ALL/vorgeschriebener-ortswechsel…`](../observations/BEO-ALL/vorgeschriebener-ortswechsel-macht-adresse-tot/observation.md)
+  u. a.) blieben ohne neuen Beleg unter dem Übertritt.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
