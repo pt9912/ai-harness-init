@@ -33,7 +33,7 @@ vollen Nachweises),
 im Umfang der 1d-Rest-Stufen. Der Verweis zeigt **aufwärts**; die Deklarationen
 werden nicht still geändert.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-sprach-gates-host-wege-v1)
 
 **Autor:** pt9912 (Rolle Planner, Closure-Lauf slice-full-smoke-gates-echt-gruen). **Datum:** 2026-11-29.
 
