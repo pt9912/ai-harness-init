@@ -70,7 +70,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
       *(Beleg: `harness/README.md:113` + `docs/user/benutzerhandbuch.md` — LP2; Nachzüge
       `5756ae7c`/`9dd864c7` je Reaktion auf echte Gates-Befunde.)*
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag. *(je §7.)*
-- [ ] Je Risiko je Ausgang, drei Paarungen je Form. *(Ausgang je §6 getragen; die drei Paarungen
+- [x] Je Risiko je Ausgang, drei Paarungen je Form. *(Ausgang je §6 getragen; die drei Paarungen
       geprüft nach dem `git mv` — Ergebnis je §7, Verifikation in `done/`.)*
 
 ## 3. Plan (vor Code)
@@ -135,6 +135,13 @@ DoD je Form je Gates je Form je CI je Form je Build je Form.
   Hebung-Slice-Adresse, dotnet/csharp je §1 ausgeschlossen.
 - **Risiken aus §6:** einer, Ausgang getragen — entfallen (LP3-Wächter hält
   den Pin, Begründung je §6).
+- **Drei Paarungen (Repo ohne Wellen-Betrieb, geprüft nach dem `git mv`):**
+  Anker — keiner verkörpert, kein `liegt in`-Feld gesetzt (gezählt, nicht
+  verkörpert); Folge-Slice — keiner angelegt und kein `Übernimmt:`-Nehmer in
+  `open/`/`next/`/`in-progress/`; Register —
+  `register-ausgang` nach der Beleg-Ergänzung grün (296 Einträge, 84 über der
+  Schwelle, 0 Befunde), die `../observations/`-Verweise dieser Notiz lösen vom
+  Ruheort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
