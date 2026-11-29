@@ -1,6 +1,6 @@
 # ADR-0120: Der Mutations-Grün-Vorlauf fährt die Basis-Suite einmal je Lauf — der Fall-Fächer ist der benannte Wächter (Teil-Supersede von [ADR-0114](0114-mutations-gruen-vorlauf-je-driftfaecher.md) Festlegung 1 und der Festlegung-5-Prämisse)
 
-**Status:** Proposal
+**Status:** Accepted
 
 **Datum:** 2026-11-29
 
