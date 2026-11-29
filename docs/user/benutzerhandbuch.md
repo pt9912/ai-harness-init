@@ -482,7 +482,7 @@ Alle Umgebungsvariablen sind **optional**. Ohne sie gelten festgelegte, reproduz
 | `COURSE_TAG` | Kurs-Version für das Regelwerk und die Vorlagen. |
 | `SKEL_GO_VERSION` | Go-Version des erzeugten Go-Grundgerüsts. |
 | `SKEL_CPP_VERSION` | Ubuntu-Basis-Tag des erzeugten C++-Grundgerüsts (bestimmt Compiler/CMake/clang-tidy). Allgemein: `SKEL_<SPRACHE>_VERSION` setzt die Toolchain-Version je Sprache. |
-| `SKEL_KOTLIN_VERSION` | Tag des `gradle`-Images des erzeugten Kotlin-Grundgerüsts (`<gradle-version>-jdk<NN>`; bestimmt Gradle und JDK der Prüf-Stufen; Standard `9.8.1-jdk21`). |
+| `SKEL_KOTLIN_VERSION` | Tag des `gradle`-Images des erzeugten Kotlin-Grundgerüsts (`<gradle-version>-jdk<NN>`; bestimmt Gradle und JDK der Prüf-Stufen; Standard `9.9.2-jdk21`). |
 | `SKEL_JAVA_VERSION` | Tag des `gradle`-Images des erzeugten Java-Grundgerüsts (`<gradle-version>-jdk<NN>`; bestimmt Gradle und JDK der Prüf-Stufen; Standard `9.8.1-jdk21`); unabhängig von `SKEL_KOTLIN_VERSION`. |
 | `SKEL_PYTHON_VERSION` | Tag des `python`-Images des erzeugten Python-Grundgerüsts (`<version>-slim`; bestimmt den Interpreter der Prüf-Stufen; Standard `3.14.8-slim`). |
 | `SKEL_CSHARP_VERSION` | Tag des `dotnet-sdk`-Images des erzeugten C#-Grundgerüsts (`<major>.<minor>[.<patch>]`; bestimmt das SDK der Prüf-Stufen und das Ziel-Framework; Standard `10.0.402`). |

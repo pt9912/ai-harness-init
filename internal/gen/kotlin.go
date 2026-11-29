@@ -7,7 +7,7 @@ import "strings"
 // JDK der Gate-Stages. Kotlin-Plugin- und detekt-Version stehen per Version im Geruest
 // (kotlinBuildGradle). TAG-gepinnt, ohne Digest, damit der Knopf SKEL_KOTLIN_VERSION wirkt
 // (ADR-0088 Festlegung 2, LH-QA-02).
-const DefaultKotlinVersion = "9.8.1-jdk21"
+const DefaultKotlinVersion = "9.9.2-jdk21"
 
 // kotlinProfile ist das Kotlin-SKELETT fuer den gegebenen gradle-Tag (ADR-0088): ein
 // JVM-Gradle-Einzelmodul ohne Wrapper, die Gates sind Dockerfile-Stages (build/test/lint),
