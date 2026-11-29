@@ -176,6 +176,19 @@ fi
 # Anwesenheit: bats, shellcheck — fehlt eins am PATH, kommt es über apt
 # (Runner-Sudo). Die Version trägt keine Pin-Stelle (Prüfform Anwesenheit,
 # Inventar-Zeile); `make environment-check` belegt die Anwesenheit.
+# FASSUNG bats: das noble-Deb trägt 1.10.0, und die Suite-Schale am Runner
+# bricht an ihm (Fall-driver-447: der Runner lädt das leack.bats-Fixture
+# nicht, null Tests, "blieb GRÜN" — der Basis-Vorlauf bricht je Shard, kein
+# je-Fall-Zeilen-Satz). brew trägt die hausübliche Fassung am Runner-Vorbestand
+# (Linuxbrew, wie actionlint); brew-first für bats, apt bleibt der Fallback
+# je brew-losem Runner.
+if ! command -v bats >/dev/null 2>&1; then
+	if command -v brew >/dev/null 2>&1; then
+		brew install -y bats-core 2>/dev/null || sudo brew install -y bats-core
+		[ -x "$(brew --prefix 2>/dev/null)/bin/bats" ] && \
+			meldung bats anwesend "fehlte am PATH" "über brew installiert (bats-core)"
+	fi
+fi
 fehlen=()
 for werkzeug in bats shellcheck cmake clang-tidy; do
 	if command -v "$werkzeug" >/dev/null 2>&1; then
