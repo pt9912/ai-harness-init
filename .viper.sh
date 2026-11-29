@@ -8,7 +8,7 @@ make -C "$(dirname "$0")" dcheck-fetch
 # Je brew-first je Formen (llvm trägt clang-tidy; openjdk je default-jdk-Gegenspiel),
 # je apt-Fallback je nicht-brew Formen je Host je Form.
 if command -v brew >/dev/null; then
-	brew install cmake llvm openjdk unzip python3 2>/dev/null || sudo brew install cmake llvm openjdk unzip python3
+	brew install -y cmake llvm openjdk unzip python3 gradle 2>/dev/null || sudo brew install -y cmake llvm openjdk unzip python3 gradle
 fi
 if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
 	apt-get install -y cmake clang-tidy default-jdk-headless unzip 2>/dev/null || sudo apt-get install -y unzip cmake clang-tidy default-jdk-headless
@@ -16,7 +16,7 @@ fi
 python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
 command -v dotnet >/dev/null || { echo ".viper.sh: dotnet fehlt — Install je Distributions-Script (dotnet-install-Form, .net-Zug je Form)"; }
 
-# Gradle je Distributions-Zip je Form (ci-runner-setup je $HARNESS_CI_DIR/$PREFIX-Fassung):
+# Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je ci-runner-setup-Form):
 GRADLE_PREFIX="$(dirname "$0")/../.harness/state/bin"; mkdir -p "$GRADLE_PREFIX"
 if ! command -v gradle >/dev/null && [ ! -x "$GRADLE_PREFIX/gradle" ]; then
 	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
