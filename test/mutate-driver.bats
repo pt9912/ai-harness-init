@@ -1534,7 +1534,7 @@ vollauf() {
 # Der Treiber faehrt Vorlauf und Fall-Sensor-Lauf ueber die host-Rezepte
 # (`make <modus>` am Host, ADR-0109); sein erster Zug ist der Inventar-Check wie in
 # den Gates. Diese drei Tests halten Ordnung, Umgebungs-Abbruchklasse und die
-# Daemon-Vorbedingung der zwei noch daemon-gebundenen Modi hermetisch: der Fake
+# Daemon-Vorbedingung, entlassen (die Liste in mutate.sh ist der Traeger), hermetisch: der Fake
 # make-Stub beantwortet `environment-check`, und der Umgebungs-Abbruch kommt vom
 # REALen Inventar-Check ueber eine Fixture-Inventar-Zeile (inventar-befund.txt) —
 # kein nachgebauter Befund.
@@ -1572,11 +1572,13 @@ vollauf() {
   rm -rf "$TL_ROOT"
 }
 
-@test "driver: fehlt der Daemon fuer einen Daemon-Modus, bricht der Lauf als Umgebungs-Befund VOR der Isolationskopie" {
+@test "driver: kein Daemon-Modus ist vorbedingt — ein docker, der nicht traegt, haelt full-smoke nicht vor der Isolationskopie an" {
   teillauf_fake
-  # Der Fall traegt den EINEN Traeger der Daemon-Vorbedingung: seit
-  # slice-smoke-und-full-smoke-ohne-docker ist der smoke-Modus aus der Liste
-  # entlassen (Rezept host-native), full-smoke bleibt in ihr.
+  # Der Fall traegt einen daemongebundenen Modusnamen (full-smoke), dessen Vorbedingung
+  # entlassen ist: die Liste daemon_gebundene_modi in mutate.sh ist leer, ein docker,
+  # der nicht traegt, haelt den Lauf nicht vor der Isolationskopie an — der Fall laeuft
+  # am Fall-Zug, nicht an einer Daemon-Abbruchklasse. Der Mutations-Fall 816 fuellt die
+  # Liste wieder und faerbt diesen Test rot.
   printf '%s\n' '#!/usr/bin/env bash' '# files: datei.txt' '# expect: erwartet-x' \
     '# verify: full-smoke' 'set -euo pipefail' "sed -i 's/inhalt/mutiert/' datei.txt" \
     >"$TL_FAKE/test/mutations/04-full-smoke.sh"
@@ -1585,17 +1587,29 @@ vollauf() {
 exit 1
 DD
   chmod +x "$TL_ROOT/bin/docker"
+  # Der Stub-make macht den full-smoke-Zug je Fall rot (der case-Zug muss faerben, sonst
+  # waere der Fall toothless); der docker-Stub bleibt ungerufen.
+  cat >"$TL_ROOT/bin/make" <<'STUB'
+#!/usr/bin/env bash
+if [ -n "${TL_MAKE_LOG:-}" ]; then printf '%s\n' "$*" >>"$TL_MAKE_LOG"; fi
+if grep -q mutiert datei.txt 2>/dev/null; then
+  echo "not ok 1 erwartet-x"
+  echo "full-smoke: FEHLER — make gates nach add-lang kotlin ohne Beleg fuer: [erwartet-x]"
+  exit 1
+fi
+exit 0
+STUB
+  chmod +x "$TL_ROOT/bin/make"
   run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" \
     MUTATE_CASES='04-full-smoke' bash "$TL_FAKE/harness/tools/mutate.sh"
-  [ "$status" -eq 4 ]
-  grep -qF 'ABBRUCH — Umgebungs-Befund: docker · Soll: erreichbarer Docker-Daemon · Ist: nicht erreichbar' <<<"$output"
-  grep -qF 'Die Fall-Modi: full-smoke bootstrappen tmp-Repos an Docker-bundenen Stufen' <<<"$output"
-  # Keine Isolationskopie: unter TMPDIR liegt kein Isolations-Baum (`*/repo`).
-  [ -z "$(find "$TL_ROOT/tmp" -maxdepth 2 -name repo 2>/dev/null)" ]
+  [ "$status" -eq 0 ]
+  grep -qF '1 ok, 0 Befund' <<<"$output"
+  ! grep -qF 'ABBRUCH — Umgebungs-Befund: docker' <<<"$output"
+  # Die Isolationskopie entsteht (der Abbruch vor ihr ist entlassen); Zeuge ist die
+  # Proben-Protokollierung der Kopier-Zuege (tl_probe), der Baum selbst wird vom Lauf wieder geräumt.
+  grep -m1 -q tar "$TL_ROOT/probe.log" 2>/dev/null
   rm -rf "$TL_ROOT"
 }
-
-# GREIFT-MODUS (`make mutate-greift`, in `make gates`): rot an der realen Quelle. Die
 # Fixtures unter test/fixtures/mutate-greift/ sind die Fall-Fassungen 29 und 247 aus dem
 # Stand 98bfab0b^ (byte-gleich zu `git show 98bfab0b^:test/mutations/<fall>.sh`); ihre
 # Anker zitieren Quellzeilen, die eine berechtigte Aenderung verschoben hat. Gegen den
