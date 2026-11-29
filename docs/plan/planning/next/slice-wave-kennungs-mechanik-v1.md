@@ -10,19 +10,19 @@ Festlegungen 1–6 (Scope), [ADR-0112](../../adr/0112-umzugs-stub-traegt-die-ref
 [ADR-0030](../../adr/0030-eingefrorene-adresse-auf-den-planning-lifecycle.md),
 [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md),
 [ADR-0041](../../adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md),
-[`MR-057`](../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer),
-[`MR-059`](../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang),
-[`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand),
-[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit),
-[`MR-025`](../../../harness/conventions.md#mr-025--eine-zahl-im-text-steht-neben-dem-kommando-das-sie-liefert),
-[`LH-FA-02`](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3),
-[`LH-QA-01`](../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6).
+[`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer),
+[`MR-059`](../../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang),
+[`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand),
+[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit),
+[`MR-025`](../../../../harness/conventions.md#mr-025--eine-zahl-im-text-steht-neben-dem-kommando-das-sie-liefert),
+[`LH-FA-02`](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3),
+[`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6).
 
 **Berührte Spec-Stellen:** `—` — die Kennungs-Fassung der Welle trägt keine
 Spec-Stelle: `spec/lastenheft.md` und `spec/spezifikation.md` nennen beide
 Formen nicht als Anforderung (`grep -n 'welle-\|wave-' spec/lastenheft.md` → nur
 Historie-Spalten; `spec/spezifikation.md` → nicht). Die Form-Deklaration liegt
-im Adaptions-Block ([`MR-057`](../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)),
+im Adaptions-Block ([`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)),
 die Schärfung bindet [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md) §Schärft.
 
 **Verantwortlich:** —
@@ -36,7 +36,7 @@ die Schärfung bindet [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehr
 
 **Ziel:** Die Welle-Klasse trägt beide Kennungs-Fassungen — die Bestands-Fassung
 `welle-` und die Baseline-Fassung `wave-` — an den drei Stellen, die [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
-Festlegungen 3 und 5 binden: der Doku-Gate-Satz ([`.d-check.yml`](../../../.d-check.yml)
+Festlegungen 3 und 5 binden: der Doku-Gate-Satz ([`.d-check.yml`](../../../../.d-check.yml)
 Modul `planning.waves` und die `exempt-paths`-Zeile), die Ablage-Werkzeuge
 (`internal/archive/` + `cmd/ai-harness-init/archive_welle.go`) und der
 Kennungs-Guard je full-smoke. Neuvorgaben nach diesem ADR: je Fassung ein
@@ -62,7 +62,7 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
   ist seine Kennung, und dieser Slice claimt ihn nicht.
 - **Der Leakt-Zug `slice-mutate-cases-leakt-nicht-am-teillauf`** (liegt in
   `next/` — die Adresse; er läuft über den eigenen Arbeitsbaum
-  `../ai-harness-init-leakt`) — anderer Vorgang und eigener Lauf; dieser
+  `../ai-harness-init-leakt` <!-- d-check:ignore (Pfad außerhalb dieses Baums: Arbeitsbaum-Nachbar des Leakt-Zugs, entsteht bei dessen Start) -->) — anderer Vorgang und eigener Lauf; dieser
   Slice claimt ihn nicht, und der erste Implementer-Lauf hier braucht seinen
   eigenen `git worktree` neben dem des Leakt-Zugs.
 - **Die emittierte Vorlagenebene (`internal/emit/templates/d-check.yml`)** —
@@ -84,14 +84,14 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
   einen eigenen Eintrag** (`welle-*.md` Bestand bleibt, `wave-*.md` kommt;
   keine Alternation in einem Eintrag — Festlegung 3). Wächter-Nachzug
   `test/waves-modul-wiring.bats` je Fassung je Eintrag, Rot-Beleg je Fall
-  (`test/mutations/`, [`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
+  (`test/mutations/`, [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
 - [ ] **(b) Ablage-Werkzeuge je Fassung:** `internal/archive/` (Sammel-, Grenz-
   und Refs-Züge) und `cmd/ai-harness-init/archive_welle.go` erkennen die
   Baseline-Fassung (`wave-*`) neben dem Bestand (`welle-*`) — die
   Kennungs-Ableitung im Ablage-Lauf trägt beide Fassungen, die waves-Fähigkeit
   liest sie je Kennung. Go-Wächter (`internal/archive/*_test.go`) je Ablage je
   Form **+ je Gegenprobe** (die andere Fassung trifft nicht hinüber),
-  Rot-Beleg je reale Quelle ([§3.6](../../../AGENTS.md), Falsch-Form Fixture).
+  Rot-Beleg je reale Quelle ([§3.6](../../../../AGENTS.md), Falsch-Form Fixture).
 - [ ] **(c) Kennungs-Guard je full-smoke trägt die `wave`-Fassung:** den
   in-flight-Stand des Hauptkontexts (Commit `be35b14e` — die drei
   Gegenbeispielformen und ihre Schwaechungen je `wave`-Klasse) *halten, was er
@@ -106,11 +106,11 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
 - [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist: die Sensor-Zelle
-      der `docs-check`-Fähigkeit ([`harness/sensors/docs-check.md`](../../../harness/sensors/docs-check.md))
+      der `docs-check`-Fähigkeit ([`harness/sensors/docs-check.md`](../../../../harness/sensors/docs-check.md))
       und die `planning`-Zelle ihrer Module-Liste nennen die `waves`-Eintrag-Form —
       wächst sie um die zweite Fassung, zieht die Doku nach.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Reconciliation-Register (`../reconciliation.md`) fortgeschrieben, **falls dieser Slice einen Inventur-Fund auflöst** — Zeile mit Datum und auflösendem Artefakt nach *Aufgelöste Einträge* verschoben. Repos ohne Brownfield-Bootstrap haben die Datei nicht; dann entfällt das Item.
+- [ ] Reconciliation-Register (`../reconciliation.md` <!-- d-check:ignore (Platzhalter-Pfad: existiert nur in einem Brownfield-Bootstrap, dieses Repos führt die Datei nicht) -->) fortgeschrieben, **falls dieser Slice einen Inventur-Fund auflöst** — Zeile mit Datum und auflösendem Artefakt nach *Aufgelöste Einträge* verschoben. Repos ohne Brownfield-Bootstrap haben die Datei nicht; dann entfällt das Item.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
@@ -120,16 +120,16 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| [`.d-check.yml`](../../../.d-check.yml) (`planning.waves`) | update | `glob` und `results-glob` je Fassung ein eigener Eintrag (`welle-*` bleibt, `wave-*` kommt) — Festlegung 3, je LP (a) |
-| [`.d-check.yml`](../../../.d-check.yml) (`exempt-paths`) | update | die Stubs-Aussnahme je Fassung: `docs/plan/planning/done/welle-*.md` bleibt, `wave-*.md` je Form daneben — Festlegung 3, je LP (a) |
-| `test/waves-modul-wiring.bats` | update | Fälle je Fassung je Eintrag (Glob-Zeilen und Aussnahmen-Zeile); je Fall-Anlage ([`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) — LP (a) |
+| [`.d-check.yml`](../../../../.d-check.yml) (`planning.waves`) | update | `glob` und `results-glob` je Fassung ein eigener Eintrag (`welle-*` bleibt, `wave-*` kommt) — Festlegung 3, je LP (a) |
+| [`.d-check.yml`](../../../../.d-check.yml) (`exempt-paths`) | update | die Stubs-Aussnahme je Fassung: `docs/plan/planning/done/welle-*.md` bleibt, `wave-*.md` je Form daneben — Festlegung 3, je LP (a) |
+| `test/waves-modul-wiring.bats` | update | Fälle je Fassung je Eintrag (Glob-Zeilen und Aussnahmen-Zeile); je Fall-Anlage ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) — LP (a) |
 | `internal/archive/grenze.go` | update | `ergebnisMuster` trägt beide Fassungen bereits (`(?:welle|wave)`, Fundliste `slice-c2-template-renames-und-kennungs-formen-v7-0-0` §3); restliche Grenz-Züge je Fassung behaupten — LP (b) |
 | `internal/archive/collect.go` · `scan.go` · `refs.go` | update | Ablage-Züge erkennen `wave-*` neben `welle-*` (Einsammeln, Suchraum, Verweise); je Zug je Form je Go-Wächter — LP (b) |
 | `internal/archive/anwenden.go` · `stub.go` | update | Stub- und Urkunden-Formen je Form (`done/<wave-id>/…` liest die Kennung, nicht ihr Präfix); je Go-Wächter — LP (b) |
 | `cmd/ai-harness-init/archive_welle.go` | update | Ablage-Lauf nimmt beide Fassungen an (`<wave-id>` je Kennung); Fall je Ablage je Form — LP (b) |
 | `internal/archive/*_test.go` je Zug | update | Fälle je Ablage je Form **+ je Gegenprobe** (die andere Fassung trifft nicht hinüber) — LP (b), Rot-Beleg je reale Quelle |
 | `harness/tools/full-smoke.sh` | update | Kennungs-Guard hält den in-flight-Stand (`be35b14e`): drei Gegenbeispielformen je `wave`-Klasse — LP (c) |
-| `test/mutations/…` (je Fall) | neu | Fallanlage je Form: die `(a)`-Zeilen am bats-Wächter, die `(c)`-Zeilen am Fall-Anlage-Auftrag je `wave`-Klasse — [`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit) |
+| `test/mutations/…` (je Fall) | neu | Fallanlage je Form: die `(a)`-Zeilen am bats-Wächter, die `(c)`-Zeilen am Fall-Anlage-Auftrag je `wave`-Klasse — [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit) |
 
 **Ansatz:**
 
@@ -142,14 +142,14 @@ Implementations-Zug trägt die drei Liefer-Punkte vollständig.)*
   geht sie nicht an — `nenntWelle` vergleicht `QuoteMeta(welleID)` je Kennung
   (`collect.go`); beständig bleibt, was [ADR-0117](../../adr/0117-die-wellen-kennungs-fassung-kehrt-zur-baseline-fassung-wave-zurueck.md)
   Konsequenzen je Zug nennt, je Zug eine Fundliste im Vorgang
-  ([`MR-059`](../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang)).
+  ([`MR-059`](../../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang)).
 
 ## 4. Trigger
 
 
 **Start** (`next` → `in-progress`): Implementer-Lauf übernimmt — der
 WIP-Slot am Lauf ist frei (der Leakt-Zug hält seinen eigenen Arbeitsbaum
-`../ai-harness-init-leakt`, nie dieselbe Arbeitskopie); der `git mv` landet
+`../ai-harness-init-leakt` <!-- d-check:ignore (Pfad außerhalb dieses Baums: Arbeitsbaum-Nachbar des Leakt-Zugs, entsteht bei dessen Start) -->, nie dieselbe Arbeitskopie); der `git mv` landet
 auf dem Hauptzweig vor der Arbeit.
 
 **Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
@@ -198,7 +198,7 @@ Closure-Notiz mit Lerneintrag fortgeschrieben.
   `(c)`-Fallanlage am `full-smoke`-Greif: ein Fall mit `wave`-Klasse färbt eine
   andere Zeile der drei Formen als die behauptete) — Ausgang:
   falls eingetreten, der Fall korrigiert; die Fallanlage nennt je Fall die
-  rot färbende Stelle am Commit ([`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
+  rot färbende Stelle am Commit ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
 
 ## 7. Closure-Notiz
 
@@ -225,18 +225,18 @@ Paarungen suchen in `done/`, also nach dem `git mv`. -->
 **Vorgelagert — Sub-Area-Wahl prüfen:** drei berührte Sub-Areas, je drei
 Achsen mit Schwellen ≥ 2 — (1) *Doku-Gate-Konfiguration (planning-Modul)*:
 `.d-check.yml` + `test/waves-modul-wiring.bats`, durch Konventionen verankert
-([`MR-071`](../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit),
-[`harness/sensors/docs-check.md`](../../../harness/sensors/docs-check.md))
+([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit),
+[`harness/sensors/docs-check.md`](../../../../harness/sensors/docs-check.md))
 — erfüllt; (2) *Archivierungs-Werkzeug (`internal/archive/`, `cmd/…/archive_welle.go`)*:
 durch [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md),
 [ADR-0041](../../adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md),
 [ADR-0081](../../adr/0081-altbestand-grenze-aus-der-commit-abstammung.md),
-[`MR-059`](../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang)
+[`MR-059`](../../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang)
 verankert — erfüllt; (3) *E2E-Werkzeuge (`harness/tools/full-smoke.sh` +
 `test/mutations/`)*: durch
-[`harness/sensors/full-smoke.md`](../../../harness/sensors/full-smoke.md),
-[LH-FA-02](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3),
-[`MR-090`](../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
+[`harness/sensors/full-smoke.md`](../../../../harness/sensors/full-smoke.md),
+[LH-FA-02](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3),
+[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
 verankert — erfüllt. Keine zu grobe Sub-Area im Spiel.
 
 **Vorgelagert — offene Beobachtungen sichten:** Register (`docs/plan/planning/observations/`)
