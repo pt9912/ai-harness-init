@@ -41,7 +41,7 @@ Defaults (`DefaultArchImage`/`DefaultArchDigest`); die Kopplung haelt der Go-Tes
 
 - **Kein Gate:** `make acheck-fetch` fährt in keinem `GATE_CHECKS`-Satz und hat keine
   Prerequisite-Kette; die Dogfood-Gates brauchen die Binary nicht (das Dogfood ist
-  flach — kein Arch-Gate, `LH-QA-01`: kein Gate ohne Prüfbereich). Der Konsum liegt
+  flach — kein Arch-Gate, [`LH-QA-01`](../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6): kein Gate ohne Prüfbereich). Der Konsum liegt
   am `full-smoke` und an emittierten Zielen mit schichten-tragendem Layout.
 - **Netz an genau diesem Aufruf** — wie `dcheck-fetch` bricht der Lauf ohne
   `curl`/`sha256sum`/`tar` laut am Aufruf (diese Werkzeuge trägt das Inventar der

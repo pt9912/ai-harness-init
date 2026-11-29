@@ -134,7 +134,7 @@ Bestands am Übergang:
   Modul-Roots bleibt mit seinen `$(DOCKER)`-Rezepten am opt-in Weg (die
   Adaption hängt am Print-MK-Ausgang nur den Pin um) — in `full-smoke` läuft
   kein Root-Target; Grenze benannt im
-  [`acheck-fetch`-Sensor](../../harness/sensors/acheck-fetch.md).
+  [`acheck-fetch`-Sensor](../../../../harness/sensors/acheck-fetch.md).
 - **Nicht getragen — LP1-Teil 1d** (die Docker-Builds der Code-Gates des
   Mono-Repos): die Inventar-Ableitung der Emission liefert je Sprach-Skelett
   `nil` (Entscheidung
