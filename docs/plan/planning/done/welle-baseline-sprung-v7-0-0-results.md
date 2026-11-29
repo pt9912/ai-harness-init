@@ -77,7 +77,14 @@
   fuhr — Move-Commit je Archiv-Verzeichnis, dann der Inhalts-Commit (Stubs,
   Verweis-Nachzug über 23 Datei-Nennungen, `archive.zip`), und
   `make docs-check-host` steht nach der Reconciliation auf **0 Befunde**.
-  Ergebnis steht unten unter *Register-Paarungen*.
+  Der Archiv-Artefakt-Rest zieht zwei Wächter-Nachzüge nach: der
+  je-Check-Keys-Walk liest das Welle-Archiv als undeklarierten Neuzugang —
+  die Rest-Klasse `docs/plan/planning/done/*/archive.zip` steht in
+  `harness/tools/gates-keys.sh` (MENGE_REST, Fall „der Walk liegt ganz in
+  der Tafel-Vereinigung" in `test/gates-keys.bats`); die ignore-refs-Deklara-
+  tion des Paares `docs/plan/planning/done/** → .harness/baseline/**` trägt
+  den neuen Ist (8 → 1, die Mitglieder-Verweise wandern ins Archiv) — beide
+  grün am Wächter-Stand.
 
 ## Steering-Loop-Einträge
 

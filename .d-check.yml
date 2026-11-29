@@ -429,13 +429,16 @@ ignore-refs:
   # den Ist je Wächter test/ignore-refs-restbreite.bats
   - in: "docs/reviews/**"
     refs: [".harness/baseline/**"]
-  # Deckung: 8
+  # Deckung: 1
   # der Altbestand-Ablage-Lauf (5fe20502) zog die geclaimten
   # done-Slices nach done/altbestand/ (Volltexte im Archiv, Stub am Pfad ohne
   # Baseline-Verweis); die Report-Stub-Closure (f5a4521c) verlinkte die
   # Archive-Stub-Vorlage am Baseline-Pfad: die Deklaration trägt den Ist
   # je Wächter test/ignore-refs-restbreite.bats; die Vorgänger-Fassungen
-  # (4 -> 10 -> 11 -> 7) stehen in der Vorbild-Historie des Moves je Move-Zug
+  # (4 -> 10 -> 11 -> 7) stehen in der Vorbild-Historie des Moves je Move-Zug;
+  # die Welle-Archivierung des Baseline-Sprungs (welle-baseline-sprung-v7-0-0,
+  # Archiv-Lauf 5f404084) zog die Welle-Mitglieder samt ihrer Baseline-Verweise
+  # ins Welle-Archiv — der Rest trägt 1
   - in: "docs/plan/planning/done/**"
     refs: [".harness/baseline/**"]
   # Deckung: 2
