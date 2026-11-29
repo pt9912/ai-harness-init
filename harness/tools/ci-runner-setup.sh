@@ -10,8 +10,8 @@
 # `golangci-lint` tragen die Prüfform exakt (Soll abgeleitet von GO_VERSION bzw.
 # GOLANGCI_LINT_VERSION), `bats`/`shellcheck`/`actionlint` die Prüfform Anwesenheit.
 #
-# EINE QUELLE. Kein Soll-Wert steht in diesem Skript literal: der Soll je Werkzeug
-# ist die Spalte 4 seiner Inventar-Zeile; der Stellen-Abgleich der Doku-Gate-
+# EINE QUELLE. Kein Soll-Wert der Inventar-Werkzeuge steht in diesem Skript literal: der
+# Soll je Werkzeug ist die Spalte 4 seiner Inventar-Zeile; der Stellen-Abgleich der Doku-Gate-
 # Konfiguration (.d-check.yml, pinsync) hält die abgeleitete Inventar-Zeile
 # byte-genau gegen die Pin-Stellen. Weicht ein Pin ab, färbt pinsync das Doku-Gate
 # rot, bevor dieser Setup still ein altes Soll trägt; passt das Werkzeug am Runner
@@ -177,7 +177,7 @@ fi
 # (Runner-Sudo). Die Version trägt keine Pin-Stelle (Prüfform Anwesenheit,
 # Inventar-Zeile); `make environment-check` belegt die Anwesenheit.
 fehlen=()
-for werkzeug in bats shellcheck; do
+for werkzeug in bats shellcheck cmake clang-tidy; do
 	if command -v "$werkzeug" >/dev/null 2>&1; then
 		meldung "$werkzeug" "anwesend" "anwesend" "am PATH — OK"
 	elif [ -n "$PLAN_MODE" ]; then
@@ -196,6 +196,75 @@ if [ "${#fehlen[@]}" -gt 0 ]; then
 	for werkzeug in "${fehlen[@]}"; do
 		meldung "$werkzeug" "anwesend" "fehlte" "über apt installiert"
 	done
+fi
+
+# Sprach-Toolchains der E2E-Stiefel (das full-smoke bootstrapt Ziele fuer go, cpp, kotlin,
+# java, python, csharp; die Code-Gate-Rezepte der Sprach-Fragmente fahren am Host,
+# ADR-0109): die Anwesenheit am PATH je Werkzeug, die Fassung traegt die Runner-Umgebung —
+# die Inventar-Zeilen der gebootstrappten Ziele sind Anwesenheits-Form, hier steht keine
+# zweite Soll-Stelle. cmake/clang-tidy sind oben im apt-Zug. Gradle aus dem apt-Repo ist
+# zu alt fuer die emittierten Build-Skripte: der Install laeuft ueber die Distributions-Zip
+# nach $HARNESS_CI_DIR, das Binary als Symlink an $PREFIX (gleiche Zielform wie der go-Zweig).
+# GRADLE_DIST nennt eine Fassung: ihr Traeger ist der Skelett-Pin (internal/gen,
+# DefaultJavaVersion/DefaultKotlinVersion, Tag 9.8.1-jdk21 — Major.Minor), kein
+# Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). java
+# kommt ueber default-jdk-headless, ruff/mypy/pytest ueber pip, dotnet vom
+# Runner-Vorbestand (GitHub-Runner) — fehlt es, bricht der Lauf fail-closed
+# wie actionlint unten.
+
+# java: apt-Zug mit dem sudo_aufruf-Formzug oben.
+if command -v java >/dev/null 2>&1; then
+	meldung java anwesend anwesend "am PATH — OK"
+elif [ -n "$PLAN_MODE" ]; then
+	meldung java anwesend "fehlt am PATH" "Install ausgesetzt (PLAN)"
+else
+	if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+		sudo_aufruf=(sudo -n)
+	fi
+	"${sudo_aufruf[@]}" apt-get update -qq
+	"${sudo_aufruf[@]}" apt-get install -y -qq default-jdk-headless
+	meldung java anwesend "fehlte" "über apt installiert (default-jdk-headless)"
+fi
+
+# gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.
+GRADLE_DIST=9.8.1
+gradle_ist="$(gradle --version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+if [ "$gradle_ist" = "$GRADLE_DIST" ]; then
+	meldung gradle "$GRADLE_DIST" "$gradle_ist" "am PATH — OK"
+elif [ -x "$PREFIX/gradle" ] && "$PREFIX/gradle" --version 2>/dev/null | grep -q "(Gradle $GRADLE_DIST)"; then
+	meldung gradle "$GRADLE_DIST" "$GRADLE_DIST" "im PREFIX — OK"
+elif [ -n "$PLAN_MODE" ]; then
+	meldung gradle "$GRADLE_DIST" "${gradle_ist:-fehlt}" "Install ausgesetzt (PLAN)"
+else
+	curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_DIST}-bin.zip" -o "$HARNESS_CI_DIR/gradle-bin.zip"
+	python3 -m zipfile -e "$HARNESS_CI_DIR/gradle-bin.zip" "$HARNESS_CI_DIR/gradle-unpack"
+	ln -sf "$HARNESS_CI_DIR/gradle-unpack/gradle-${GRADLE_DIST}/bin/gradle" "$PREFIX/gradle"
+	rm -rf "$HARNESS_CI_DIR/gradle-bin.zip" "$HARNESS_CI_DIR/gradle-unpack"
+	meldung gradle "$GRADLE_DIST" "${gradle_ist:-fehlt}" "installiert nach $PREFIX"
+fi
+
+# ruff/mypy/pytest: pip-Zug (der Runner-Vorbestand traegt pip3; PEP-668-Umgebungen
+# nehmen den --break-system-packages-Formzug).
+for werkzeug in ruff mypy pytest; do
+	if command -v "$werkzeug" >/dev/null 2>&1; then
+		meldung "$werkzeug" anwesend anwesend "am PATH — OK"
+	elif [ -n "$PLAN_MODE" ]; then
+		meldung "$werkzeug" anwesend "fehlt am PATH" "Install ausgesetzt (PLAN)"
+	else
+		pip3 install --break-system-packages -q "$werkzeug" 2>/dev/null || pip3 install -q "$werkzeug"
+		meldung "$werkzeug" anwesend "fehlte" "über pip installiert"
+	fi
+done
+
+# dotnet: Runner-Vorbestand; fehlt er, ist der Befund fail-closed (die Besorgung ist
+# Einweihung des Hosts, kein Pin hier).
+if command -v dotnet >/dev/null 2>&1; then
+	meldung dotnet anwesend anwesend "am PATH — OK"
+elif [ -n "$PLAN_MODE" ]; then
+	meldung dotnet anwesend "fehlt am PATH" "Install ausgesetzt (PLAN)"
+else
+	echo "ci-runner-setup: dotnet fehlt am PATH — der Runner-Vorbestand trägt das SDK nicht (Besorgung ist Einweihung des Hosts)" >&2
+	exit 2
 fi
 
 # actionlint: brew-Zug statt apt — das Ubuntu-Repo trägt das Paket nicht (apt bricht
