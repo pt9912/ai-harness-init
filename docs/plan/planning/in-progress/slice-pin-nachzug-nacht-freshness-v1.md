@@ -6,11 +6,11 @@ durch `git mv`, siehe Baseline-Regelwerk `modul-05-planning-harness.md`
 §Lifecycle als State Machine.
 
 **Welle:** ohne Welle (wellenlose Lieferung je Namens-Form,
-[`MR-057`](harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)).
+[`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)).
 
-**Bezug:** [`ADR-0088`](docs/plan/adr/0088-kotlin-skelett-toolchain-und-schicht-aufloesung.md),
-[`MR-059`](harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang),
-[`LH-QA-02`](spec/lastenheft.md#lh-qa-02--reproduzierbarkeit).
+**Bezug:** [`ADR-0088`](../../adr/0088-kotlin-skelett-toolchain-und-schicht-aufloesung.md),
+[`MR-059`](../../../../harness/conventions.md#mr-059--jede-kennungs-erkennung-trägt-die-zugelassenen-formen-die-fundliste-steht-im-vorgang),
+[`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit).
 
 **Berührte Spec-Stellen:** — (die Pins tragen je Werkzeug-Soll; die Spezifikation
 nimmt die Versionen je Pin-Stelle je Form).
@@ -26,12 +26,12 @@ nimmt die Versionen je Pin-Stelle je Form).
 **Ziel:** die zwei Nacht-Züge je `upstream-drift`-Lauf `46241579558` (2026-11-29):
 (a) **kotlin-gradle: VERALTET** — upstream trift einen neueren Release-Tag je
 Docker-Hub-Liste; `DefaultKotlinVersion` (internal/gen/kotlin.go) hebt je den
-neue gelieferten Tag der Form `X.Y.Z-jdkNN` (je ADR-0088 je Form je
+neue gelieferten Tag der Form `X.Y.Z-jdkNN` (je [ADR-0088](../../adr/0088-kotlin-skelett-toolchain-und-schicht-aufloesung.md) je Form je
 Varianten-Fassung, Varianten zählen nicht). (b) **go-toolchain: DIGEST WEICHT
 AB** — der Digest je Dockerfile-`FROM golang:1.27.4@sha256:…` gehört nicht
 (mehr) zum Tag; der FROM-Zug re-pint je das **aktuelle** Manifest-Digest je
-Registry (anonymer OCI-Zug docker-los je Form je ADR-0109, Netz an genau
-diesem Zug je LH-QA-02). Je Zug je Tag je Registry-Besorgung je Form.
+Registry (anonymer OCI-Zug docker-los je Form je [ADR-0109](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md), Netz an genau
+diesem Zug je [LH-QA-02](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit)). Je Zug je Tag je Registry-Besorgung je Form.
 
 **Ausdrücklich NICHT in diesem Slice:**
 
@@ -92,7 +92,7 @@ DoD je Form je Gates je Form.
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
 **Vorgelagert — Sub-Area-Wahl prüfen:** `internal/gen/` (TOOLS je Form je
-Generator-Zug je ADR-0005), Dockerfile (Bau-Form je Form). **Open-Belege je
+Generator-Zug je [ADR-0005](../../adr/0005-ziel-repo-distribution.md)), Dockerfile (Bau-Form je Form). **Open-Belege je
 Form:** je Form je Register je Form je Anlage je Form je Form.
 
 **Modus:** alle berührten Sub-Areas GF — der Modus-Begründungsblock entfällt.
