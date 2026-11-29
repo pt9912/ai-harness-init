@@ -2,3 +2,20 @@ brew install -y bats-core shellcheck actionlint bats go
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 ln -sf "$HOME/go/bin/golangci-lint" "$HOME/.local/bin/golangci-lint"
 make -C "$(dirname "$0")" dcheck-fetch
+
+# Die Sprach-Toolchains je host-nativ Slice-sprach-gates-host-wege-v1 — Host-Gegenspiel
+# je ci-runner-setup.sh je CI-Form (ADR-0109): je PATH je Form, je Gates je Sprach-Stufe.
+if command -v apt-get >/dev/null; then
+	apt-get install -y cmake clang-tidy default-jdk-headless unzip 2>/dev/null || sudo apt-get install -y unzip cmake clang-tidy default-jdk-headless
+fi
+python3 -m pip install ruff mypy pytest 2>/dev/null || { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; }
+command -v dotnet >/dev/null || { echo ".viper.sh: dotnet fehlt — Install je Distributions-Script (dotnet-install-Form, .net-Zug je Form)"; }
+
+# Gradle je Distributions-Zip je Form (ci-runner-setup je $HARNESS_CI_DIR/$PREFIX-Fassung):
+GRADLE_PREFIX="$(dirname "$0")/../.harness/state/bin"; mkdir -p "$GRADLE_PREFIX"
+if ! command -v gradle >/dev/null && [ ! -x "$GRADLE_PREFIX/gradle" ]; then
+	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
+	[ -n "$gradle_dist" ] || gradle_dist="9.8.1"
+	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$GRADLE_PREFIX/gradle"
+fi
+export PATH="$GRADLE_PREFIX:$PATH"
