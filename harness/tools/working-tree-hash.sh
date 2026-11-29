@@ -13,7 +13,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 # HASH_AUSNAHMEN (ADR-0103 Festlegung 2, erweitert um die committeten
 # Ablage-Klassen je ADR-0111 Festlegung 1/4) — deklarierte Ausnahme obenauf auf der
-# ls-files-Menge (die Lesung je Eintrag traegt passt() unten). Drei Eintraege fallen
+# ls-files-Menge (die Lesung je Eintrag traegt passt() unten). Vier Eintraege fallen
 # aus der Hashmenge heraus:
 #   .harness/stamp/mutate             — die Mutations-Records sind Ausgaben jedes
 #                                       Konsum-Laufs und Pruefgegenstand keines
@@ -28,6 +28,9 @@ cd "$(git rev-parse --show-toplevel)"
 #                                       E2E-Stempel (ADR-0113 Festlegungen 1 und 5,
 #                                       Nachzug der Festlegungen 1/4 von ADR-0111 in
 #                                       der Je-Varianten-Fassung), dieselbe Klasse.
+#   .harness/state/mutate-rot-*.key      — die committeten je-Fall-Rot-Stempel
+#                                       (ADR-0116 Festlegungen 1 und 5), dieselbe
+#                                       Klasse.
 # Der Grund ist derselbe wie MENGE_AUSSCHLUESS im Satzerzeuger
 # (harness/tools/gates-keys.sh: "ein Key deckt sich nicht selbst"). Wächst diese
 # Liste, ist DAS der sichtbare Ort (Form wie ISOLATION_KEY_EXEMPT in
@@ -42,6 +45,7 @@ HASH_AUSNAHMEN=(
   .harness/stamp/mutate
   '.harness/state/gates-passed-*.key'
   '.harness/state/full-smoke-passed-*.key'
+  '.harness/state/mutate-rot-*.key'
 )
 
 # passt <pfad> <eintrag> — die Lesung eines deklarierten Eintrags: ohne Stern
