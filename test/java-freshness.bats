@@ -14,9 +14,10 @@ setup() {
   # Ausschnitt einer Docker-Hub-Tag-Antwort: 9.9.2-jdk21 ist der hoechste Kandidat
   # der JDK-Achse 21; die uebrigen Tags sind Varianten, Kurz-Tags oder andere JDKs.
   FIX_NEUER='{"name":"9.9.2-jdk21"},{"name":"9.9.0-jdk21"},{"name": "9.8.0-jdk21"},{"name":"9.9-jdk21"},{"name":"jdk21"}'
-  # Nur Tags ausserhalb der Achse: hoeheres Gradle mit Varianten-Suffix, anderem JDK
-  # oder Kurzform. Kandidat ist allein der Pin selbst.
-  FIX_FREMD='{"name":"9.9.2-jdk21"},{"name":"9.9.2-jdk21-alpine"},{"name":"9.9.2-jdk25"},{"name":"10.0-jdk21"}'
+  # Nur Tags ausserhalb der Achse: hoeheres Gradle hinter einem Varianten-Suffix
+  # (9.10.1 liefe als 9.10.1-jdk21 ein, traege der Filter das schliessende
+  # Anfuehrungszeichen nicht), anderem JDK oder Kurzform. Kandidat ist allein der Pin.
+  FIX_FREMD='{"name":"9.9.2-jdk21"},{"name":"9.10.1-jdk21-alpine"},{"name":"9.9.2-jdk25"},{"name":"10.0-jdk21"}'
 }
 
 @test "java-freshness: --pinned liest DefaultJavaVersion aus internal/gen/java.go in der Form X.Y.Z-jdkNN" {
