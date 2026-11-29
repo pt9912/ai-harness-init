@@ -838,7 +838,7 @@ run_case() {
   # eigenen Fixtur-Aufruf (Fall-Klasse B-1, gemessen am Fall 823 im Teillauf).
   local out rc=0
   out="$BACKUP/verify.log"
-  ( cd "$WORK" && env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$verify" ) >"$out" 2>&1 || rc=$?
+  ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$verify" ) >"$out" 2>&1 || rc=$?
 
   if [ "$rc" -eq 0 ]; then
     report_fail "$name" "make $verify blieb GRUEN — '$expect' hat keine Zaehne mehr"
@@ -1389,7 +1389,7 @@ green_prerun() {
     # mit eigenem Traeger, keine stille: wer sie schliesst, braucht eine Schranke, die
     # Fortschritt misst statt Wanduhr, und das ist ein eigener Schnitt.
     local rc=0
-    ( cd "$WORK" && env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$m" ) >"$log" 2>&1 || rc=$?
+    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$m" ) >"$log" 2>&1 || rc=$?
     if [ "$rc" -ne 0 ]; then
       # Gemessen ist dieser eine Lauf: dieser Modus, diese Kopie, keine Mutation,
       # Exit != 0. Woran er lag, steht in den Zeilen darunter — die Meldung nennt es
