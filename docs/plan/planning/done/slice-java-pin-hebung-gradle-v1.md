@@ -48,7 +48,7 @@ Java je Skeleton je Form je kompilierbar je Form.
 - [x] **LP2:** je Doku je `docs/user/benutzerhandbuch.md` je
       `SKEL_JAVA_VERSION`-Zelle je Form je Nachzug je Form.
       *(Beleg: Verifier LP2 bestätigt — Zelle in Zeile 486 trägt `9.9.2-jdk21`, Prosa-Zelle nennt
-      keinen Tag-Wert, entkoppelt von `SKEL_KOTLIN_VERSION` je ADR-0094 Festlegung 2.)*
+      keinen Tag-Wert, entkoppelt von `SKEL_KOTLIN_VERSION` je [ADR-0094](../../adr/0094-java-skelett-toolchain-und-schicht-aufloesung.md) Festlegung 2.)*
 - [x] **LP3:** je Nacht-Sensor je Form je java je Wächter je Fall je Form
       (je form je kotlin-Fassung je Form je tool je Form je Tag je Form).
       *(Beleg: Verifier LP3 bestätigt — `harness/tools/java-freshness.sh`, `Makefile:612`,
@@ -61,7 +61,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 
 - [x] `make gates` grün. *(Beleg: Fastpfad am Stempel-HEAD, je-Check-Stempel deckt den
       vollständigen Satz, Exit 0 — Verifier-Bericht; je-Check-Keys committed je `bbb222c3`/`6e0d91f4`
-      je ADR-0111 Festlegung 2.)*
+      je [ADR-0111](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md) Festlegung 2.)*
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
       *(Beleg: `docs/reviews/2026-11-29-slice-java-pin-hebung-gradle-v1.md` = Commit `9fb73233` —
