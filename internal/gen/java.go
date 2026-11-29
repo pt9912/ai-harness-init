@@ -7,7 +7,7 @@ import "strings"
 // Werkzeug-Versionen (checkstyle, JUnit) stehen per Version im Geruest (javaBuildGradle).
 // TAG-gepinnt, ohne Digest, damit der Knopf SKEL_JAVA_VERSION wirkt; die Konstante ist von
 // DefaultKotlinVersion entkoppelt (ADR-0094 Festlegung 2, LH-QA-02).
-const DefaultJavaVersion = "9.8.1-jdk21"
+const DefaultJavaVersion = "9.9.2-jdk21"
 
 // javaProfile ist das Java-SKELETT fuer den gegebenen gradle-Tag (ADR-0094): ein
 // JVM-Gradle-Einzelmodul ohne Wrapper, die Gates sind Dockerfile-Stages (build/test/lint),

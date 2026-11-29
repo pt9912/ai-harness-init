@@ -206,7 +206,7 @@ fi
 # zu alt fuer die emittierten Build-Skripte: der Install laeuft ueber die Distributions-Zip
 # nach $HARNESS_CI_DIR, das Binary als Symlink an $PREFIX (gleiche Zielform wie der go-Zweig).
 # GRADLE_DIST nennt eine Fassung: ihr Traeger ist der Skelett-Pin (internal/gen,
-# DefaultJavaVersion/DefaultKotlinVersion, Tag 9.8.1-jdk21 — Major.Minor), kein
+# DefaultJavaVersion/DefaultKotlinVersion, Tag 9.9.2-jdk21 — Major.Minor), kein
 # Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). java
 # kommt ueber default-jdk-headless, ruff/mypy/pytest ueber pip, dotnet vom
 # Runner-Vorbestand (GitHub-Runner) — fehlt es, bricht der Lauf fail-closed
@@ -227,7 +227,7 @@ else
 fi
 
 # gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.
-GRADLE_DIST=9.8.1
+GRADLE_DIST=9.9.2
 gradle_ist="$(gradle --version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
 if [ "$gradle_ist" = "$GRADLE_DIST" ]; then
 	meldung gradle "$GRADLE_DIST" "$gradle_ist" "am PATH — OK"
