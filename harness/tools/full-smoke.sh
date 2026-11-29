@@ -2922,7 +2922,7 @@ fi
 # Mono-Repo — gemischte Sprachen koexistieren (go apps/api+apps/web, jetzt cpp apps/engine).
 # `add-lang cpp apps/engine` dropt das cpp-Skelett (CMake/Dockerfile/.clang-tidy) + das
 # modul-scoped Code-Gate-Fragment + blocked/cpp; danach faehrt `make -j gates` ZUSAETZLICH
-# die REALEN C++-Gates (cmake build + ctest + clang-tidy in Docker) — der reale Gate-Lauf
+# die REALEN C++-Gates (cmake build + ctest + clang-tidy am Host) — der reale Gate-Lauf
 # ist der LH-QA-01-Beweis, dass die C++-Toolchain wirklich lief (kein halluziniertes Gate).
 echo "full-smoke: add-lang cpp apps/engine ins Mono-Repo (zweite Sprache, slice-039) ..."
 	e2e_abdeckung "LH-FA-04 LH-QA-01" "Eine zweite Sprache im selben Ziel, mit den realen C++-Gates" "zweite Sprache kaputt"
@@ -2948,12 +2948,12 @@ if [ "$cpp_rc" -ne 0 ]; then
 	einordnen "make -j gates nach add-lang cpp (apps/engine)" "$cpp_out"
 	exit 1
 fi
-# Das cpp-Gate MUSS real gelaufen sein: der modul-scoped Build (apps-engine:test, Kontext
-# apps/engine) im Recipe-Echo — waere das Fragment nicht verdrahtet oder ein Target
-# kollidiert, liefe es nicht -> hier rot (LH-QA-01, C++ via Docker-Stage).
+# Das cpp-Gate MUSS real gelaufen sein: je Rezept-Zweig die Recipe-Echo-Zeile —
+# Build-Kontext apps/engine und Test-Ziel als Docker-Echo (Tag apps-engine:test)
+# oder am Host als ctest-Aufruf (ADR-0109); fehlt beide, lief es nicht — hier rot (LH-QA-01).
 cpp_missing=""
-for marker in "apps/engine" "apps-engine:test"; do
-	grep -qF -- "$marker" <<<"$cpp_out" || cpp_missing="$cpp_missing [$marker]"
+for marker in "apps/engine" "apps-engine:test|ctest --test-dir build"; do
+	grep -qE -- "$marker" <<<"$cpp_out" || cpp_missing="$cpp_missing [$marker]"
 done
 if [ -n "$cpp_missing" ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang cpp ohne Beleg fuer:$cpp_missing — C++-Gate lief nicht? (slice-039/LH-QA-01)." >&2
@@ -6139,7 +6139,7 @@ echo "full-smoke: OK — Gate-Nachweis-Kreis geschlossen: record-gates stempelt,
 echo "full-smoke: OK — emittierter Command-Guard greift: 'go build' geblockt, 'make test' durchgelassen (bash+awk, slice-032/LH-QA-03)."
 echo "full-smoke: OK — Guard-Boden GEBACKEN + blocked/*-Union: --lang go blockt go+pip, sprachlos nur pip (Boden), fail-safe nach geleertem blocked/ (slice-036/ADR-0007 NEU-H1)."
 echo "full-smoke: OK — add-lang WIEDERHOLBAR (Mono-Repo): apps/api + apps/web koexistieren, make -j gates faehrt beide modul-scoped Go-Gates, Guard blockt go danach (slice-037/LH-FA-04)."
-echo "full-smoke: OK — ZWEITE SPRACHE (slice-039): add-lang cpp apps/engine koexistiert mit den Go-Modulen, make -j gates faehrt die REALEN C++-Gates (cmake/ctest/clang-tidy in Docker), Guard blockt cmake danach (blocked/cpp)."
+echo "full-smoke: OK — ZWEITE SPRACHE (slice-039): add-lang cpp apps/engine koexistiert mit den Go-Modulen, make -j gates faehrt die REALEN C++-Gates (cmake/ctest/clang-tidy am Host), Guard blockt cmake danach (blocked/cpp)."
 echo "full-smoke: OK — GEMISCHTER ROOT (unscoped-Ziele/LH-FA-04): make test/lint/build direkt am Root mit go.mk + cpp.mk bedient beide Sprach-Fragmente (Tag-Marker app: und cpp:), keine Rezept-Ueberschreibungsmeldung, und die drei Aufrufe sind Exit 0."
 echo "full-smoke: OK — ARCH-ACHSE (slice-045b/ADR-0009): add-lang go apps/hex --arch hexslice dropt das hexSlice-Layout, make -j gates UEBERSETZT+LINTET den Schichten-Code real (apps-hex build/lint); cpp+hexslice ist fail-fast Exit 2 (sprach×arch-Support, INFO-1)."
 echo "full-smoke: OK — ARCH-GATE KONDITIONAL (slice-046/LH-FA-07): --arch hexslice dropt .a-check.yml + a-check.mk + arch-Fragment und make gates FAEHRT a-check real (Modul-scoped apps/hex und am Root); flache Module bekommen keines (LH-QA-01); ein verbotener Domain->Adapter-Import faerbt das Gate rot (Zaehne belegt)."
