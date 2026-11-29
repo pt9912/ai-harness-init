@@ -2306,28 +2306,21 @@ main() {
     echo "mutate: serielle Spur fuer:${HEAVY_MODES% } — ihr Plan besteht nicht nur aus docker-Aufrufen, ihr Urteil ist damit nicht vollstaendig gelesen."
   fi
 
-  # DIE DAEMON-ABHAENGIGEN MODI ALS UMGEBUNGS-VORBEDINGUNG: full-smoke bootstrapt
-  # tmp-Repos und faehrt dort an den Docker-bundenen Stufen Docker-Gates — ist der
-  # Daemon nicht erreichbar, endet der Gruen-Vorlauf an einem Docker-Aussetzer, und
-  # dessen Ursache liest sich sonst wie ein Test-Fehlschlag. Der Lauf bricht darum vor
-  # der ersten Isolationskopie als Umgebungs-Befund ab (dieselbe Klasse und
-  # Exit-Klasse wie der Inventar-Check oben): die Werkzeug-Abwesenheit ist benannt,
-  # nicht still. Grenze: smoke ist seit slice-smoke-und-full-smoke-ohne-docker aus
-  # dieser Liste raus — sein Rezept faehrt host-native (Traeger aus `make host-bin`,
-  # print-mk und docs-check am d-check-Carrier). full-smoke bleibt: seine Code-Gate-
-  # Stufen des Mono-Repos fahren Docker-Builds (die Inventar-Ableitung der Emission
-  # liefert je Sprach-Skelett nil) — der hexslice-Trakt traegt inzwischen den
-  # a-check-Carrier (A_CHECK_CARRIER, slice-full-smoke-gates-echt-gruen), aber die
-  # Entlassung aus dieser Liste haengt an der GANZEN Restmenge: brach der Gruen-Vorlauf
-  # nur an einer Stelle weiter an einem Docker-Aussetzer, liese sich dessen Ursache
-  # als Test-Fehlschlag. Bis ein Folgeslice diese Restmenge traegt, gilt der Abbruch.
-  local daemons=" " mode_w docker_ist="nicht erreichbar (docker info schlug fehl)"
-  for mode_w in $used_modes; do
-    case "$mode_w" in
-      full-smoke) daemons="$daemons$mode_w " ;;
-    esac
-  done
-  if [ -n "${daemons// /}" ]; then
+  # DIE DAEMON-VORBEDINGUNG IST ENTLASSEN: smoke (slice-smoke-und-full-smoke-ohne-docker)
+  # und full-smoke (sprach-gates-host-wege) fahren ihre Stufen host-native (ADR-0109) —
+  # die Code-Gate-Rezepte der Sprach-Skelette rufen keinen docker-Aufruf mehr, und der
+  # a-check-/docs-check-Anteil laeuft am Carrier (A_CHECK_CARRIER/DCHECK_CARRIER). Traeger
+  # der Entscheidung ist die Liste daemon_gebundene_modi: sie ist leer, der Fall-Arm
+  # darunter ist inert, und der Mutations-Fall, der die Liste wieder fuellt, faerbt den
+  # Daemon-Waechter der Fake-Belebung (test/mutate-driver.bats) rot.
+  local daemon_gebundene_modi="" docker_ist="nicht erreichbar (docker info schlug fehl)"
+  if [ -n "${daemon_gebundene_modi// /}" ]; then
+    local daemons=" " mode_w
+    for mode_w in $daemon_gebundene_modi; do
+      case "$mode_w" in
+        full-smoke) daemons="$daemons$mode_w " ;;
+      esac
+    done
     if ! command -v docker >/dev/null 2>&1; then
       docker_ist="fehlt am PATH"
     elif ! docker info >/dev/null 2>&1; then
