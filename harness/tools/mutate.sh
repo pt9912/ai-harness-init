@@ -145,8 +145,10 @@
 # DAS VERDIKT HAENGT NICHT AN DER WORKER-ZAHL, und das ist die Bedingung, unter der
 # MUTATE_JOBS ueberhaupt eine Stellschraube sein darf (LH-QA-02): dieselbe Fall-Menge,
 # dasselbe Ergebnis, egal ueber wie viele Worker sie lief. Getragen wird das von drei
-# Eigenschaften, nicht von Zuversicht — jeder Worker faehrt den Gruen-Vorlauf jedes Modus
-# in SEINER Kopie (green_prerun, faul); der zusammengefuehrte Bericht BELEGT, dass jede
+# Eigenschaften, nicht von Zuversicht — der Vorbestand fuehrt der Basis-Zug einmal je
+# Lauf an der Kopie 1, je Fall den Vorlauf am benannten Waechter (ADR-0120 Festlegungen
+# 1-2), und die Stufen ohne Narrow-Target faehrt jeder Worker in SEINER Kopie
+# (green_prerun, faul); der zusammengefuehrte Bericht BELEGT, dass jede
 # Fall-ID genau einmal gelaufen ist (merge_report), statt es aus „alle Worker sind
 # zurueck" zu folgern; und die Modi, deren Urteil an einem geteilten Docker-Tag haengt,
 # laufen in EINER Spur (is_heavy_mode). Ein Worker, der stirbt, und ein Fall, den die
@@ -582,6 +584,59 @@ report_fail() {
 # Bedingung 4 fiel damit exakt in den F-1-Zustand zurueck (Review-Befund
 # slice-026 N-2, gemessen). Zwei Listen, die getrennt gepflegt werden, sind
 # genau die Drift-Konstruktion, die dieses Repo mehrfach beseitigt hat.
+# narrow_filter entkoppelt die ERE-Metazeichen eines `# expect:`-Texts, damit er als
+# Wortlaut-Filter wirkt — gegen bats (`[[ =~ ]]`) wie gegen `go test -run`. Ohne
+# diese Entkoppelung traefe ein Text mit `.`, `(` oder `*` als Muster breiter, als
+# die Zusage (der benannte Waechter) es traegt.
+narrow_filter() {
+  local s="$1" out="" c i
+  for ((i = 0; i < ${#s}; i++)); do
+    c="${s:$i:1}"
+    case "$c" in
+      . | "[" | "]" | '*' | '+' | '?' | '(' | ')' | '{' | '}' | '|' | '^' | '$' | "\\") out+="\\$c" ;;
+      *) out+="$c" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
+# narrow_case liest die Koepfe des Falls <1> und liefert sein Narrow-Target: zwei
+# Tab-Felder, Sensor und Wortlaut-Filter aus `# expect:`. Ohne Target (Exit 1) faehrt
+# der Fall-Zug den Check der Stufe wie bisher — der Vorlauf bleibt faul je Worker und
+# Modus (worker_main), und run_case faehrt make "$verify" ganz.
+# Die Ableitung folgt derselben Regel wie narrow_sensor — eine Quelle, keine zweite
+# Liste: ein ausdruecklicher `# verify:`-Kopf schlaegt die Ableitung aus `# expect:`.
+# FAIL-CLOSED in beide Richtungen: eine Erwartung ohne Zeile (leer, mehrzeilig) traegt
+# keinen Namen und darum kein Target, und ein Go-Target nur bei Go-Test-Form oder
+# ausdruecklicher Go-Stufe — ein Filter, der NICHTS trifft, wuerde im Waechter-Vorlauf
+# still gruen stehen, statt am benannten Waechter zu messen (LH-QA-01).
+# Sensor: test/mutate-driver.bats „driver: narrow_case ..."; · seit
+# slice-mutations-vorlauf-split-v1 (ADR-0120 Festlegung 2).
+narrow_case() {
+  local case_file="$1" verify expect
+  [ -f "$case_file" ] || return 1
+  [ "$(grep -c '^# verify: ' "$case_file")" -gt 1 ] && return 1
+  verify="$(sed -n 's/^# verify: //p' "$case_file")"
+  expect="$(sed -n 's/^# expect: //p' "$case_file")"
+  case "$expect" in
+    "" | *"
+"*) return 1 ;;
+  esac
+  case "$expect" in
+    Test[A-Z]*)
+      case "$verify" in
+        "" | test-go) printf 'test-go\t%s\n' "$(narrow_filter "$expect")"; return ;;
+      esac
+      ;;
+    *)
+      case "$verify" in
+        "" | test-bats) printf 'test-bats\t%s\n' "$(narrow_filter "$expect")"; return ;;
+      esac
+      ;;
+  esac
+  return 1
+}
+
 # narrow_sensor waehlt den Sensor eines Falls OHNE eigenen `# verify:`-Modus aus seiner
 # `# expect:`-Zeile: nennt sie einen Go-Test, genuegt die Go-Stufe; sonst die bats-Stufe.
 # Bis slice-056 fuhr jeder dieser Faelle BEIDE Stufen — 92 Faelle x (bats + voller
@@ -702,6 +757,26 @@ show_failures() {
   ' "$1" | sed -e 's/^/    | /' >&2
 }
 
+# sensor_lauf fuehrt den Narrow-Zug eines Falls an der Kopie <1> aus: der Sensor <2>
+# test-bats traegt den Wchter am Namen (`bats -f <filter> test/`, dieselbe Ziel-Form
+# wie das Rezept `make test-bats`, gefiltert), der Sensor test-go den Test-Namen
+# (`go test -count=1 -run <filter> ./...`); <3> ist der Wortlaut-Filter aus
+# narrow_case (narrow_filter).
+# Der env-Auszug gilt JEDEM dieser Zuege — auch den Direktaufrufen von bats/go, nicht
+# nur dem make-Zug: dieselbe ADR-0114-Festlegung-2-Zusage mit demselben Grund, dass
+# ein mutiertes Suite-Ziel sonst den Teillauf-Selektor aus der Umgebung liest.
+# Sensor: test/mutate-driver.bats „driver: der Narrow-Zug haelt den env-Auszug ein";
+# · seit slice-mutations-vorlauf-split-v1 (ADR-0120 Festlegung 2).
+sensor_lauf() {
+  local work="$1" what="$2" filter="$3"
+  case "$what" in
+    test-bats)
+      ( cd "$work" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS bats -f "$filter" test/ ) ;;
+    test-go)
+      ( cd "$work" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS go test -count=1 -run "$filter" ./... ) ;;
+  esac
+}
+
 run_case() {
   local case_file="$1"
   local name files expect verify form
@@ -771,6 +846,32 @@ run_case() {
     return
   fi
 
+  # FALL-ZUG: der benannte Waechter aus der `# expect:`-Zeile (ADR-0120 Festlegung 2).
+  # Vor der Mutation faehrt der Zug das Narrow-Target ueber der Fall-Kopie — gruen ist
+  # die Zusage; rot dort bricht den Fall LAUT, statt ihn der Mutation zuzurechnen.
+  # Nach der Mutation faehrt der Zug dasselbe Target und erwartet rot am selben Text
+  # (form_matched, Bedingung 4). Der Basis-Zug (Kopie 1, einmal je Lauf) traegt den
+  # Vorbestand; dieser Zug traegt die Ziel-Stelle je Fall. Ein Fall ohne Narrow-Target
+  # (narrow_case ohne Treffer) faehrt den Check der Stufe wie bisher — unten, im
+  # Sensor-Lauf mit make.
+  local narrow_target narrow_sensor_name narrow_flt
+  narrow_target="$(narrow_case "$case_file")" || narrow_target=""
+
+  # Vor der Mutation: das Narrow-Target muss in der Fall-Kopie gruen stehen. Rot hier
+  # waere ohne jede Mutation sichtbar — ein Befund DES Falls, nicht der Fall-Mutation.
+  if [ -n "$narrow_target" ]; then
+    narrow_sensor_name="${narrow_target%%$'\t'*}"
+    narrow_flt="${narrow_target#*$'\t'}"
+    local pre_out="$BACKUP/vorlauf-narrow.log" pre_rc=0
+    sensor_lauf "$WORK" "$narrow_sensor_name" "$narrow_flt" >"$pre_out" 2>&1 || pre_rc=$?
+    if [ "$pre_rc" -ne 0 ]; then
+      report_fail "$name" "der Waechter-Zug (${narrow_sensor_name}-Narrow) faellt schon VOR der Mutation — '$expect' waere der Mutation nicht zuzurechnen"
+      show_tail "$pre_out"
+      restore
+      return
+    fi
+  fi
+
   # (1) Mutation anwenden. Die Ausgabe wandert in die Meldung, nicht in eine
   # Datei — restore() raeumt das Temp-Verzeichnis sofort weg, ein Pfad-Zeiger
   # darin ginge ins Leere (Review-Befund slice-026, LOW).
@@ -838,10 +939,18 @@ run_case() {
   # eigenen Fixtur-Aufruf (Fall-Klasse B-1, gemessen am Fall 823 im Teillauf).
   local out rc=0
   out="$BACKUP/verify.log"
-  ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$verify" ) >"$out" 2>&1 || rc=$?
+  if [ -n "$narrow_target" ]; then
+    sensor_lauf "$WORK" "$narrow_sensor_name" "$narrow_flt" >"$out" 2>&1 || rc=$?
+  else
+    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$verify" ) >"$out" 2>&1 || rc=$?
+  fi
 
   if [ "$rc" -eq 0 ]; then
-    report_fail "$name" "make $verify blieb GRUEN — '$expect' hat keine Zaehne mehr"
+    if [ -n "$narrow_target" ]; then
+      report_fail "$name" "der Waechter-Zug (${narrow_sensor_name}-Narrow) blieb GRUEN — '$expect' hat keine Zaehne mehr"
+    else
+      report_fail "$name" "make $verify blieb GRUEN — '$expect' hat keine Zaehne mehr"
+    fi
     restore
     return
   fi
@@ -1499,8 +1608,9 @@ case_mode() {
 # die uebrigen leerlaufen — die Wanduhr richtet sich dann nach dem Nachzuegler statt nach
 # dem Durchschnitt. (b) Gleiche Modi liegen dabei von selbst beieinander, weil die Kosten
 # je SENSOR konstant sind: absteigend nach Kosten sortieren IST nach Sensor gruppieren.
-# Ein Worker beruehrt darum typisch ein bis zwei Modi, und jeder Wechsel kostet ihn einen
-# Gruen-Vorlauf in seiner Kopie.
+# Ein Worker beruehrt darum typisch ein bis zwei Modi, und ein Wechsel zwischen Stufen
+# OHNE Narrow-Target kostet ihn einen Gruen-Vorlauf in seiner Kopie; die Faelle mit
+# Narrow-Target tragen ihren Vorlauf am Waechter selbst (ADR-0120 Festlegung 2).
 #
 # Die REIHENFOLGE ist die Zusage, nicht die Zahl dahinter: welcher Modus wirklich wie
 # teuer ist, misst der Lauf selbst und schreibt es in report_times. Weicht die dortige
@@ -1600,10 +1710,12 @@ plan_self_contained() {
 # dasselbe: ein langsamer Runner macht LANGSAMER Fortschritt, ein Haenger macht KEINEN.
 #
 # DER WERT kommt aus der laengsten LEGITIMEN Stille, und die ist WEDER ein Fall NOCH ein
-# Gruen-Vorlauf allein, sondern beide zusammen und IM SELBEN MODUS: der Zug wird
-# protokolliert, BEVOR der Vorlauf laeuft (s. worker_main), also liegen Vorlauf und Fall in
-# EINER Stille — und ein Worker faehrt den Vorlauf eines Modus genau dann, wenn er dessen
-# ersten Fall zieht. Ueber einem Lauf-Protokoll ist das je Modus das Maximum der dritten
+# Gruen-Vorlauf allein, sondern beide zusammen und IM SELBEN MODUS: bei den Stufen ohne
+# Narrow-Target wird der Zug protokolliert, BEVOR der Vorlauf laeuft (s. worker_main),
+# also liegen Vorlauf und Fall in EINER Stille — und ein Worker faehrt den Vorlauf eines
+# Modus genau dann, wenn er dessen ersten so versorgten Fall zieht; Faelle mit
+# Narrow-Target halten ihre eigene Stille unter dem Fall-Zug. Ueber einem Lauf-Protokoll
+# ist das je Modus das Maximum der dritten
 # Spalte von `sed -n '/Gruen-Vorlaeufe/,/Zeit je Fall/p'` plus das Maximum derselben Modus-
 # Spalte in `sed -n '/Zeit je Fall, absteigend/,/untere Schranke/p'`; die schlechteste
 # Paarung ist `full-smoke` mit 95,26 + 53,71 = 148,97 s. 900 s ist damit das 6,04-fache der
@@ -1773,11 +1885,12 @@ spawn_worker() {
 # worker_main ist EIN Worker: eigene Kopie, eigener Vorlauf-Zustand, eigene Protokolle.
 # Aufruf: worker_main <id> <schon-gruene-modi> <schlange>...
 #
-# GRUEN-VORLAUF FAUL, je Worker UND Modus: der Worker faehrt den Vorlauf eines Modus
-# erst, wenn er den ersten Fall dieses Modus zieht — und dann in SEINER Kopie. Das ist
-# gegenueber dem sequentiellen Treiber strikt MEHR Deckung, nicht weniger: der fuhr
-# green_prerun EINMAL vor allen Faellen und vertraute danach durchgehend auf restore().
-# Hier belegt jeder Worker seine eigene Kopie fuer jeden Modus, den er faehrt.
+# GRUEN-VORLAUF FAUL, je Worker UND Modus, NUR fuer Faelle ohne Narrow-Target: der
+# Worker faehrt den Vorlauf eines Modus erst, wenn er den ersten solchen Fall dieses
+# Modus zieht — und dann in SEINER Kopie. Ein Fall mit Narrow-Target traegt seinen
+# Vorlauf selbst am benannten Waechter (run_case, ADR-0120 Festlegung 2), und die
+# Basis-Suite fuehrt der Basis-Zug einmal je Lauf an der Kopie 1 (Festlegung 1);
+# die je-Worker-je-Modus-Vorlaeufe ueber die test-Stufen entfallen damit.
 # Sensor: test/mutate-driver.bats „driver: ein Worker BRICHT AB, wenn sein Gruen-Vorlauf
 # in SEINER Kopie rot ist"; der Zahn dazu ist test/mutations/192.
 worker_main() {
@@ -1820,18 +1933,26 @@ worker_main() {
       # ein grep, das frueh aussteigt, die Pipe mit EPIPE — und der Treffer saehe wie
       # ein Fehlschlag aus.
       if [ "$mode" != "-" ] && ! grep -qF " $mode " <<<" $seen "; then
-        pt0="$(date +%s.%N)"
-        if ! green_prerun "$mode" >>"$RUN_DIR/prerun.$id.log" 2>&1; then
-          echo "mutate: ABBRUCH — Worker $id: der Gruen-Vorlauf 'make $mode' ist in SEINER Kopie ohne Mutation rot." >&2
-          echo "  Jeder Fall dieses Modus waere danach ebenfalls rot, aber nicht wegen SEINER Mutation." >&2
-          cat "$RUN_DIR/prerun.$id.log" >&2
-          abort_run
-          worker_done 1
-          return 1
+        # Der faule Stufen-Vorlauf traegt nur noch Faelle OHNE Narrow-Target: der
+        # Fall-Zug beweist die Ziel-Stelle am benannten Waechter selbst, vor gruen,
+        # nach rot (ADR-0120 Festlegung 2). Die Basis-Suite fuehrt der Basis-Zug
+        # einmal je Lauf an der Kopie 1 (Festlegung 1). narrow_case ohne Treffer
+        # ist hier die Fallback-Form — unter ihr faehrt dieser Worker den Vorlauf
+        # seines ersten solchen Falls wie bisher.
+        if ! narrow_case "$case_file" >/dev/null; then
+          pt0="$(date +%s.%N)"
+          if ! green_prerun "$mode" >>"$RUN_DIR/prerun.$id.log" 2>&1; then
+            echo "mutate: ABBRUCH — Worker $id: der Gruen-Vorlauf 'make $mode' ist in SEINER Kopie ohne Mutation rot." >&2
+            echo "  Jeder Fall dieses Modus waere danach ebenfalls rot, aber nicht wegen SEINER Mutation." >&2
+            cat "$RUN_DIR/prerun.$id.log" >&2
+            abort_run
+            worker_done 1
+            return 1
+          fi
+          pt1="$(date +%s.%N)"
+          printf '%s\t%s\t%s\n' "$id" "$mode" "$(elapsed "$pt0" "$pt1")" >>"$RUN_DIR/prerun.times.$id"
+          seen="$seen $mode"
         fi
-        pt1="$(date +%s.%N)"
-        printf '%s\t%s\t%s\n' "$id" "$mode" "$(elapsed "$pt0" "$pt1")" >>"$RUN_DIR/prerun.times.$id"
-        seen="$seen $mode"
       fi
 
       # Die Ausgabe des Falls geht in SEINE eigene Datei — merge_report setzt sie in
@@ -2368,20 +2489,30 @@ main() {
   done
   echo "mutate: $JOBS isolierte Kopie(n) unter $ISO_ROOT — der Host-Baum wird NICHT veraendert."
 
-  # DER GO-VORLAUF EINMAL VOR DEM FORK. `make test-go` ist mit den host-Rezepten
-  # (ADR-0109) der docker-los Weg (`go test -count=1 ./...` am Host). Es ist noch immer
-  # ein vollwertiger Gruen-Vorlauf fuer Kopie 1 — derselbe Modus, dieselbe Kopie, keine
-  # Mutation —, deshalb startet Worker 1 mit test-go als bereits gruen gesehen, und
-  # ein ROTER Go-Baum bricht hier laut ab, bevor irgendein Fall faehrt. Der Vorlauf
-  # der uebrigen Worker bleibt faul je Kopie und Modus (worker_main).
-  # Uebersprungen, wenn kein Fall eine Go-Stufe faehrt: dann gibt es keinen Vorlauf-Zug.
+  # DER BASIS-ZUG EINMAL JE LAUF. `make test-bats` und `make test-go` ganz — dieselbe
+  # Form, wie sie heute der Go-Hochzug vor dem Fork traegt, generalisiert auf beide
+  # Stufen (ADR-0120 Festlegung 1) — einmal an der ersten Isolationskopie, keine
+  # Mutation. Der Beweis gilt ueber dem Basis-Baum, aus dem alle Kopien isolieren; je
+  # Fall traegt der Fall-Zug seinen Vorlauf am benannten Waechter (Festlegung 2). Ein
+  # ROTER Basis-Baum bricht hier laut ab, bevor irgendein Fall faehrt — dieselbe
+  # fail-closed-Richtung, die der faule je-Worker-Vorlauf fuer die Faelle ohne
+  # Narrow-Target traegt (MR-017).
+  # Uebersprungen, wenn kein Fall eine der beiden Stufen faehrt: dann gibt es keinen
+  # Basis-Zug und keinen Fall-Zug ueber sie. Die Stufen-Auswahl folgt den Modi des
+  # Laufs: der Modus `test` (beide Stufen) zieht beide, die Einzelmodes je ihre.
   local warm_seen=""
-  if grep -qF " test-go " <<<"$used_modes" || grep -qF " test " <<<"$used_modes"; then
+  local -a basis_zuege=()
+  case "$used_modes" in
+    *" test "*) basis_zuege=(test-bats test-go) ;;
+    *" test-bats "*) basis_zuege=(test-bats) ;;
+    *" test-go "*) basis_zuege=(test-go) ;;
+  esac
+  if [ "${#basis_zuege[@]}" -gt 0 ]; then
     WORK="$ISO_ROOT/w1/repo"
     require_isolated || exit 1
-    echo "mutate: Gruen-Vorlauf einmal vor dem Fork (Kopie 1) — Go-Stufe, keine Mutation; ein roter Baum bricht hier, bevor ein Fall faehrt."
-    green_prerun test-go || exit 1
-    warm_seen="test-go"
+    echo "mutate: Basis-Zug einmal vor dem Fork (Kopie 1) — ${basis_zuege[*]}, keine Mutation; ein roter Baum bricht hier, bevor ein Fall faehrt."
+    green_prerun "${basis_zuege[@]}" || exit 1
+    warm_seen="${basis_zuege[*]}"
   fi
 
   echo "mutate: $total Faelle auf $JOBS Worker, dynamisch aus einer gemeinsamen Warteschlange."

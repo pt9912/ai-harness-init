@@ -92,8 +92,11 @@ Sperre für den Rezept-Weg lautlos — benannte Grenze, kein Wächter hält sie.
 
 ## Umgebungs-Vorbedingung
 
-Der Treiber fährt Gruen-Vorlauf und Fall-Sensor-Lauf über die host-Rezepte (`make <modus>` in der
-Isolationskopie, [`LH-QA-03`](../../spec/lastenheft.md#lh-qa-03--minimale-abhängigkeiten)). Sein
+Der Treiber fährt Basis-Zug, Stufen-Vorläufe und Fall-Sensor-Lauf über die host-Rezepte
+(`make <modus>` in der Isolationskopie,
+[`LH-QA-03`](../../spec/lastenheft.md#lh-qa-03--minimale-abhängigkeiten)); der Fall-Zug der
+Fälle mit benanntem Wächter ruft `bats -f <filter> test/` bzw. `go test -count=1 -run <filter>
+./...` direkt — mit denselben env-Auszug-Zusagen (§Der Grün-Vorlauf in zwei Zügen). Sein
 erster Zug ist deshalb der Inventar-Check wie in den Gates: `make environment-check` im
 Host-Baum, dieselbe Zusage wie der erste Check der Kante ([`SPEC-099`](../../spec/spezifikation.md#7-festlegungen-der-harness-werkzeuge));
 die `umgebung: <werkzeug> · Soll: … · Ist: …`-Zeilen trägt der echte Check. Fehlt ein Werkzeug
@@ -126,6 +129,39 @@ des Trockenplans aus `docker build`/`docker run` besteht; das Kriterium ist die 
 Spur-Klassifikation an die host-Rezept-Pläne nachzieht, gemessen an den Trockenplänen von
 `test-go`, `test-bats`, `ci-lint` und `full-smoke`.
 
+## Der Grün-Vorlauf in zwei Zügen
+
+Der Vorlauf spaltet in zwei Züge
+([`ADR-0120`](../../docs/plan/adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+Festlegungen 1–2) · seit slice-mutations-vorlauf-split-v1:
+
+1. **Der Basis-Zug — einmal je Lauf, fail-closed.** Unmittelbar nach den Isolationskopien,
+   vor dem ersten Fall, fährt der Treiber an der Kopie 1 die Basis-Suite — `make test-bats`
+   und `make test-go` ganz, je Stufe der Modi des Laufs (der Modus `test` zieht beide).
+   Rot dort bricht den Lauf **vor der ersten Mutation** ab
+   (`mutate: ABBRUCH — make <stufe> ist in der isolierten Kopie ohne Mutation rot.`),
+   mit derselben Meldungs-Form wie der Stufen-Vorlauf unten. Der Beweis gilt über dem
+   Basis-Baum, aus dem alle Kopien isolieren; er schreibt nichts.
+2. **Der Fall-Zug — der benannte Wächter, vor grün, nach rot.** Ein Fall, dessen
+   `# expect:`-Zeile einen einzelnen Wächter-Namen trägt, fährt vor der Mutation das
+   Narrow-Target in seiner Kopie und nach ihr dasselbe Target: Bats über
+   `bats -f <filter> test/` (Wortlaut-Filter, ERE-Metazeichen entkoppelt), Go über
+   `go test -count=1 -run <filter> ./...`. Grün vor der Mutation ist Zusage — rot dort
+   meldet den Fall laut als Befund („faellt schon VOR der Mutation …"), statt den Ausgang
+   der Mutation zuzurechnen; nach der Mutation gilt die Rot-Form wie bisher
+   (`form_matched` am selben `# expect:`-Text). Den env-Auszug trägt auch dieser
+   Direktaufruf (`env -u MUTATE_CASES …`, Carrier-Pfad wie beim `make`-Zug).
+
+**Fälle ohne Narrow-Target** bleiben bei der heutigen Form: `# verify:`-Stufen oberhalb
+der beiden Test-Stufen (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`) und Erwartungen,
+die keinen einzelnen Namen tragen (leer, mehrzeilig) — für sie fährt der Stufen-Vorlauf
+weiter faul je Worker und Modus in dessen Kopie, und der Fall-Sensor-Lauf bleibt
+`make <modus>`. Die Abbruch-Meldung des Basis-Zugs nennt die Stufe; die eines
+Narrow-Vorlaufs steht am Fall-Namen im Bericht mit dem Tail des Logs. Das Reichweiten-Negativ
+trägt die ADR Festlegung 3: ein Fall, dessen Scheitern zwischen Basis-Zug und
+Wächter-Zug liegt (Fixtur, Träger-Ablage der Kopie, Umfeld-Befund), hat keinen je-Fall-
+Suite-Beweis mehr.
+
 ## Teillauf
 
 `make mutate MUTATE_CASES='<fall> <fall> …'` fährt nur die genannten Fälle. Ein Name ist der
@@ -140,7 +176,8 @@ gilt über der gewählten Menge.
 
 **Die Auswahl erreicht nur die Fall-Wahl.** Vorlauf- und Fall-Sensor-Zug laufen ohne eine
 treiber-eigene Lauf-Variable (`MUTATE_CASES`, `MUTATE_FORCE`, `MUTATE_JOBS`,
-`MUTATE_STALL_SECONDS`): der env-Auszug an jedem inneren make-Zug
+`MUTATE_STALL_SECONDS`): der env-Auszug an jedem inneren Zug — make-Zug wie
+Narrow-Direktaufruf (bats/go)
 ([`ADR-0114`](../../docs/plan/adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md) Festlegung 2),
 und die geschachtelten greift-Züge der bats-Suite lesen die Auswahl nicht still aus der
 Umgebung — sie tritt in `test/mutate-driver.bats` nur, wo ein Fall sie ausdrücklich setzt.
@@ -347,7 +384,12 @@ dem Fall-Bestand. Nicht gemessen ist die Laufzeit auf dem CI-Runner und bei kalt
 `<Claim-Commit>..HEAD` — der Claim-Commit ist der Commit, der
 `docs/plan/planning/in-progress/<kennung>.md` anlegt; fehlt er, bricht das Werkzeug mit Exit 2 ab.
 Gewählt ist jeder Fall unter `test/mutations/`, dessen `# files:`-Angabe eine geänderte Datei
-trifft, und jeder geänderte oder neue Fall selbst. Das Werkzeug fällt das Urteil, die Schwelle
+trifft, und jeder geänderte oder neue Fall selbst. Gelesen wird die Menge diff-geleitet: eine
+Einleserunde über den Bestand baut den Muster-Index (`muster_zu_regex`, `*` über `/` hinweg),
+dann geht jeder geänderte Pfad gegen diesen Index — die Ausgabe (Fallmenge, Sortierung)
+bleibt dieselbe wie bei der je-Pfad-Einlese-Form, und die Gleichheit beider Formen hält
+`test/mutate-auswahl.bats` über einem Pfad-Satz der Vorgang-Größe · seit
+slice-mutations-vorlauf-split-v1. Das Werkzeug fällt das Urteil, die Schwelle
 steht allein in `harness/tools/mutate-auswahl.sh` (`SCHWELLE`): bis dahin Exit 0 mit der Zeile
 für den lokalen Lauf, darüber Exit 10 mit dem Push
 `git push origin HEAD:refs/heads/mutate/<kennung>-<sha8>` — `<sha8>` sind die ersten acht Zeichen von
