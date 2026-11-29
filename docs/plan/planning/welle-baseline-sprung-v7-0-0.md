@@ -70,6 +70,12 @@ geschlossene Welle. Keiner dieser drei Belege steht in einer einzelnen DoD.
 |---|---|---|
 | [`slice-baseline-delta-lesung-v7-0-0`](done/slice-baseline-delta-lesung-v7-0-0.md) | Delta-Lesung mit Schätzung | [`MR-033`](../../../harness/conventions.md#mr-033--eine-aussage-über-die-baseline-nennt-den-tag-gegen-den-sie-gemessen-ist), [`MR-037`](../../../harness/conventions.md#mr-037--wellenlose-arbeit-ist-jetzt-baseline-default-ihr-auslöser-test-ist-neu-gefasst) |
 | [`slice-baseline-vendorung-v7-0-0`](done/slice-baseline-vendorung-v7-0-0.md) | Vendorierung + Pin-Kopplung | [`MR-007`](../../../harness/conventions.md#mr-007--baseline-committet-vendored-statt-gefetchter-cache), [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit) |
+| [`slice-c2-template-renames-und-kennungs-formen-v7-0-0`](done/slice-c2-template-renames-und-kennungs-formen-v7-0-0.md) | Template-Renames + Kennungs-Form (Tafel C2) | [`LH-FA-02`](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3), [`MR-030`](../../../harness/conventions.md#mr-030--der-rollen-name-der-baseline-und-der-bezeichner-fallen-zusammen) |
+| [`slice-c3-d-check-faecher-v7-0-0`](done/slice-c3-d-check-faecher-v7-0-0.md) | d-check-Fächer (Tafel C3) | [`LH-QA-01`](../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`MR-054`](../../../harness/conventions.md#mr-054--ein-modul-geht-ins-emittierte-doc-gate-nur-mit-erprobung-grünem-start-und-rotem-gegenbeispiel) |
+| [`slice-c4-environment-check-v7-0-0`](done/slice-c4-environment-check-v7-0-0.md) | environment-check (Tafel C4) | [`LH-QA-01`](../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`ADR-0057`](../../../docs/plan/adr/0057-wiederkehrende-vorlagen-menge-bindet-als-eigenschaft.md) |
+| [`slice-c5-vertrauensgrenzen-v7-0-0`](done/slice-c5-vertrauensgrenzen-v7-0-0.md) | Vertrauensgrenzen (Tafel C5) | [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`MR-057`](../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer) |
+| [`slice-c6-agents-vorlage-v7-0-0`](done/slice-c6-agents-vorlage-v7-0-0.md) | AGENTS-Vorlage (Tafel C6) | [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`MR-057`](../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer) |
+| [`slice-c7-adaptions-nachzuege-v7-0-0`](done/slice-c7-adaptions-nachzuege-v7-0-0.md) | Adaption-Nachzüge (Tafel C7) | [`LH-QA-02`](../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`MR-033`](../../../harness/conventions.md#mr-033--eine-aussage-über-die-baseline-nennt-den-tag-gegen-den-sie-gemessen-ist) |
 
 **Reihenfolge (umgestellt am 2026-11-25 — Drift-Log-Eintrag in der
 [`roadmap.md`](in-progress/roadmap.md)).** Die Delta-Lesung lief als read-only
@@ -78,9 +84,9 @@ Auftraggeber-Auftrag **vor** der Vendorung und ohne Artefakt; ihr Plan
 schließt über den Geber-Weg nach `done/` (ohne Liefer-Punkte — §7 seines Plans).
 Der nächste Arbeitsstand der Welle ist die Vendorung
 ([`slice-baseline-vendorung-v7-0-0`](done/slice-baseline-vendorung-v7-0-0.md) —
-Cluster C1 der Tafel unten). Die Cluster-Slices C2–C7 werden aus der Tafel
-geschnitten: ihre Kennungen stehen dort als geordneter Vorschlag, und bis zu
-ihrem Schnitt liegt von ihnen keine Slice-Datei vor.
+Cluster C1 der Tafel unten). Die Cluster-Slices C2–C7 sind geschnitten und
+geschlossen (Zustand: `done/`) — ihre Kennungen trägt jeder der sechs Schlüsse
+je Tabelle unten.
 
 ### Delta-Tafel (Les-Stand `v7.0.0`)
 
