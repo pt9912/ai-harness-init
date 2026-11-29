@@ -27,3 +27,20 @@ if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
 	[ -n "$gradle_dist" ] || gradle_dist="9.9.2"
 	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
 fi
+
+# JVM im Gate-Fenster VORN (Wegwerf-Shell, kein Anspruch — der detekt-Gate des
+# kotlin-Skeletts nimmt jvmTarget vom JVM des PATH-Werkzeugs und verweigert Werte
+# über 22; ein brew-openjdk-Zustand bricht den Kotlin-Gate, obgleich die
+# Mindestform der ci-runner-Form trägt). openjdk@21 an $HOME/.local/bin vorn:
+if command -v brew >/dev/null && ! [ -e "$HOME/.local/bin/jdk21/bin/java" ]; then
+	brew install -y openjdk@21 2>/dev/null || sudo brew install -y openjdk@21
+	jdk21_prefix="$(brew --prefix openjdk@21 2>/dev/null)"
+	if [ -n "$jdk21_prefix" ] && [ -e "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home/bin/java" ]; then
+		ln -fnTs "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home" "$HOME/.local/bin/jdk21"
+	fi
+fi
+if [ -e "$HOME/.local/bin/jdk21/bin/java" ]; then
+	export JAVA_HOME="$HOME/.local/bin/jdk21"
+	PATH="$JAVA_HOME/bin:$PATH"
+	export PATH
+fi
