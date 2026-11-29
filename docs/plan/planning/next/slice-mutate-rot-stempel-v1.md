@@ -39,7 +39,7 @@ Mutations-Treiber nur in der Codepath-Tafel des Doc-Gates — dort steht kein
 Stempel-Vertrag. Dieselbe Lesart wie
 [ADR-0114](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md).
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-mutate-rot-stempel-v1)
 
 **Autor:** pt9912 (Rolle Planner). **Datum:** 2026-11-29.
 
