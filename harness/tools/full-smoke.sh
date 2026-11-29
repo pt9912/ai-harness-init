@@ -4346,7 +4346,7 @@ if [ "$hexagonal_rc" -ne 0 ]; then
 fi
 # Die Marker sind die Recipe-Echo-Zeilen: build/lint je drei Host-Fassung (der Modul-Lauf
 # faehrt am Host je Emit-Form, ADR-0109; die Dockerfile-Stages bleiben opt-in images) und
-# das Arch-Gate je Docker-Form (a-check liest am a-check-Bild je Pin).
+# das Arch-Gate je Form (Docker-Mount oder Träger-Fassung, arch_gate_belegt).
 hexagonal_missing=""
 for marker in "cd apps/hexagonal && CGO_ENABLED=0" "cd apps/hexagonal && golangci-lint run --allow-parallel-runners"; do
 	grep -qF -- "$marker" <<<"$hexagonal_out" || hexagonal_missing="$hexagonal_missing [$marker]"
