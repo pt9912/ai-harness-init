@@ -20,9 +20,13 @@
 # die docs-check-Zaehne) sind es nicht mehr: die Rezept-Auswahl des emittierten
 # Fragments ($(DCHECK_RUN)) faehrt den Carrier — jede Stufe unten haengt der env
 # DCHECK_CARRIER an ihre Rezept-fuehrenden make-Aufrufe — und der docker-Lauf bleibt
-# Rueffall am opt-in Weg. Am daemon-losen Host sind die ersten Abbruch-Punkte: (a) die
-# hexslice-/hexagonal-Bootstraps (a-check --print-mk ohne Host-Carrier), danach die
-# Docker-Builds der nicht-Go-Code-Gates. DIE ARCHIV-LESEPROBE (`archiv_gueltig`) ist es
+# Rueffall am opt-in Weg. Am daemon-losen Host ist der hexslice-Trakt getragen: die
+# Bootstraps (a-check --print-mk) und die Arch-Gate-Zaehne fahren am a-check-Carrier
+# (A_CHECK_CARRIER, make acheck-fetch). Die verbleibenden Abbruch-Punkte sind die
+# Docker-Builds der Code-Gates des Mono-Repos (Sprach- und Modul-Gates; die
+# Inventar-Ableitung der Emission liefert je Sprach-Skelett nil) und das
+# tool-generierte a-check.mk des Modul-Roots.
+# DIE ARCHIV-LESEPROBE (`archiv_gueltig`) ist es
 # nicht mehr: sie liest am Host durch das Traeger-Unterkommando `archive-lesen` (Traeger
 # aus `make host-bin`) — das Inventar traegt kein `unzip`, und der docker-Lauf der
 # Leseprobe ist entfallen.
@@ -578,22 +582,34 @@ ARTIFACT_TARGET="${SMOKE_ARTIFACT_TARGET:-host-bin}"
 # DER D-CHECK-CARRIER — wenn er vorliegt (Umgebung DCHECK_CARRIER oder die fetched
 # Ablage dieses Labors, make dcheck-fetch), faehrt ihn jede Bootstrap- und
 # gates-Auflage unten per Umgebungs-Prefix; LEER laesst den Docker-Rueckfall (opt-in
-# Weg, ADR-0109). Nicht exportiert: die hexslice-/hexagonal-Bootstraps holen
-# a-check --print-mk, und d-check-Carrier und a-check-Bild sind zwei Binary — ein
-# globaler Export wuerde dort "unerwartete --print-mk-ausgabe" statt des Daemon-Zugs
-# melden; dieselbe Ablage faehrt ueber die env DCHECK_CARRIER unten auch die Stufen
-# der emittierten d-check.mk-Ziele, deren Rezept-Auswahl den Carrier waehlt, wenn sie
+# Weg, ADR-0109). Nicht exportiert: die d-check- und a-check-Tore der Emission sind
+# zwei Binary mit zwei Carrier-Umgebungen (DCHECK_CARRIER / A_CHECK_CARRIER;
+# internal/emit, DocPrintMK/ArchPrintMK) — ein gemeinsamer Name wuerde am a-check-Tor
+# die falsche Binary laufen lassen und dort "unerwartete --print-mk-ausgabe" melden;
+# dieselbe Ablage faehrt ueber die env DCHECK_CARRIER unten auch die Stufen der
+# emittierten d-check.mk-Ziele, deren Rezept-Auswahl den Carrier waehlt, wenn sie
 # gesetzt und die Ablage laeuft, und den docker-Lauf als Rueffall am opt-in Weg haelt.
-# Grenze der docker-losen Deckung: am daemon-losen Host ist die ERSTE Abbruch-Stufe
-# der hexslice-/hexagonal-Bootstrap (a-check --print-mk ohne Host-Carrier); danach die
-# Docker-Builds der nicht-Go-Code-Gates. Die Archiv-Leseprobe (archiv_gueltig) liest am
-# Host durch das Traeger-Unterkommando archive-lesen (Traeger aus `make host-bin`).
-# Die weiter gates-Laeufe des Mono-Repos sind CARRIER-gebunden (docs-check-host
-# fail-closed ohne Ablage), nicht daemon-gebunden — mit Host-Carrier sind ihre
-# Doku-Anteile docker-oesbar; die Docker-Builds ihrer Code-Gates bleiben am opt-in Weg.
+# Grenze der docker-losen Deckung: die hexslice-/hexagonal-Bootstraps (a-check
+# --print-mk) und die Arch-Gate-Zaehne fahren am a-check-Carrier (A_CHECK_CARRIER,
+# unten); die Docker-Builds der Code-Gates des Mono-Repos und das tool-generierte
+# a-check.mk des Modul-Roots bleiben am opt-in Weg — kein host-nativer Träger, den
+# der Host-Vorrat trägt (die Inventar-Ableitung der Emission liefert je Sprach-Skelett
+# nil). Die Archiv-Leseprobe (archiv_gueltig) liest am Host durch das Traeger-
+# Unterkommando archive-lesen (Traeger aus `make host-bin`).
 dcheck_carrier="${DCHECK_CARRIER:-}"
 if [ -z "$dcheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/d-check" ]; then
 	dcheck_carrier="$HIER/../../.harness/state/bin/d-check"
+fi
+
+# Der A-CHECK-CARRIER — dasselbe Muster fuer das zweite Tor der Emission: die
+# a-check-Binary ist ein eigenes Werkzeug mit eigenem Pin (A_CHECK_IMAGE/
+# A_CHECK_DIGEST, make acheck-fetch), darum eine zweite Umgebung statt eines
+# Export-Namens. Die hexslice-Bootstraps unten haengen ihn an ihre
+# Bootstrap-Aufrufe und an die Arch-Gate-Zaehne; LEER laesst den Docker-Rueckfall
+# (opt-in Weg, ADR-0109).
+acheck_carrier="${A_CHECK_CARRIER:-}"
+if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
+	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
 fi
 
 echo "full-smoke: 1/3 Produkt-Binary fuer den HOST bauen (make $ARTIFACT_TARGET) ..."
@@ -3193,7 +3209,7 @@ echo "full-smoke: Python-Stufe dauerte $(( SECONDS - python_start ))s (add-lang,
 echo "full-smoke: add-lang python apps/pythonhexslice --arch hexslice (Arch-Achse, Python) ..."
 e2e_abdeckung "LH-FA-04 LH-FA-07 LH-QA-01" "Das Schicht-Layout in Python (Verzeichnisse) mit Arch-Gate: make gates gruen ohne den Hinweis auf nicht aufloesende Import-Symbole (ein Adapter, der seinen Port erbt, ist gruen), ein Import aus der Domain in einen Adapter faerbt das Arch-Gate rot mit core-impurity; NICHT gemessen: die uebrigen Richtungs-Regeln, ein relativer Import (a-check extrahiert ihn nicht, ruff TID252 faerbt nur den Lint-Fall der flat-Stufe), ein voll qualifizierter Name ohne Import, ein dynamischer Import, ein Import in einem Paket-Marker __init__.py, dessen Ziel selbst in keiner Schicht liegt oder nicht aufloest (a-check meldet nur den Import in eine Schicht)" "Python-hexSlice-Gate kaputt"
 pythonhexslice_start=$SECONDS
-( cd "$tmprepo_doc" && "$tmpbin/ai-harness-init" add-lang python apps/pythonhexslice --arch hexslice )
+( cd "$tmprepo_doc" && A_CHECK_CARRIER="$acheck_carrier" "$tmpbin/ai-harness-init" add-lang python apps/pythonhexslice --arch hexslice )
 for rel in apps/pythonhexslice/src/app/hexagon/domain/example/greeting.py \
            apps/pythonhexslice/src/app/hexagon/application/example/greet/handler.py \
            apps/pythonhexslice/src/app/adapters/driven/memory/example/in_memory_repository.py \
@@ -3238,7 +3254,7 @@ psed_i '1a\
 \
 from app.adapters.driven.notify.stdout_notifier import StdoutNotifier' "$pyhex_layer"
 pyhexarch_rc=0
-pyhexarch_out="$( make -C "$tmprepo_doc" a-check-apps-pythonhexslice 2>&1 )" || pyhexarch_rc=$?
+pyhexarch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-pythonhexslice 2>&1 )" || pyhexarch_rc=$?
 mv "$pyhex_layer.orig" "$pyhex_layer"
 if [ "$pyhexarch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte Python-Arch-Gate bleibt bei einem Import aus der Domain in einen Adapter gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -3255,7 +3271,7 @@ echo "full-smoke: Python-Arch-Gate-Zaehne belegt (Import aus der Domain in einen
 grep -F -- 'core-impurity' <<<"$pyhexarch_out" | sed -n '1,2s/^/full-smoke:   /p'
 # Gegenprobe: nach der Ruecknahme ist das Arch-Gate wieder gruen.
 pyhexarch2_rc=0
-pyhexarch2_out="$( make -C "$tmprepo_doc" a-check-apps-pythonhexslice 2>&1 )" || pyhexarch2_rc=$?
+pyhexarch2_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-pythonhexslice 2>&1 )" || pyhexarch2_rc=$?
 if [ "$pyhexarch2_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — das Python-Arch-Gate ist nach der Ruecknahme des Imports NICHT gruen (Python-hexSlice-Gate kaputt)." >&2
 	einordnen "make a-check-apps-pythonhexslice (nach Ruecknahme)" "$pyhexarch2_out"
@@ -3406,7 +3422,7 @@ echo "full-smoke: C#-Stufe dauerte $(( SECONDS - csharp_start ))s (add-lang, mak
 echo "full-smoke: add-lang csharp apps/csharphexslice --arch hexslice (Arch-Achse, C#) ..."
 e2e_abdeckung "LH-FA-04 LH-FA-07 LH-QA-01" "Das Schicht-Layout in C# (PascalCase-Verzeichnisse, die Richtungs-Ordner unter Ports klein, Namensraum gleich Verzeichnis) mit Arch-Gate: make gates gruen ohne den Hinweis auf nicht aufloesende Import-Symbole (ein Adapter, der sein Port-Interface implementiert, ist gruen), ein using aus der Domain in einen Adapter faerbt das Arch-Gate rot mit core-impurity, eine zweite Slice nach der Vorschrift des Config-Kommentars und ein fremder Port-using im Handler faerben es rot mit port-locality an Handler.cs (auch im Lauf von make full-smoke im Workflow ci auf Linux), nach der Ruecknahme ist es gruen ohne den Hinweis auf Port-Globs, die den App-Baum nicht erreichen; NICHT gemessen: die uebrigen Richtungs-Regeln (app-impurity, wrong-direction, lateral-adapter als rote Faelle), die Schreibweise der Richtungs-Ordner beim Adopter (kein Sensor; ein Test haelt den Renderer, ein gross geschriebenes Segment laesst port-locality aus und gibt ein gruenes Gate), die Gegenrichtung nur fuer das Richtungs-Segment (Verzeichnis klein, Namensraum gross: rot mit wrong-direction nur, wenn ein Adapter den Port importiert), ein Namensraum ausserhalb seines Verzeichnisses und ein anderes Verzeichnis in abweichender Schreibweise, z. B. Hexagon (ein Test haelt den Renderer, im Ziel nicht gefahren), IDE1006, CA1707 und CS8981 einzeln (nur: das Geruest bleibt gruen), ein voll qualifizierter Name ohne using, ein <Using> in der .csproj, Reflection, exclude tests/** (an keiner Fixture gemessen), die Gesamt-Dauer der Stufe auf CI und ein kalter Cache" "C#-hexSlice-Gate kaputt"
 csharphexslice_start=$SECONDS
-( cd "$tmprepo_doc" && "$tmpbin/ai-harness-init" add-lang csharp apps/csharphexslice --arch hexslice )
+( cd "$tmprepo_doc" && A_CHECK_CARRIER="$acheck_carrier" "$tmpbin/ai-harness-init" add-lang csharp apps/csharphexslice --arch hexslice )
 for rel in apps/csharphexslice/src/App/Hexagon/Domain/Example/Greeting.cs \
            apps/csharphexslice/src/App/Hexagon/Application/Example/Greet/Handler.cs \
            apps/csharphexslice/src/App/Adapters/Driven/Memory/Example/InMemoryRepository.cs \
@@ -3449,7 +3465,7 @@ cshex_layer="$tmprepo_doc/apps/csharphexslice/src/App/Hexagon/Domain/Example/Gre
 cp "$cshex_layer" "$cshex_layer.orig"
 { printf 'using App.Adapters.Driven.Notify;\n'; cat "$cshex_layer.orig"; } >"$cshex_layer"
 cshexarch_rc=0
-cshexarch_out="$( make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexarch_rc=$?
+cshexarch_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexarch_rc=$?
 mv "$cshex_layer.orig" "$cshex_layer"
 if [ "$cshexarch_rc" -eq 0 ]; then
 	echo "full-smoke: FEHLER — das emittierte C#-Arch-Gate bleibt bei einem using aus der Domain in einen Adapter gruen (zahnloses Gate, AGENTS.md §3.6/LH-QA-01)." >&2
@@ -3466,7 +3482,7 @@ echo "full-smoke: C#-Arch-Gate-Zaehne belegt (using aus der Domain in einen Adap
 grep -F -- 'core-impurity' <<<"$cshexarch_out" | sed -n '1,2s/^/full-smoke:   /p'
 # Gegenprobe: nach der Ruecknahme ist das Arch-Gate wieder gruen.
 cshexarch2_rc=0
-cshexarch2_out="$( make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexarch2_rc=$?
+cshexarch2_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexarch2_rc=$?
 if [ "$cshexarch2_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — das C#-Arch-Gate ist nach der Ruecknahme des using NICHT gruen (C#-hexSlice-Gate kaputt)." >&2
 	einordnen "make a-check-apps-csharphexslice (nach Ruecknahme)" "$cshexarch2_out"
@@ -3496,7 +3512,7 @@ cp "$cshex_handler" "$cshex_handler.orig"
 { printf 'using App.Hexagon.Application.Example.Other.Ports.%s;\n' "$cshex_richt"; cat "$cshex_handler.orig"; } >"$cshex_handler"
 sleep "$cshex_pause"
 cshexloc_rc=0
-cshexloc_out="$( make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexloc_rc=$?
+cshexloc_out="$( A_CHECK_CARRIER="$acheck_carrier" make -C "$tmprepo_doc" a-check-apps-csharphexslice 2>&1 )" || cshexloc_rc=$?
 cat "$cshex_handler.orig" >"$cshex_handler"
 rm "$cshex_handler.orig"
 if [ "$cshexloc_rc" -eq 0 ]; then

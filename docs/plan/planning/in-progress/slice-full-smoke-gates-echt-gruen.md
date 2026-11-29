@@ -111,25 +111,55 @@ trat ein. Zustand des Bestands am Übergang:
   Archiv-Leseprobe liest durch das Träger-Unterkommando `archive-lesen`; der
   docker-Lauf der Leseprobe ist entfallen. Die zwei Änderungs-Arten der
   `harness/tools/full-smoke.sh`-Zeile in §3 sind damit verbaut.
-- **Nicht getragen — LP1-Teil 1c** (Hexslice-/Hexagonal-Bootstraps): die
-  Bootstraps holen `a-check --print-mk` ohne Host-Carrier-Fassung —
-  erster benannter daemon-loser Abbruchpunkt im Kopf von
-  `harness/tools/full-smoke.sh`.
-- **Nicht getragen — LP1-Teil 1d** (Mono-Repo-`make gates`-Läufe): die
-  Docker-Builds der nicht-Go-Code-Gates fehlen am Host-Weg — der
-  `full-smoke`-Job der `.github/workflows/ci.yml` fährt sie am Host-Docker
-  und nennt sich daemon-gebundene Rest-Spur.
-- **Nicht getragen — LP2** (Mutate-Spur): der Mutations-Treiber listet
-  `full-smoke` weiter unter den daemon-abhängigen Modi
-  (`harness/tools/mutate.sh`, Umgebungs-Vorbedingung vor der ersten
-  Isolationskopie); kein `# verify: full-smoke`-Fall färbt docker-los.
-- **Nachzug-Posten des Re-slices:** der ci.yml-Kommentar nennt die
-  Archiv-Leseprobe noch unter den daemon-gebundenen Rest-Stufen — sie liest
-  am Host. Die Stufen-Deklarationen der E2E-Abdeckung stehen unangefasten
-  (§1 Abgrenzung).
-- **Schnitt des Re-slices:** je Rest-Gruppe ein Slice — 1c je
-  Bootstrap-Layout, 1d Mono-Repo-Gates, LP2 Mutate-Spur; der Re-slice nimmt
-  den Lieferstand oben als Voraussetzung und prüft je §8 die offenen
+
+**Nachgetragen beim Übergang (Rückführung, 2026-11-29, Umsetzungslauf
+Implementer) — `in-progress` → `next`:** der vorab benannte
+`in-progress` → `next`-Trigger trat ein (re-Slice je Rest-Gruppe). Zustand des
+Bestands am Übergang:
+
+- **Geliefert über die Kennung dieses Slices — LP1-Teil 1c** (a-check-
+  Host-Carrier): die zwei Tore der Emission tragen je ihren Carrier
+  (`internal/emit`, `DocPrintMK` · `ArchPrintMK` — `DCHECK_CARRIER` ·
+  `A_CHECK_CARRIER`); `make acheck-fetch` legt die a-check-Binary docker-los
+  ab (anonymer OCI-Pull nach dem `A_CHECK_DIGEST`-Makefile-Pin, gegen den
+  Tool-Default gekoppelt per `TestArchPrintMK_PinKoppeltMakefile`); die
+  emittierten modul-scoped Arch-Gate-Rezepte wählen am Carrier
+  (`A_CHECK_CARRIER ?= .harness/state/bin/a-check`, docker-Rueffall am opt-in
+  Weg); die hexslice-Bootstraps und Arch-Gate-Zaehne des `full-smoke` haengen
+  die env an ihre Aufrufe. Nicht umgehangen: die `make gates`-Stufen der
+  hexslice-Module — ihnen bleiben die Docker-Builds der Code-Gates
+  daemongebunden (siehe 1d), und ihr Marker-Grep misst die docker-Form
+  (`apps/pythonhexslice":/src:ro`); der Carrier-Weg trägt dort die Zähne und
+  die Bootstrap-Print-MK-Wege. Grenze: das tool-generierte `a-check.mk` des
+  Modul-Roots bleibt mit seinen `$(DOCKER)`-Rezepten am opt-in Weg (die
+  Adaption hängt am Print-MK-Ausgang nur den Pin um) — in `full-smoke` läuft
+  kein Root-Target; Grenze benannt im
+  [`acheck-fetch`-Sensor](../../harness/sensors/acheck-fetch.md).
+- **Nicht getragen — LP1-Teil 1d** (die Docker-Builds der Code-Gates des
+  Mono-Repos): die Inventar-Ableitung der Emission liefert je Sprach-Skelett
+  `nil` (Entscheidung
+  [`slice-emittierte-gates-host-pfad`](../done/slice-emittierte-gates-host-pfad.md)
+  §6). Host-native Sprach-Code-Gates wären fünf Toolchain-Wegs (cmake,
+  gradle, pytest/mypy, dotnet, JVM-checkstyle) — größer, als der Plan trägt;
+  der `full-smoke`-Job der ci.yml bleibt die daemon-gebundene Rest-Spur
+  dafür. Der Nachzug-Posten der vorigen Rückführung ist gezogen: die
+  ci.yml-Kommentar-Naht nennt die Archiv-Leseprobe und den hexslice-Bootstrap
+  nicht mehr unter den daemon-gebundenen Rest-Stufen — die Leseprobe liest am
+  Host, der hexslice-Trakt trägt den a-check-Carrier; der Rest ist neu
+  formuliert.
+- **Nicht getragen — LP2** (Mutate-Spur): die Vorbedingung entlässt die
+  `full-smoke`-Spur des Treibers, **wenn die Restmenge trägt** — bräche der
+  Grün-Vorlauf weiter an einem Docker-Aussetzer (Docker-Builds der Code-Gates
+  des Mono-Repos), läse sich dessen Ursache als Test-Fehlschlag.
+  `harness/tools/mutate.sh` bleibt in der daemon-abhängigen Modi-Liste; am
+  Skript ist nur der Ursachen-Kommentar nachgezogen — die env-Zug-Zeilen des
+  Treibers und sein Sensor-Abschnitt §Teillauf trägt der Leakt-Lauf
+  `slice-mutate-cases-leakt-nicht-am-teillauf`, nicht dieser.
+- **Schnitt des Folge-Slices:** 1d je Sprach-Toolchain-Weg (ein Skelett je
+  Teil, Form der Rückführung von
+  [`slice-emittierte-gates-host-pfad`](../done/slice-emittierte-gates-host-pfad.md)
+  §4) und die LP2-Entlassung als dessen Abschlusszahn; der Folge-Slice nimmt
+  den Lieferstand oben (1c) als Voraussetzung und prüft je §8 die offenen
   Beobachtungen neu.
 
 ## 5. Closure-Trigger

@@ -114,11 +114,16 @@ jobs:
   # frisch gebootstrapptes Repo out-of-the-box gruen faehrt. Host-Docker + ggf.
   # Netz-Pull, wie smoke; der Sensor braucht diesen mechanischen Pro-Push-Ausloeser,
   # sonst laeuft er nie (dasselbe Muster, das slice-027 fuer make mutate schloss).
-  # GRENZE (ADR-0109): die daemon-gebundenen Rest-Stufen des docker-losen full-smoke
-  # (Archiv-Leseprobe, hexslice-/hexagonal-Bootstrap) trägt slice-full-smoke-gates-echt-gruen
-  # — bis dahin ist dieser
-  # Job eine der zwei daemon-gebundenen Rest-Spuren dieses Workflows (die zweite faehrt
-  # der adr-immutable-Job am gepinnten Bild, Kopf-Kommentar oben), kein docker-loses Glied.
+  # GRENZE (ADR-0109): die daemon-gebundenen Rest-Stufen des docker-losen full-smoke --
+  # die Docker-Builds der Code-Gates des Mono-Repos und das tool-generierte a-check.mk
+  # des Modul-Roots -- sind der Rest, den der Job am Host-Docker fährt (die
+  # Inventar-Ableitung der Emission liefert je Sprach-Skelett nil). Der hexslice-Trakt
+  # trägt slice-full-smoke-gates-echt-gruen über den a-check-Carrier
+  # (make acheck-fetch, A_CHECK_CARRIER an den Bootstrap-/Zahn-Stufen), und die
+  # Archiv-Leseprobe liest am Host (Traeger-Unterkommando archive-lesen) — sie sitzt
+  # nicht mehr in dieser Liste. Der Job ist damit die eine der zwei daemon-gebundenen
+  # Rest-Spuren dieses Workflows (die zweite faehrt der adr-immutable-Job am gepinnten
+  # Bild, Kopf-Kommentar oben), kein docker-loses Glied.
   # Die Vorlauf-Wächter-/Doku-Zahn-Stufen über den emittierten d-check.mk-Zielen
   # (doc-commits/doc-immutable, docs-check-Zähne) sind es nicht mehr: ihre Rezept-Auswahl
   # $(DCHECK_RUN) faehrt den Carrier aus make dcheck-fetch, der docker-Lauf bleibt Rueffall.
@@ -144,6 +149,8 @@ jobs:
           echo "${RUNNER_TEMP:-/tmp}/ai-harness-ci/bin" >> "$GITHUB_PATH"
       - name: d-check-Carrier ablegen (den Carrier-Pfad sehen die Carrier-gebundenen Stufen)
         run: make dcheck-fetch
+      - name: a-check-Carrier ablegen (den Carrier-Pfad sehen die hexslice-Stufen, make acheck-fetch)
+        run: make acheck-fetch
       - run: make release-warten
       # ADR-0111 Festlegung 2/4: der E2E-Skip-Griff laeuft NUR im push-auf-main-
       # Job — die Umgebung schaltet die Stempel-Konsultation im Rezept an (SKIP

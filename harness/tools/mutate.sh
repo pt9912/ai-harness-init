@@ -2141,10 +2141,13 @@ main() {
   # Exit-Klasse wie der Inventar-Check oben): die Werkzeug-Abwesenheit ist benannt,
   # nicht still. Grenze: smoke ist seit slice-smoke-und-full-smoke-ohne-docker aus
   # dieser Liste raus — sein Rezept faehrt host-native (Traeger aus `make host-bin`,
-  # print-mk und docs-check am d-check-Carrier). full-smoke bleibt: seine hexslice-/
-  # hexagonal-Bootstraps holen a-check --print-mk ohne Host-Carrier-Fassung, und die
-  # nicht-Go-Code-Gates des Mono-Repos fahren Docker-Builds; bis ein Folgeslice diese
-  # Restmenge traegt, gilt der Abbruch.
+  # print-mk und docs-check am d-check-Carrier). full-smoke bleibt: seine Code-Gate-
+  # Stufen des Mono-Repos fahren Docker-Builds (die Inventar-Ableitung der Emission
+  # liefert je Sprach-Skelett nil) — der hexslice-Trakt traegt inzwischen den
+  # a-check-Carrier (A_CHECK_CARRIER, slice-full-smoke-gates-echt-gruen), aber die
+  # Entlassung aus dieser Liste haengt an der GANZEN Restmenge: brach der Gruen-Vorlauf
+  # nur an einer Stelle weiter an einem Docker-Aussetzer, liese sich dessen Ursache
+  # als Test-Fehlschlag. Bis ein Folgeslice diese Restmenge traegt, gilt der Abbruch.
   local daemons=" " mode_w docker_ist="nicht erreichbar (docker info schlug fehl)"
   for mode_w in $used_modes; do
     case "$mode_w" in
@@ -2161,8 +2164,8 @@ main() {
     fi
     if [ -n "$docker_ist" ]; then
       echo "mutate: ABBRUCH — Umgebungs-Befund: docker · Soll: erreichbarer Docker-Daemon · Ist: $docker_ist." >&2
-      echo "  Die Fall-Modi:${daemons% } bootstrappen tmp-Repos an Docker-bundenen Stufen (a-check" >&2
-      echo "  --print-mk ohne Host-Carrier, Docker-Builds der nicht-Go-Gates); der Abbruch liegt vor der" >&2
+      echo "  Die Fall-Modi:${daemons% } bootstrappen tmp-Repos an Docker-bundenen Stufen (Docker-Builds" >&2
+      echo "  der Code-Gates des Mono-Repos); der Abbruch liegt vor der" >&2
       echo "  ersten Isolationskopie und ist der Umgebungs-Klasse zugeordnet (Exit 4), nicht einem Fall." >&2
       exit 4
     fi
