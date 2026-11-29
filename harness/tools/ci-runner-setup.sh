@@ -228,7 +228,7 @@ fi
 
 # java: apt-Zug mit dem sudo_aufruf-Formzug oben (GRENZE JVM im Skriptkopf).
 JVM_SOLL=21
-jvm_ist="$(java -version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
 jvm_ist_major="${jvm_ist%%.*}"
 if [ "${jvm_ist_major:-0}" -ge "$JVM_SOLL" ]; then
 	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "am PATH — OK"
@@ -256,7 +256,7 @@ else
 	fi
 	PATH="$jvm21_bin:$PATH"
 	export PATH
-	jvm_ist="$(java -version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
 	if [ -z "$jvm_ist" ] || [ "${jvm_ist%%.*}" -lt "$JVM_SOLL" ]; then
 		echo "ci-runner-setup: java traegt nach dem Install keine JVM $JVM_SOLL (Ist: ${jvm_ist:-fehlt})" >&2
 		exit 2
