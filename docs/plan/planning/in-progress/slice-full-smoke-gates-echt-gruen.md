@@ -63,18 +63,37 @@ Die vier Rest-Klassen, je eine Stufe-Gruppe des `full-smoke`-Skripts:
       Docker-Daemon **vollgrün** (Exit 0) — die vier Stufen-Gruppen 1a–1d
       tragen je einen host-nativen Träger, die Stufen-Deklarationen bleiben
       unverändert.
+      **Gegenstand:** geteilt — 1a, 1b und LP1-Teil 1c über die Kennung dieses
+      Slices geliefert (§4 Rückführungen 2026-11-28/29; CI 3× vollgrün je
+      96476565); LP1-Teil 1d ist
+      [übernommen von slice-sprach-gates-host-wege-v1](../next/slice-sprach-gates-host-wege-v1.md)
+      (§7).
 - [ ] **Liefer-Punkt 2:** ein `# verify: full-smoke`-Fall färbt docker-los
       (Treiber-Lauf mit Befund am Fall-Ausgang, nicht mehr an der
       Daemon-Vorbedingung; die Vorbedingung entlässt die
       full-smoke-Spur des Treibers, wenn die Restmenge trägt).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
-      (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang.
-- [ ] Die drei Paarungen sind von der nächsten Welle-Closure geprüft.
+      **Gegenstand:** übernommen von
+      [slice-sprach-gates-host-wege-v1](../next/slice-sprach-gates-host-wege-v1.md)
+      (LP2; §7).
+- [ ] `make gates` grün. *(Gegenstand: offen — der Gate-Lauf auf dem
+      Closure-Stand liegt im Hauptkontext; letzter grüner Stempel je
+      ad306c3a, CI 3× vollgrün je 96476565.)*
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8)
+      (`docs/reviews/2026-11-29-slice-full-smoke-gates-echt-gruen.md`; je HIGH
+      je Nachzug 390bff5d/ad306c3a, F-3 je a3dd333a/588494cc).
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist —
+      e2e-Abdeckung-Regenerat, acheck-fetch-Sensor-Zelle,
+      harness-README-Zelle, ci.yml-Kommentar-Naht.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — Belege je
+      Vorgang, kein Zähler gesetzt; der Zeiger in
+      BEO-ALL/docker-aussetzer-im-vorlauf-wird-als-falscher-grund-gemeldet/state.md
+      auf den Nachfolger gezogen.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (§6 je Ausgang notiert).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind von der
+      nächsten Welle-Closure geprüft — der Nachzug nach dem Move trägt sie
+      je Ablage (§7).
 
 ## 3. Plan (vor Code)
 
@@ -174,17 +193,75 @@ Verifikations-Bericht. Closure-Notiz mit Lerneintrag.
   die Tool-Ebene des Pins, die Profil-Prüfung die Repo-Dockerfile-Ebene** —
   die zwei Formen drifteten in der Vorbestand-Klasse
   `TestGoProfile_PinsMatchRepo` (1.27.3 generiert vs 1.27.4 im
-  Repo-Dockerfile). **Ausgang:** bei Closure entscheiden — eigener
-  Mikroposten (Pin-Derivation an der Tool-Ebene binden) oder die Lücke am
-  Ort benennen; kein stiller Bestand.
+  Repo-Dockerfile). **Ausgang:** entfallen — die zwei Formen sind gekoppelt,
+  die Kopplung trägt der Vorbestand, kein Mikroposten anfiel: der
+  `SKEL_GO_VERSION`-Knopf (cmd) fädelt über `TestGenerate_GoVersionThreaded`
+  ins Skelett (`ARG GO_VERSION` exakt, go.mod je major.minor), und
+  `TestGoProfile_PinsMatchRepo` hält die Kopplung je Dockerfile-ARG/go.mod
+  an den kanonischen Repo-Pin (`GO_VERSION ?= 1.27.4`) — jede Richtung liefe
+  rot. Die Lücke ist damit am Ort benannt, kein stiller Bestand
+  (`internal/gen/gen_test.go`).
 - **Die 63 `full-smoke`-Fälle der Mutations-Anlage laufen erst nach der
-  Entlassung** — **Ausgang:** dieselbe Vorbedingungs-Form wie die
-  smoke-Spur ([`slice-mutate-treiber-host-modi`](../done/slice-mutate-treiber-host-modi.md));
-  bis dahin benennt der Treiber die Ursache, nicht einen Fall-Ausgang.
+  Entlassung** — **Ausgang:** eingetreten — die Vorbedingungs-Entlassung der
+  `full-smoke`-Spur ist Teil von
+  [slice-sprach-gates-host-wege-v1](../next/slice-sprach-gates-host-wege-v1.md)
+  (LP2, §7); bis dahin bleibt dieselbe Vorbedingungs-Form wie die smoke-Spur
+  ([`slice-mutate-treiber-host-modi`](../done/slice-mutate-treiber-host-modi.md))
+  und benennt die Ursache, nicht einen Fall-Ausgang.
 
 ## 7. Closure-Notiz
 
-- *(wird bei dessen Closure gefüllt)*
+**Gegenstand:** geteilt — die Stufen-Gruppen 1a, 1b und LP1-Teil 1c (der
+a-check-Host-Carrier je Emit: `DocPrintMK`/`ArchPrintMK`-Tore, `make
+acheck-fetch` je Pin, carrier-wählende Arch-Gate-Rezepte, Fall 847 je
+Mono-Repo-Fassung, ci.yml-Naht) über die Kennung dieses Slices geliefert;
+LP1-Teil 1d (die Docker-Builds der Code-Gates des Mono-Repos — fünf
+Sprach-Toolchain-Wegs) und LP2 (die Entlassung der `full-smoke`-Spur der
+Mutate-Anlage) sind
+[übernommen von slice-sprach-gates-host-wege-v1](../next/slice-sprach-gates-host-wege-v1.md)
+(§4-Rückführung 2026-11-29 §*Schnitt des Folge-Slices*; Zustand 2026-11-29 je
+§4). Offene §2-Items in der Gegenstand-Form: Liefer-Punkt 1 (Teil 1d),
+Liefer-Punkt 2 (LP2), `make gates` grün — der Gate-Lauf auf dem Closure-Stand
+liegt im Hauptkontext (letzte grüne Stempel-Kette je ad306c3a; CI 3×
+vollgrün je 96476565). Die drei Paarungen (Anker · Folge-Slice · Register)
+laufen im Nachzug nach dem `git mv` nach `done/` (Rolle Planner).
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Das Beobachtungs-Register (vorhandene `BEO-<KUERZEL>/<slug>` **zitieren**
+statt neu formulieren — sonst zählt das Register zwei Namen getrennt) ·
+`grundlagen-traceability.md` §Herkunfts-Anker für Steering-Loop-Regeln.
+
+**Lerneintrag** (Steering Loop, Modul 5 — Form: gezählt am Beobachtungs-Register,
+Verkörperung steht unter der 3×-Schwelle, kein `liegt in`-Feld): die
+Finding-Klassen des Reviews 2026-11-29 sind an bestehenden BEO-Einträgen
+gezählt, nichts neu benannt —
+
+- F-1 (HIGH), Klasse *Carrier-Default ohne Existenz-Rückfall — das Rezept
+  fragt die Variable, nicht die Ablage*: gezählt unter
+  [`BEO-ALL/bootstrap-braucht-den-carrier-von-aussen`](../observations/BEO-ALL/bootstrap-braucht-den-carrier-von-aussen/state.md)
+  (Belege 1 → 2).
+- F-2 (HIGH), Klasse *Kommentar- und Doku-Zusage über ein Verhalten, das der
+  Code nicht hält*: gezählt unter
+  [`BEO-ALL/zusage-im-doc-kommentar-ohne-zahn-fuer-eine-haelfte-der-regel`](../observations/BEO-ALL/zusage-im-doc-kommentar-ohne-zahn-fuer-eine-haelfte-der-regel/state.md)
+  (Belege 10 → 11).
+- F-3 (LOW), Klasse *Mutations-Fall-Nummer doppelt vergeben*: **benannt,
+  nicht gezählt** — kein Eintrag des Registers trägt sie und neu benannt
+  wird hier ausgeschlossen; die Behebung (die zwei Rest-Fälle tragen die
+  freien Nummern 845/846 je ac7129da) trägt der Bestand.
+- F-4 (INFO), Klasse *Beleg-Marker misst Quell-Form der Rezept-Zeile, nicht
+  den ausgeführten Rezept-Zweig*: **Übergabe** an
+  [slice-sprach-gates-host-wege-v1](../next/slice-sprach-gates-host-wege-v1.md)
+  (Liefer-Punkt 3 deren §2, Risiko §6) — der Marker liegt auf dem Weg, den
+  jede 1d-Lösung durchlaufen muss.
+
+**Register:** Belege je Vorgang ergänzt (obige zwei; „Ein Vorgang zählt
+einmal" je Finding-Klasse je Eintrag), kein Zähler gesetzt; ein anfielender
+Zeiger-Zug in
+[`BEO-ALL/docker-aussetzer-im-vorlauf-wird-als-falscher-grund-gemeldet/state.md`](../observations/BEO-ALL/docker-aussetzer-im-vorlauf-wird-als-falscher-grund-gemeldet/state.md) —
+die Entlassung deckt Archiv-Leseprobe und hexslice-Trakt (a-check-Carrier)
+ab, der Rest der daemon-gebundenen Stufen geht an den Folge-Slice; kein
+3×-Übertritt (Stand 3×, verkörpert, unverändert).
+
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
