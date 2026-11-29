@@ -1090,13 +1090,35 @@ GATE_CHECKS += lint-{{MODULE}} build-{{MODULE}} test-{{MODULE}}
 // ihre Skelett-Gates stehen nicht am Host-Weg, sie bekommen deshalb keine Zeile hier
 // (Rueckfuehrungs-Abgrenzung slice-emittierte-gates-host-pfad §4/§6).
 func InventoryRows(lang, version string) []string {
-	if lang != "go" {
-		return nil
+	switch lang {
+	case "go":
+		return []string{
+			"go|exakt|pflicht|abgeleitet:" + version + "|Toolchain der Go-Gates am Host (go test/lint/build, harness/mk/<modul>.mk)|Soll abgeleitet von der Pin-Stelle GO_VERSION im Go-Code-Gate-Fragment; der Paarungs-Waechter haelt die Zeile gegen die Stelle (internal/gen/inventory_rows_test.go) — bei einer Pin-Veraenderung faerbt er die Emission rot, bevor der Check still ein altes Soll tragt",
+			"golangci-lint|exakt|pflicht|abgeleitet:" + strings.TrimPrefix(golangciVersion, "v") + "|Go-Lint der docker-losen Go-Gates (golangci-lint run am Host)|Soll abgeleitet von der Pin-Stelle GOLANGCI_LINT_VERSION im Go-Code-Gate-Fragment (Paarungs-Waechter wie die go-Zeile) mit gestrichenem Tag-Praefix v — die exakte Pruefform vergleicht die Version-Ausgabe des Werkzeugs, und die traegt den Tag-Wert ohne Praefix; die Parity zur Lab-Fassung haelt der Abgleich am Inventar (inventory_rows_test.go), die Version-Zeile im Ziel selbst der reale Lauf. Die Anwesenheit ist die reine PATH-Probe — die Besorgung des Werkzeugs traegt die Umgebung, der Check belegt sie",
+		}
+	case "cpp":
+		return []string{
+			"cmake|Anwesenheit|pflicht|manifest:anwesend|C++-Gates am Host (ctest/cmake-build, harness/mk/cpp.mk)|Die Anwesenheit ist die reine PATH-Probe; der Pin CXX_VERSION im Fragment legt die opt-in Image-Form fest, keine Fassung der Host-Toolchain — der Paarungs-Waechter haelt Zeile und Pin-Stelle zusammen (internal/gen/inventory_rows_test.go), die Besorgung des Werkzeugs traegt die Umgebung (ci-runner-setup am Runner)",
+			"clang-tidy|Anwesenheit|pflicht|manifest:anwesend|C++-Lint am Host (harness/mk/cpp.mk)|Anwesenheits-Form wie die cmake-Zeile — der Pin legt die opt-in Image-Form fest; die Fassung des Werkzeugs am Host traegt die Umgebung, keine zweite Soll-Stelle",
+		}
+	case "kotlin", "java":
+		return []string{
+			"java|Anwesenheit|pflicht|manifest:anwesend|JVM-Gates am Host (gradle-Laeufe, harness/mk/kotlin.mk, harness/mk/java.mk)|Anwesenheits-Form: der Pin GRADLE_TAG/JAVA_GRADLE_TAG der Fragmente legt die opt-in Image-Form fest, keine Fassung der Host-Toolchain — der Paarungs-Waechter haelt Zeile und Pin-Stelle zusammen, die Besorgung traegt die Umgebung (ci-runner-setup am Runner)",
+			"gradle|Anwesenheit|pflicht|manifest:anwesend|JVM-Gates am Host (gradle test/detekt/checkstyle/assemble, harness/mk/kotlin.mk, harness/mk/java.mk)|Anwesenheits-Form wie die java-Zeile — der Pin legt die opt-in Image-Form fest; die Version des PATH-Werkzeugs traegt die Umgebung, keine zweite Soll-Stelle",
+		}
+	case "python":
+		return []string{
+			"python3|Anwesenheit|pflicht|manifest:anwesend|Python-Gates am Host (tests, Syntaxpruefung, harness/mk/python.mk)|Anwesenheits-Form: der Pin PYTHON_TAG im Fragment legt die opt-in Image-Form fest, keine Fassung der Host-Toolchain — der Paarungs-Waechter haelt Zeile und Pin-Stelle zusammen, die Besorgung traegt die Umgebung (ci-runner-setup am Runner)",
+			"ruff|Anwesenheit|pflicht|manifest:anwesend|Python-Lint am Host (harness/mk/python.mk)|Anwesenheits-Form wie die python3-Zeile — die Version der pip-Werkzeuge traegt die Umgebung des Ziels (requirements-dev.txt des Skeletts), keine zweite Soll-Stelle im Inventar",
+			"mypy|Anwesenheit|pflicht|manifest:anwesend|Python-Lint am Host (harness/mk/python.mk)|Anwesenheits-Form wie die ruff-Zeile",
+			"pytest|Anwesenheit|pflicht|manifest:anwesend|Python-Tests am Host (harness/mk/python.mk)|Anwesenheits-Form wie die ruff-Zeile",
+		}
+	case "csharp":
+		return []string{
+			"dotnet|Anwesenheit|pflicht|manifest:anwesend|C#-Gates am Host (dotnet test/format/build, harness/mk/csharp.mk)|Die Anwesenheit ist die reine PATH-Probe; der Pin DOTNET_TAG im Fragment legt die opt-in Image-Form fest — der Paarungs-Waechter haelt Zeile und Pin-Stelle zusammen, die Besorgung des SDKs traegt die Umgebung; die SDK-Fassung am Host muss die ToolForm des Skeletts tragen koennen (TargetFramework)",
+		}
 	}
-	return []string{
-		"go|exakt|pflicht|abgeleitet:" + version + "|Toolchain der Go-Gates am Host (go test/lint/build, harness/mk/<modul>.mk)|Soll abgeleitet von der Pin-Stelle GO_VERSION im Go-Code-Gate-Fragment; der Paarungs-Waechter haelt die Zeile gegen die Stelle (internal/gen/inventory_rows_test.go) — bei einer Pin-Veraenderung faerbt er die Emission rot, bevor der Check still ein altes Soll tragt",
-		"golangci-lint|exakt|pflicht|abgeleitet:" + strings.TrimPrefix(golangciVersion, "v") + "|Go-Lint der docker-losen Go-Gates (golangci-lint run am Host)|Soll abgeleitet von der Pin-Stelle GOLANGCI_LINT_VERSION im Go-Code-Gate-Fragment (Paarungs-Waechter wie die go-Zeile) mit gestrichenem Tag-Praefix v — die exakte Pruefform vergleicht die Version-Ausgabe des Werkzeugs, und die traegt den Tag-Wert ohne Praefix; die Parity zur Lab-Fassung haelt der Abgleich am Inventar (inventory_rows_test.go), die Version-Zeile im Ziel selbst der reale Lauf. Die Anwesenheit ist die reine PATH-Probe — die Besorgung des Werkzeugs traegt die Umgebung, der Check belegt sie",
-	}
+	return nil
 }
 
 // goGolangci — kuratiert reiche Config: die volle Linter-Enable-Liste unseres
