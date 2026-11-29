@@ -617,11 +617,11 @@ fi
 # Der A-CHECK-CARRIER — dasselbe Muster fuer das zweite Tor der Emission: die
 # a-check-Binary ist ein eigenes Werkzeug mit eigenem Pin (A_CHECK_IMAGE/
 # A_CHECK_DIGEST, make acheck-fetch), darum eine zweite Umgebung statt eines
-# Export-Namens. Die hexslice-Stufen unten haengen ihn an ihre Bootstrap-Aufrufe,
-# ihre Arch-Gate-Zaehne und an die make-gates-Zuege der Stufen, deren Zielen
-# a-check-Formen traegt — die Umgebungs-Auswahl der emittierten a-check.mk-Ziele
-# liest ihn aus dem make-Zug, nicht selbst; LEER laesst den Docker-Rueckfall
-# (opt-in Weg, ADR-0109).
+# Export-Namens. Die make-gates-Zuege der Mono-Repo-Stufen tragen beide
+# Carrier-Umgebungen je Zug — ein Zielt, dem ein hexslice/hexagonal-Modul vererbt
+# wurde, faehrt dessen Arch-Form in jedem spaeteren gates-Gang; die
+# Umgebungs-Auswahl der emittierten a-check.mk-Ziele liest ihn aus dem make-Zug,
+# nicht selbst; LEER laesst den Docker-Rueckfall (opt-in Weg, ADR-0109).
 acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
 	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
@@ -2943,7 +2943,7 @@ cpp_rc=0
 # Progress, der ohne Output-Sync die make-Recipe-Echo-Zeilen ANDERER Targets zerhackt
 # (der Marker-Grep unten faende die Recipe-Zeile dann nicht). -Otarget puffert je Target
 # und gibt sie zusammenhaengend aus — semantik-neutral, nur die Ausgabe-Reihenfolge.
-cpp_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cpp_rc=$?
+cpp_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cpp_rc=$?
 printf '%s\n' "$cpp_out"
 if [ "$cpp_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang cpp ist NICHT Exit 0 (C++-Gate kaputt, slice-039)." >&2
@@ -2985,7 +2985,7 @@ for rel in apps/kt/settings.gradle.kts apps/kt/build.gradle.kts apps/kt/Dockerfi
 	fi
 done
 kt_rc=0
-kt_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || kt_rc=$?
+kt_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || kt_rc=$?
 printf '%s\n' "$kt_out"
 if [ "$kt_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang kotlin ist NICHT Exit 0 (Kotlin-Gate kaputt)." >&2
@@ -3032,7 +3032,7 @@ for rel in apps/java/settings.gradle.kts apps/java/build.gradle.kts apps/java/Do
 	fi
 done
 java_rc=0
-java_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || java_rc=$?
+java_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || java_rc=$?
 printf '%s\n' "$java_out"
 if [ "$java_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang java ist NICHT Exit 0 (Java-Gate kaputt)." >&2
@@ -3122,7 +3122,7 @@ for rel in apps/python/pyproject.toml apps/python/requirements-dev.txt apps/pyth
 	fi
 done
 python_rc=0
-python_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || python_rc=$?
+python_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || python_rc=$?
 printf '%s\n' "$python_out"
 if [ "$python_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang python ist NICHT Exit 0 (Python-Gate kaputt)." >&2
@@ -3317,7 +3317,7 @@ for rel in apps/csharp/app.sln apps/csharp/Directory.Build.props apps/csharp/.ed
 	fi
 done
 csharp_rc=0
-csharp_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || csharp_rc=$?
+csharp_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || csharp_rc=$?
 printf '%s\n' "$csharp_out"
 if [ "$csharp_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang csharp ist NICHT Exit 0 (C#-Gate kaputt)." >&2
@@ -3703,7 +3703,7 @@ if [ -e "$tmprepo_doc/apps/onion/CMakeLists.txt" ]; then
 	exit 1
 fi
 hex_rc=0
-hex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || hex_rc=$?
+hex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || hex_rc=$?
 printf '%s\n' "$hex_out"
 if [ "$hex_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang --arch hexslice ist NICHT Exit 0 (hexSlice-Code uebersetzt/lintet nicht, slice-045b)." >&2
@@ -3810,7 +3810,7 @@ for rel in apps/cpphex/src/hexagon/domain/example/greeting.hpp \
 	fi
 done
 cpphex_rc=0
-cpphex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cpphex_rc=$?
+cpphex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || cpphex_rc=$?
 printf '%s\n' "$cpphex_out"
 if [ "$cpphex_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang cpp --arch hexslice ist NICHT Exit 0 (C++-hexSlice uebersetzt/lintet nicht, slice-053)." >&2
@@ -3932,7 +3932,7 @@ for rel in apps/kthex/src/main/kotlin/app/hexagon/domain/example/Greeting.kt \
 	fi
 done
 kthex_rc=0
-kthex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || kthex_rc=$?
+kthex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || kthex_rc=$?
 printf '%s\n' "$kthex_out"
 if [ "$kthex_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang kotlin --arch hexslice ist NICHT Exit 0 (Kotlin-hexSlice-Gate kaputt)." >&2
@@ -4001,7 +4001,7 @@ for rel in apps/javahexslice/src/main/java/app/hexagon/domain/example/Greeting.j
 	fi
 done
 jvhex_rc=0
-jvhex_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || jvhex_rc=$?
+jvhex_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || jvhex_rc=$?
 printf '%s\n' "$jvhex_out"
 if [ "$jvhex_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates nach add-lang java --arch hexslice ist NICHT Exit 0 (Java-hexSlice-Gate kaputt)." >&2
@@ -4261,7 +4261,7 @@ for rel in apps/hex2/.a-check.yml harness/mk/arch-apps-hex2.mk; do
 	fi
 done
 two_rc=0
-two_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || two_rc=$?
+two_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || two_rc=$?
 if [ "$two_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates mit ZWEI hexSlice-Modulen ist NICHT Exit 0 (doppelter include? slice-046/Review F-2). rc=$two_rc" >&2
 	printf '%s\n' "$two_out" >&2
@@ -4331,7 +4331,7 @@ if [ -e "$tmprepo_doc/apps/cpphexagonal/CMakeLists.txt" ]; then
 	exit 1
 fi
 hexagonal_rc=0
-hexagonal_out="$( DCHECK_CARRIER="$dcheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || hexagonal_rc=$?
+hexagonal_out="$( DCHECK_CARRIER="$dcheck_carrier" A_CHECK_CARRIER="$acheck_carrier" make "${MAKE_JFLAGS[@]}" -C "$tmprepo_doc" gates 2>&1 )" || hexagonal_rc=$?
 if [ "$hexagonal_rc" -ne 0 ]; then
 	echo "full-smoke: FEHLER — make gates mit dem hexagonalen Modul ist NICHT Exit 0 (Schichten-Code uebersetzt/lintet nicht, slice-058)." >&2
 	printf '%s\n' "$hexagonal_out" >&2
