@@ -33,7 +33,9 @@ Absatz „Schärft"); die Form-Zusagen leben an
 [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) und den
 genannten ADRs.
 
-**Verantwortlich:** — (gesetzt am Übergang `next` → `in-progress`).
+**Verantwortlich:** pt9912 (Zweig `slice-mutations-vorlauf-split-v1`) —
+Implementer-Lauf im eigenen Arbeitsbaum (`git worktree` neben dem Repo,
+Modul 5 §Lifecycle als State Machine).
 
 **Autor:** pt9912 (Rolle Planner). **Datum:** 2026-11-29.
 
