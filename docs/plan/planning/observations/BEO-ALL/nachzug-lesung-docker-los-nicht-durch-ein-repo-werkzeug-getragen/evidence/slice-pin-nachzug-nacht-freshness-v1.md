@@ -1,6 +1,6 @@
 **Vorgang:** slice-pin-nachzug-nacht-freshness-v1
 **Fund:** LP2 formulierte den Digest-Nachzug als „anonymer OCI-Zug docker-los" (Plan §1,
-je [ADR-0109](../../../../../docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)); das
+je [ADR-0109](../../../../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)); das
 einzige Repo-Werkzeug für dieselbe Lesung (`harness/tools/digest-freshness.sh`,
 `make freshness-digest`) löst über `docker buildx imagetools inspect` — docker-getrieben.
 Der Review trägt den Befund als F-1 (INFO), der Verifier bestätigt ihn als Form-Befund

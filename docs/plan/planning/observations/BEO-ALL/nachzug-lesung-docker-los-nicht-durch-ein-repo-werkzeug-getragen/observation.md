@@ -3,9 +3,9 @@
 **Sub-Area:** `harness/tools/` (Registry-Lesung) · `docs/plan/planning/` (Zug-Form in Plan-Text)
 
 Eine Zusage über einen Registry-Nachzug benennt als Weg die docker-lose anonyme Lesung
-(Pflicht-Weg, [ADR-0109](../../../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)),
+(Pflicht-Weg, [ADR-0109](../../../../../../docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)),
 das einzige Repo-Werkzeug für denselben Zug löst docker-getrieben. Zwei Wege, zwei
-Beleg-Klassen für denselben Zug ([`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit)).
+Beleg-Klassen für denselben Zug ([`LH-QA-02`](../../../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit)).
 Die Fehlerrichtung ist *die Weg-Form im Plan ist weiter als der getragene Weg*: Wer den
 Plan liest, hält eine docker-lose Wiederholung des Zugs für getragen; die funktional
 gleichwertige Lesung über eine handschriftliche curl-Kette (Token + Manifest-GET) ist kein
