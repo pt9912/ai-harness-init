@@ -628,7 +628,6 @@ acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
 	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
 fi
-export A_CHECK_CARRIER="$acheck_carrier"
 acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
 	acheck_carrier="$HIER/../../.harness/state/bin/a-check"

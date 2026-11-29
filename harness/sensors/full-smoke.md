@@ -13,8 +13,11 @@ die Stufen über den emittierten `d-check.mk`-Zielen (Vorlauf-Wächter/Zahn-Läu
 `doc-commits`/`doc-immutable` und die `docs-check`-Zähne) fahren über die Rezept-Auswahl
 `$(DCHECK_RUN)` des emittierten Fragmentes am Carrier, wenn die Ablage liegt, sonst bleibt
 der docker-Lauf der Rückfall am opt-in Weg; die Archiv-Leseprobe liest am Host durch das
-Traeger-Unterkommando `archive-lesen`; die daemon-gebundenen Rest-Stufen (hexslice-/hexagonal-Bootstrap,
-Netz-Pull ggf.) trägt
+Traeger-Unterkommando `archive-lesen`; die Sprach-Toolchain- und Arch-Stufen
+(hexslice-/hexagonal-Bootstrap und -Zähne, das tool-generierte `a-check.mk` des Modul-Roots)
+fahren je Ablage-Auswahl am Carrier (A_CHECK_CARRIER/DCHECK_CARRIER) · seit
+[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md)
+— volle Stufen ohne Docker-Daemon; Netz-Pull ggf. trägt
 [`slice-full-smoke-gates-echt-gruen`](../../docs/plan/planning/done/slice-full-smoke-gates-echt-gruen.md)
 — nicht in `make gates`; gehört an DoD-Verify/CI/Wellen-Closure.
 

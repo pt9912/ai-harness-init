@@ -320,18 +320,15 @@ smoke-host: ## Wie smoke — Träger fuer die HOST-Plattform (host-bin, docker-l
 
 # Bootstrappt ein tmp-Repo und faehrt dort den zusammengefuehrten `make gates`
 # (emittierte Gates in einem Lauf, MR-010) — der Happy-Path aus Nutzersicht
-# (LH-FA-01). Eingang docker-los (Traeger aus `host-bin`); die doc-only/go-Stufen
-# des Laufs fahren am Carrier (d-check, ADR-0109); die Stufen ueber dem
-# emittierten d-check.mk fahren ueber dessen Rezept-Auswahl $(DCHECK_RUN), und
-# die Archiv-Leseprobe liest am Host durch das Traeger-Unterkommando
-# archive-lesen. Daemon-gebundene Rest-Stufen, am daemon-losen Host die
-# Abbruch-Punkte: die Docker-Builds der Code-Gates des Mono-Repos und das
-# tool-generierte a-check.mk des Modul-Roots (die Inventar-Ableitung der Emission
-# liefert je Sprach-Skelett nil); der hexslice-Trakt (Bootstraps, Arch-Gate-Zaehne)
-# faehrt am a-check-Carrier (`make acheck-fetch`, A_CHECK_CARRIER). Die weiter
-# gates-Laeufe des Mono-Repos sind CARRIER-gebunden (docs-check-host, fail-closed
-# ohne Ablage), nicht daemon-gebunden. Netz-Pull ggf., deshalb NICHT in gates (LH-QA-01).
-full-smoke: ## Voll-E2E: Bootstrap in tmp-Repo -> dort make gates out-of-the-box gruen (Träger docker-los, Rest am Daemon, ADR-0109) — NICHT in gates
+# (LH-FA-01). Eingang docker-los (Traeger aus `host-bin`); der Lauf faehrt volle
+# Stufen ohne Daemon: die doc-only/go-Stufen fahren am d-check-Carrier (ADR-0109),
+# die Rezept-Auswahl $(DCHECK_RUN) der emittierten d-check.mk und die Ablage-Auswahl
+# der tool-generierten a-check.mk des Modul-Roots waehlen je Ablage — der docker-Lauf
+# bleibt der Rueffall am opt-in Weg; die Archiv-Leseprobe liest am Host durch das
+# Traeger-Unterkommando archive-lesen; die Sprach-Toolchain-Stufen der
+# Mono-Repo-Module fahren je Inventar-Soll am PATH-Werkzeug. Netz-Pull ggf.,
+# deshalb NICHT in gates (LH-QA-01).
+full-smoke: ## Voll-E2E: Bootstrap in tmp-Repo -> dort make gates out-of-the-box gruen (vollstaendig, ohne Docker-Daemon, ADR-0109) — NICHT in gates
 	@GO_VERSION='$(GO_VERSION)' bash harness/tools/full-smoke.sh
 
 # Der Träger kommt fuer den HOST gebaut aus `host-bin` — dasselbe wie `full-smoke`; die
