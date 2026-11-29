@@ -21,8 +21,8 @@
 # ROT FARBENDE MUTATIONEN (AGENTS.md §3.6, die Anlage je Fall misst die sed-Muster
 # gegen den Quell-Bestand, MR-071; Anker am Commit, MR-090):
 #   - der Satzerzeuger rechnet die Key-Klasse in die eigene Menge →
-#     test/mutations/848-mutate-keys-menge-stempelausschluss.sh (Anlagen-Ausschluss);
-#   - der Schreiber entzieht aus BEFUND nicht → 849-stamp-keys-befund-entzug;
+#     test/mutations/853-mutate-keys-menge-stempelausschluss.sh (Anlagen-Ausschluss);
+#   - der Schreiber entzieht aus BEFUND nicht → 854-stamp-keys-befund-entzug;
 #   - der Konsum liest eine falsche fall-Zeile und skippt →
 #     850-mutate-konsum-unformal-stempel-still-weg;
 #   - der Konsum skippt narrow_sensor → 851-mutate-konsum-narrow-sensor-skip;

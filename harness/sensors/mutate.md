@@ -491,8 +491,8 @@ den Baum nach der Frisch-Rechnung deckt: `test`, `test-go` und `test-bats` lesen
 Prüfgegenstand driftet, je-Check-Key fehlt oder driftet, Satzerzeuger bricht — oder der Fall
 trägt `narrow_sensor` (kein baum-abgeleiteter Schlüssel seiner Klasse, er skippt nichts) — der
 Fall fährt immer. Wächter: `test/mutate-keys.bats` (hermetisch über `--wurzel`-Fixtures und
-Fall-Anlagen) und die Mutations-Fälle `848-mutate-keys-menge-stempelausschluss`,
-`849-stamp-keys-befund-entzug`, `850-mutate-konsum-unformal-stempel-still-weg`,
+Fall-Anlagen) und die Mutations-Fälle `853-mutate-keys-menge-stempelausschluss`,
+`854-stamp-keys-befund-entzug`, `850-mutate-konsum-unformal-stempel-still-weg`,
 `851-mutate-konsum-narrow-sensor-skip`, `852-mutate-rot-key-gitignore-ausnahme` (Anlage nach
 [`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)).
 Die Nacht-Verdrahtung belegt der reale Nacht-Lauf, nicht ein lokaler Wächter;
