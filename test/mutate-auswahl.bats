@@ -323,7 +323,12 @@ WORKFLOW_MB=".github/workflows/mutate-branch.yml"
 # Zusage. Diese Wache faehrt DIESELBE Fallmenge wie die fruehere Einlese-Form — hier
 # als Referenz daneben — an einem Pfad-Satz der Groesse des Vorgangs-Befunds (99
 # geaenderte Pfade; drei haengende Laeufe der Einlese-Form je ueber 400 s, Exit 124 je
-# Wache). Gemessen wird die Menge, nicht die Wanduhr.
+# Wache). Gemessen wird die Menge, nicht die Wanduhr. Grenze: die Referenz ist ein
+# NACHBAU der Einlese-Form (ref.sh unten), kein Lesen des realen Vorgaenger-Stands
+# (Pin `git show e0d0216d:harness/tools/mutate-auswahl.sh`) — das bats-Image fuehrt
+# weder git noch make, die Kopie am Pin ist dort nicht lesbar. Driftet der Nachbau
+# gegen den Pin, bleibt die Wache gruen — ein Waeachter der Byte-Gleichheit gegen
+# den Pin existiert nicht.
 @test "auswahl: die diff-geleitete Menge ist die der Einlese-Form ueber 99 geaenderten Pfaden" {
   local i
   for i in $(seq 1 40); do
@@ -338,6 +343,7 @@ WORKFLOW_MB=".github/workflows/mutate-branch.yml"
   cat >"$BATS_TEST_TMPDIR/ref.sh" <<'REF'
 #!/usr/bin/env bash
 # Die Einlese-Form der frueheren Fassung von faelle_ueber — Referenz dieser Wache.
+# NACHBAU, kein Lesen am Pin (bats-Image ohne git); Grenze steht am Test-Kopf oben.
 source "$TOOL" 2>/dev/null || true
 mapfile -t geaendert
 ref_einlese() {
