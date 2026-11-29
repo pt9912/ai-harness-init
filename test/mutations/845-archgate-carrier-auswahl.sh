@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # files: internal/emit/archgate.go
 # expect: TestArchGateMk_ModuleTargetTraegtCarrierAuswahl
-#         TestArchGate_GoalWaehltAblageOderRueffall
 # verify: test-go
 #
 # ENTZIEHT DIE WILDCARD-LESE an der Rezept-Auswahl: die Auswahl liest statt
@@ -17,4 +16,4 @@
 # MR-071: das Muster trifft die wildcard-Zeile der Auswahl an der realen Quelle
 # dieses Commits.
 set -euo pipefail
-sed -i 's@\$(wildcard \$(A_CHECK_CARRIER))@\$(wildcard \$(A_CHECK_DROPPED))@' internal/emit/archgate.go
+sed -i "s@\$(wildcard \$(A_CHECK_CARRIER))@\$(wildcard \$(A_CHECK_DROPPED))@" internal/emit/archgate.go

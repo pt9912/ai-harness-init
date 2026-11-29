@@ -1,9 +1,11 @@
 package emit_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -196,24 +198,119 @@ func readFileT(t *testing.T, path string) string {
 
 // TestArchGateMk_ModuleTargetTraegtCarrierAuswahl (slice-full-smoke-gates-echt-gruen,
 // ADR-0109): das modul-scoped Arch-Gate-Fragment haengt seine Rezept-Auswahl an
-// A_CHECK_CARRIER — liegt die Ablage (make acheck-fetch) bzw. ist die Umgebung gesetzt,
-// faehrt es die a-check-Binary am Host mit dem Modul-Pfad als Scan-Wurzel; sonst bleibt
-// der docker-Lauf der Rueffall am opt-in Weg. Ohne die Auswahl bliebe der Arch-Gate-Zahn
-// am Daemon, und der hexslice-Trakt des full-smoke brach an ihm.
+// A_CHECK_CARRIER und liest deren VORHANDENSEIN per wildcard (dieselbe Form wie die
+// $(DCHECK_RUN)-Auswahl des d-check-Fragments) — liegt die Ablage (make acheck-fetch)
+// bzw. ist die Umgebung gesetzt, faehrt es die a-check-Binary am Host mit dem
+// Modul-Pfad als Scan-Wurzel; sonst bleibt der docker-Lauf der Rueffall am opt-in Weg.
+// Ohne die Vorhandensein-Lese faehrt der Rueffall-Zweig des `make -j gates`-Zugs des
+// full-smoke (ohne die Carrier-Umgebung) einen Pfad aus, an dem keine Binary liegt.
 func TestArchGateMk_ModuleTargetTraegtCarrierAuswahl(t *testing.T) {
 	scoped := emit.ArchGateMk("apps-hex", "apps/hex")
 	for _, want := range []string{
 		"A_CHECK_CARRIER ?= .harness/state/bin/a-check",
-		`$(if $(A_CHECK_CARRIER),"$(A_CHECK_CARRIER)" "$(CURDIR)/apps/hex"`,
-		`docker run --rm --network none -v "$(CURDIR)/apps/hex":/src:ro $(A_CHECK_IMAGE) /src`,
+		"ifeq ($(wildcard $(A_CHECK_CARRIER)),)",
+		`A_CHECK_RUN = docker run --rm --network none -v "$(CURDIR)/apps/hex":/src:ro $(A_CHECK_IMAGE) /src`,
+		`A_CHECK_RUN = "$(A_CHECK_CARRIER)" "$(CURDIR)/apps/hex"`,
+		"\t$(A_CHECK_RUN)\n",
+		"endif",
 	} {
 		if !strings.Contains(scoped, want) {
 			t.Errorf("scoped Fragment ohne Carrier-Auswahl-Teil %q:\n%s", want, scoped)
 		}
 	}
+	for _, zeile := range strings.Split(scoped, "\n") {
+		if strings.HasPrefix(zeile, "\t") && strings.Contains(zeile, "docker") {
+			t.Errorf("eine Rezept-Zeile faehrt docker direkt statt ueber $(A_CHECK_RUN): %q", zeile)
+		}
+	}
 	root := emit.ArchGateMk("go", ".")
 	if strings.Contains(root, "A_CHECK_CARRIER") {
 		t.Errorf("Root-Fragment traegt die Carrier-Auswahl (dort bleibt das tool-generierte a-check.mk Quelle):\n%s", root)
+	}
+}
+
+// envOhneWaechter filtert A_CHECK_CARRIER aus der Umgebung heraus — der Test setzt
+// jede Carrier-Form selbst, die aeussere Umgebung traegt sie nicht.
+func envOhneWaechter(t *testing.T) []string {
+	t.Helper()
+	var env []string
+	for _, kv := range os.Environ() {
+		if strings.HasPrefix(kv, "A_CHECK_CARRIER=") {
+			continue
+		}
+		env = append(env, kv)
+	}
+	return env
+}
+
+// trockenerZiellauf faehrt make -n ueber das VON ArchGate EMITTIERTE modul-scoped
+// Fragment (nicht einem nachgebauten) im Ziel: die Auswahl-Form liest der expandierte
+// Rezept-Zug. Ein Ablauf mit -n, weil der docker-Rueffall am Pruefzug nicht laufen
+// soll — geprueft wird, WELCHE Form make waehlt.
+func trockenerZiellauf(t *testing.T, dir string, env []string) string {
+	t.Helper()
+	stdout, stderr := &bytes.Buffer{}, &bytes.Buffer{}
+	cmd := exec.Command("make", "-n", "-f", "harness/mk/arch-apps-hex.mk", "a-check-apps-hex")
+	cmd.Dir, cmd.Env, cmd.Stdout, cmd.Stderr = dir, env, stdout, stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("make -n a-check-apps-hex: %v\n%s", err, stderr.String())
+	}
+	return stdout.String()
+}
+
+// TestArchGate_GoalWaehltAblageOderRueffall (ADR-0109): der Ziel-Zug ueber dem
+// EMITTIERENDEN Fragment waehlt die Form am VORHANDENSEIN der Ablage — liegt
+// .harness/state/bin/a-check (oder eine per Umgebung gesetzte Binary), faehrt das
+// Rezept "$(A_CHECK_CARRIER)" mit dem Modul-Pfad; fehlt sie, bleibt der docker-Rueffall
+// am opt-in Weg. Der Rueffall-Zweig ist der Zug, den der gates-Zug eines Ziels mit
+// keinem acheck-fetch-Ablage-Feld faehrt: die Auswahl, nicht die Besorgung, traegt
+// hier die Carrier-Form.
+func TestArchGate_GoalWaehltAblageOderRueffall(t *testing.T) {
+	dir := t.TempDir()
+	if err := emit.ArchGate(context.Background(), dir, "apps/hex", "apps-hex", ".a-check.yml des Moduls",
+		emit.Options{Image: emit.DefaultArchImage, Digest: emit.DefaultArchDigest}, fakePrintMK(rawArchMK, nil)); err != nil {
+		t.Fatalf("ArchGate: %v", err)
+	}
+
+	env := envOhneWaechter(t)
+
+	// Ohne Ablage: der Rueffall-Absatz faehrt docker, mit dem Pin der Emission.
+	ohne := trockenerZiellauf(t, dir, env)
+	if !strings.Contains(ohne, `docker run --rm --network none -v "`+dir+`/apps/hex":/src:ro `+emit.Options{Image: emit.DefaultArchImage, Digest: emit.DefaultArchDigest}.RunRef()) {
+		t.Errorf("Ziel-Zug ohne Ablage waehlte nicht den docker-Rueffall mit dem emittierten Pin:\n%s", ohne)
+	}
+	if strings.Contains(ohne, `".harness/state/bin/a-check"`) {
+		t.Errorf("Ziel-Zug ohne Ablage fuehrte eine Binary aus:\n%s", ohne)
+	}
+
+	// Mit der Ablage am Default-Pfad (make acheck-fetch im Ziel): der Carrier.
+	ablage := filepath.Join(dir, ".harness", "state", "bin", "a-check")
+	if err := os.MkdirAll(filepath.Dir(ablage), 0o755); err != nil {
+		t.Fatalf("Ablage-Verzeichnis: %v", err)
+	}
+	if err := os.WriteFile(ablage, []byte("#!/bin/sh\nexit 2\n"), 0o755); err != nil {
+		t.Fatalf("Ablage anlegen: %v", err)
+	}
+	mit := trockenerZiellauf(t, dir, env)
+	if !strings.Contains(mit, `".harness/state/bin/a-check" "`+dir+`/apps/hex"`) {
+		t.Errorf("Ziel-Zug mit Ablage waehlte nicht die Carrier-Form:\n%s", mit)
+	}
+	if strings.Contains(mit, "docker") {
+		t.Errorf("Ziel-Zug mit Ablage liess den docker-Rueffall fuehren:\n%s", mit)
+	}
+
+	// Mit der Binary per Umgebung (die Override-Kante der Auswahl): dieselbe Form.
+	sonstwo := filepath.Join(t.TempDir(), "a-check")
+	if err := os.WriteFile(sonstwo, []byte("#!/bin/sh\nexit 2\n"), 0o755); err != nil {
+		t.Fatalf("Umgebungs-Binary anlegen: %v", err)
+	}
+	umgebung := append(env, "A_CHECK_CARRIER="+sonstwo)
+	override := trockenerZiellauf(t, dir, umgebung)
+	if !strings.Contains(override, `"`+sonstwo+`" "`+dir+`/apps/hex"`) {
+		t.Errorf("Ziel-Zug mit Umgebung-Binary waehlte nicht die Carrier-Form:\n%s", override)
+	}
+	if strings.Contains(override, "docker") {
+		t.Errorf("Ziel-Zug mit Umgebung-Binary liess den docker-Rueffall fuehren:\n%s", override)
 	}
 }
 

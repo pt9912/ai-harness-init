@@ -80,20 +80,28 @@ func ArchGateMk(modul, path string) string {
 	}
 	target := "a-check-" + modul
 	return head +
-		"\n# Host-Carrier des Arch-Gates: die Rezept-Auswahl faehrt die a-check-Binary\n" +
-		"# am Host, wenn die Umgebung A_CHECK_CARRIER (oder die Ablage am Default-Pfad\n" +
-		"# .harness/state/bin/a-check) sie traegt; sonst bleibt der docker-Lauf der\n" +
-		"# Rueffall am opt-in Weg. Beide Formen lesen denselben Pin (A_CHECK_IMAGE).\n" +
+		"\n# Host-Carrier des Arch-Gates: die Auswahl (A_CHECK_RUN) liest per wildcard, ob die\n" +
+		"# a-check-Binary liegt — dieselbe Form wie die $(DCHECK_RUN)-Auswahl des\n" +
+		"# d-check-Fragments. Liegt sie (Umgebung oder Ablage am Default-Pfad\n" +
+		"# .harness/state/bin/a-check), faehrt sie am Host; fehlt sie, bleibt der docker-\n" +
+		"# Lauf der Rueffall am opt-in Weg. Beide Formen lesen denselben Pin\n" +
+		"# (A_CHECK_IMAGE).\n" +
 		"# DAS ZIEL TRAEGT KEINE BESORGUNG FUER DIESE BINARY — der d-check-Seite liegt\n" +
 		"# ihre Besorgung emittiert bei, der a-check-Seite nicht; die Binary kommt von\n" +
-		"# aussen (Umgebung) oder der Lauf faellt auf das Bild zurueck.\n" +
+		"# aussen (make acheck-fetch im Ziel oder Umgebung) oder der Lauf faellt auf\n" +
+		"# das Bild zurueck.\n" +
 		"# Das TOOL-generierte a-check.mk (Modul-Root, Target a-check) bleibt mit seinen\n" +
 		"# $(DOCKER)-Rezepten am opt-in Weg — die Adaption haengt nur den Pin um; der\n" +
 		"# Carrier-Weg traegt hier das modul-scoped Target.\n" +
 		"A_CHECK_CARRIER ?= .harness/state/bin/a-check\n" +
+		"\nifeq ($(wildcard $(A_CHECK_CARRIER)),)\n" +
+		"A_CHECK_RUN = docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src\n" +
+		"else\n" +
+		"A_CHECK_RUN = \"$(A_CHECK_CARRIER)\" \"$(CURDIR)/" + path + "\"\n" +
+		"endif\n" +
 		"\n.PHONY: " + target + "\n" +
 		target + ": ## Architektur-Gate Modul " + modul + " (a-check, netzlos, read-only)\n" +
-		"\t$(if $(A_CHECK_CARRIER),\"$(A_CHECK_CARRIER)\" \"$(CURDIR)/" + path + "\",docker run --rm --network none -v \"$(CURDIR)/" + path + "\":/src:ro $(A_CHECK_IMAGE) /src)\n" +
+		"\t$(A_CHECK_RUN)\n" +
 		"GATE_CHECKS += " + target + "\n"
 }
 
