@@ -70,7 +70,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Die je-Fall-Stempel-Leseseite im Lauf (skippt deckende Fälle) — übernimmt
-  [`slice-mutate-lauf-stempel-skip`](../open/slice-mutate-lauf-stempel-skip.md) (in
+  [`slice-mutate-lauf-stempel-skip`](../in-progress/slice-mutate-lauf-stempel-skip.md) (in
   Schnitt, eigener Zug); dieser Slice berührt die Stempel-Semantik nicht.
 - Der stamp-fields-Parser-Zug — anderer Werkzeug-Gegenstand (Parser über
   Stempel-Feldern, nicht Kopien-Isolation); er läuft als eigener Nachzug
