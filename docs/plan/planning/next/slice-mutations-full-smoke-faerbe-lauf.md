@@ -155,7 +155,7 @@ je Stempel — + Review-Schluss + Lerneintrag in §7.
   [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4
   schreiben. Die nötige Auswahl-Form (Fall-Menge über die `# verify:`-Klasse,
   diff-unabhängig) ist eine Treiber-Form, die §1 hier ausdrücklich ausschließt
-  — sie trägt [`slice-mutations-auswahl-verify-klasse`](../in-progress/slice-mutations-auswahl-verify-klasse.md)
+  — sie trägt [`slice-mutations-auswahl-verify-klasse`](../done/slice-mutations-auswahl-verify-klasse.md)
   (liegt in `open/`). Die Bedingung der vorab benannten Rückführung in §4
   trat nicht ein — der Grund ist dieser Befund, nicht die Größe. **LP1 und
   LP2 stehen unverändert;** Bedingung für das erneute Übernehmen: die
