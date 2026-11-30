@@ -18,10 +18,15 @@
 #   alle             — je Fall eine Zeile `<stamm> <hash>` (die Form des Modus
 #                      `alle` in full-smoke-varianten.sh); ein Fall, dessen Anlage
 #                      bricht, bricht den Modus (fail-closed, MR-017)
-#   konsum <faelle>  — die Fall-Selektion des Nacht-Vollsweeps (ADR-0116
-#                      Festlegung 4): `<faelle>` ist die Zuteilung des Shards
-#                      (steps.shard des Workflows, leerzeichengetrennt, Form
-#                      `mutate-auswahl.sh shard`); je Fall ein Skip nur, wenn
+#   konsum <faelle>  — die je-Fall-Deckung, EINE Lesung fuer beide Aufrufer:
+#                      der Nacht-Vollsweep (mutate.yml, je Shard seine Zuteilung,
+#                      ADR-0116 Festlegung 4) und die Fall-Auswahl des Treibers
+#                      (harness/tools/mutate.sh, skip_fahrende — der Skip ruft
+#                      dieselbe Lesung ab statt eine zweite zu bauen). `<faelle>`
+#                      ist leerzeichengetrennt: die Zuteilung des Shards
+#                      (steps.shard des Workflows, Form
+#                      `mutate-auswahl.sh shard`) oder die Fall-Namen der
+#                      MUTATE_CASES-Anfrage; je Fall ein Skip nur, wenn
 #                      Stempel-Form UND je-Check-Key der Pruef-Klasse decken —
 #                      und der Fall traegt seinen eigenen `# verify:`-Modus;
 #                      Ausgabe: die fahrenden Faelle, je Zeile ein Stamm. LEER

@@ -784,6 +784,28 @@ select_cases() {
   done
 }
 
+# skip_fahrende <faelle> <wurzel> — die FAHRENDEN Faelle der je-Fall-Deckung, ueber
+# die GETEILTE Konsum-Lesung (harness/tools/mutate-keys.sh konsum, ADR-0116
+# Festlegung 4): ein Fall skippt nur, wenn sein Stempel
+# (.harness/state/mutate-rot-<fall>.key) UND der gedeckte je-Check-Key seiner
+# `# verify:`-Klasse decken; fehlt ein Teil, faehrt der Fall (fail-closed, MR-017).
+# Antwortet die Lesung mit Exit != 0 (der Satzerzeuger fuehrt nicht, die Wurzel
+# traegt ihn nicht), fahren ALLE genannten Faelle — laut, fail-closed: der Skip
+# verkleinert den Lauf nie still. Der leere Stempel-Bestand liest als „alles
+# faehrt“ (Erstbestand-Uebergang, ADR-0116 Festlegung 5): die Konsum-Lesung
+# antwortet je Fall „faehrt“, wenn sein Stempel fehlt — kein Abbruch, kein Fehler.
+# Die Fall-Auswahl des Laufs liest die Deckung EINMAL je Fall-Satz, nicht je Fall
+# einzeln; sie ist ein Lesen-Zug: nichts wird gestempelt, nichts entzogen.
+skip_fahrende() {
+  local faelle="$1" wurzel="$2" fahrend
+  if fahrend="$(bash "$wurzel/harness/tools/mutate-keys.sh" --wurzel "$wurzel" konsum "$faelle")"; then
+    if [ -n "$fahrend" ]; then printf '%s\n' "$fahrend"; fi
+    return 0
+  fi
+  echo "mutate: Deckungs-Lesung brach — alle genannten Faelle fahren (fail-closed, MR-017)." >&2
+  printf '%s\n' "$faelle" | tr ' ' '\n'
+}
+
 # show_tail zeigt die letzten Zeilen des Sensor-Logs $1 eingerueckt auf stderr. Das Log
 # wird gleich danach weggeraeumt, ein Pfad-Zeiger in der Meldung ginge also ins Leere —
 # die Zeilen selbst nicht (Review-Befund slice-026 N-5, zweite Haelfte von F-8).
@@ -2497,6 +2519,52 @@ main() {
     done
     cases=("${chosen[@]}")
     echo "mutate: MUTATE_CASES waehlt ${#cases[@]} von $all_total Faellen — Teillauf."
+  fi
+
+  # SKIP-LESUNG (ADR-0116 Festlegung 4 — die geteilte Konsum-Lesung): ohne
+  # MUTATE_FORCE liest die Fall-Auswahl je Fall die Deckung ueber
+  # skip_fahrende (harness/tools/mutate-keys.sh konsum) — dieselbe Lesung, die der
+  # Nacht-Vollsweep je Shard liest; keine zweite Deckungs-Implementierung. Ein
+  # Fall skippt nur bei Stempel UND gedecktem je-Check-Key seiner `# verify:`-Klasse;
+  # fehlt ein Teil, faehrt er; ein leerer Stempel-Bestand liest als „alles faehrt“
+  # (Erstbestand-Uebergang, ADR-0116 Festlegung 5), nicht als Fehler.
+  # MUTATE_FORCE=1 re-faerbt alles: der FORCE-Sinn erweitert sich um den Skip —
+  # er bleibt die Zustimmung zum vollen Lauf und ueberschreibt zusaetzlich den
+  # Skip, kein deckender Fall springt. Der Skip ist ein Lesen-Zug: er schreibt und
+  # entzieht keinen Stempel und beruehrt den Beleg-Slot nicht.
+  # Die SKIP-Meldung nennt Zahl der gesprungenen Faelle und, was der Lauf damit
+  # NICHT misst: keine Rot-Fahrt am benannten Waechter — die Rot-Aussage steht im
+  # Stempel-Bestand (ADR-0116 Festlegung 1), nicht in diesem Lauf.
+  if [ -z "${MUTATE_FORCE:-}" ]; then
+    local -a namen=() verbleib=() skip_liste=()
+    local fahrend_f n frisch_seen
+    for cf in "${cases[@]}"; do namen+=("$(basename "$cf" .sh)"); done
+    frisch_seen=" "
+    while IFS= read -r fahrend_f; do
+      [ -n "$fahrend_f" ] || continue
+      frisch_seen="$frisch_seen$fahrend_f "
+    done < <(skip_fahrende "${namen[*]}" "$REPO")
+    for n in "${namen[@]}"; do
+      case "$frisch_seen" in
+        *" $n "*)
+          verbleib+=("$CASES_DIR/$n.sh")
+          ;;
+        *)
+          skip_liste+=("$n")
+          ;;
+      esac
+    done
+    if [ "${#skip_liste[@]}" -gt 0 ]; then
+      echo "mutate: SKIP ${#skip_liste[@]} von ${#namen[@]} — deckende je-Fall-Rot-Stempel (Stempel + gedeckter je-Check-Key, geteilte Konsum-Lesung): ${skip_liste[*]}"
+      echo "  Die geskippeten Faelle misst dieser Lauf NICHT — keine Rot-Fahrt am benannten Waechter; die Rot-Aussage steht im Stempel-Bestand (.harness/state/mutate-rot-<fall>.key, ADR-0116), nicht in diesem Lauf."
+    fi
+    if [ "${#verbleib[@]}" -eq 0 ]; then
+      echo "mutate: SKIP ${#skip_liste[@]} von ${#namen[@]} — alle genannten Faelle decken; kein Fall-Lauf."
+      echo "  Die geskippeten Faelle misst dieser Lauf NICHT — keine Rot-Fahrt am benannten Waechter; die Rot-Aussage steht im Stempel-Bestand (.harness/state/mutate-rot-<fall>.key, ADR-0116), nicht in diesem Lauf."
+      echo "mutate: MUTATE_FORCE=1 re-faerbt alles (auch deckende Faelle); die Deckungs-Lesung steht in harness/tools/mutate-keys.sh konsum (ADR-0116 Festlegung 4)."
+      exit 0
+    fi
+    cases=("${verbleib[@]}")
   fi
 
   local host_after

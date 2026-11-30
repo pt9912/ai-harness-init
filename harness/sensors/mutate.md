@@ -46,7 +46,7 @@ bleibt still grün — Existenz und Eindeutigkeit sind geprüft, Richtigkeit ist
 
 | Exit | Bedeutung |
 |---|---|
-| 0 | jeder Fall färbte seinen Wächter rot (`mutate: <n> ok, 0 Befund(e)`), oder ein Beleg über demselben Prüfgegenstand lag vor und kein Fall lief (`mutate: Beleg fuer Pruefgegenstand … liegt vor`), oder jeder gewählte Fall eines Teillaufs färbte seinen Wächter rot (`mutate: TEILLAUF <n> von <total> — kein Beleg …`) |
+| 0 | jeder Fall färbte seinen Wächter rot (`mutate: <n> ok, 0 Befund(e)`), oder ein Beleg über demselben Prüfgegenstand lag vor und kein Fall lief (`mutate: Beleg fuer Pruefgegenstand … liegt vor`), oder jeder gewählte Fall eines Teillaufs färbte seinen Wächter rot (`mutate: TEILLAUF <n> von <total> — kein Beleg …`), oder alle gewählten Fälle decken über der je-Fall-Rot-Stempel-Lesung und kein Fall lief (`mutate: SKIP <n> von <n> — alle genannten Faelle decken; kein Fall-Lauf.` — §Skip-Lesung) |
 | 1 | mindestens ein Befund (`mutate: BEFUND  <fall>  <grund>` je Fund, Summe in `mutate: <n> ok, <m> Befund(e)`), oder eine Sperre griff |
 | 4 | ein Umgebungs-Befund endete den Lauf vor Beleg-Lesung, Beleg-Entwertung und Isolationskopie (§Umgebungs-Vorbedingung) — keine Fall-Zahl behauptet |
 | 130 | ein Signal beendete den Lauf; berichtet ist, was bis dahin gemessen war, gekennzeichnet `ABGEBROCHEN` |
@@ -261,6 +261,57 @@ oder `nicht berechenbar`) und die Namen der `ok`-Fälle. Die Kosten des Teillauf
 Bericht (`report_times`); Isolationskopie und Grün-Vorlauf fallen je Worker an, gespart wird der
 Fall-Anteil. Gehalten wird das von `test/mutate-driver.bats` (Blöcke „Teillauf: MUTATE_CASES") und
 den Fällen 453 bis 458 in `test/mutations/`.
+
+## Skip-Lesung — deckende je-Fall-Rot-Stempel springen (ohne `MUTATE_FORCE`)
+
+Ohne `MUTATE_FORCE` liest die Fall-Auswahl des Laufs je Fall die Deckung über die **geteilte
+Konsum-Lesung** (`harness/tools/mutate-keys.sh konsum` — dieselbe Lesung, die der Nacht-Vollsweep
+je Shard über [`make mutate-konsum`](../../harness/README.md) liest; die Auswertung des Ergebnisses
+trägt je Aufrufer). Ein Fall springt nur, wenn sein Stempel `.harness/state/mutate-rot-<fall>.key`
+([`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 1) **und** der
+gedeckte je-Check-Key seiner `# verify:`-Prüf-Klasse decken (Festlegung 4); fehlt ein Teil, fährt
+der Fall (fail-closed,
+[`MR-017`](../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)),
+und das liest er je Fall aus demselben Satzerzeuger — der Satz eines Falls, dessen Anlage bricht
+oder einen Modus ohne baum-abgeleiteten Schlüssel trägt (`narrow_sensor`, `smoke`), fährt ebenso.
+Brach die Lesung selbst (der Satzerzeuger führt am Ort nicht), fahren **alle** genannten Fälle,
+laut: `mutate: Deckungs-Lesung brach — alle genannten Faelle fahren (fail-closed, MR-017).` Die
+Auswahl liest die Deckung einmal je Fall-Satz (nicht je Fall einzeln); der Skip ist ein Lesen-Zug —
+er schreibt und entzieht keinen Stempel und berührt den Beleg-Slot nicht.
+
+**`MUTATE_FORCE=1` re-färbt alles.** Der FORCE-Sinn erweitert sich: er bleibt die Zustimmung zum
+vollen Lauf (Sperre frei, Beleg-Übersprung aus) und überschreibt zusätzlich den Skip — kein
+deckender Fall springt. Ohne FORCE springt er; die Vollauf-Sperre behält ihren Rand.
+
+**Leerer-Bestand-Lesart.** Ein leerer Stempel-Bestand ist kein Fehler: die Lesung antwortet je
+Fall „fährt“, wenn sein Stempel fehlt — der Erstbestand-Übergang fährt
+([`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 5, Erstbestand
+leer). Sie ist die inverse Lesart zur Ausgabe-Konvention des Konsum-Modus: dessen **leere Ausgabe**
+heißt „keiner der genannten Fälle fährt“ (leere Anfrage), während der Lauf die Abwesenheit von
+Stempeln als alles-fahrend liest — ein gelesener Satz, kein Code-Rückfall in einen Fehler.
+
+**Die SKIP-Meldung nennt, was der Lauf nicht misst:** `mutate: SKIP <n> von <m> — deckende
+je-Fall-Rot-Stempel (Stempel + gedeckter je-Check-Key, geteilte Konsum-Lesung): <fälle>` samt der
+Zeile `Die geskippeten Faelle misst dieser Lauf NICHT — keine Rot-Fahrt am benannten Waechter; die
+Rot-Aussage steht im Stempel-Bestand (.harness/state/mutate-rot-<fall>.key, ADR-0116), nicht in
+diesem Lauf.` Die Fall-Zahlen des Laufs zählen ihn nicht mit: die `TEILLAUF <n> von <total>`- und
+`ok`/`Befund`-Zeilen lesen über den fahrenden Fällen. Decken alle genannten Fälle, endet der Lauf
+**ohne Fall-Lauf** mit Exit 0 — `mutate: SKIP <n> von <n> — alle genannten Faelle decken; kein
+Fall-Lauf.` — und behauptet kein Grün über nichts gemessenes: die Meldung trägt die Nicht-Messung.
+
+**Koherenz-Klausel:** der Deckungs-Satz steht einmal — in
+[`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4; dieser
+Abschnitt trägt die Lauf-Auswertung, keine zweite Form-Definition.
+
+**Wachen:** die Blöcke „SKIP-Lesung“ in `test/mutate-driver.bats` (deckend · Stempel ohne
+gedeckten Key · fehlender Stempel · FORCE · leerer Bestand · Lesung brach · Alle decken) und die
+Fall-Anlagen `885-stempel-skip-deckend-skippt`, `886-stempel-skip-key-ohne-deckung-faehrt`,
+`887-stempel-skip-stempel-fehlt-faehrt`, `888-stempel-skip-force-refaerbt`,
+`889-stempel-skip-leerer-bestand-faehrt` in `test/mutations/` (je Form ein Rot am realen Treiber)
+· seit slice-mutate-lauf-stempel-skip. **Was kein Wächter hält:** der konsultierte Bestand am
+Konsum-Schritt der CI und die Lesung des Treibers laufen zwei make-Züge über denselben Stand —
+kein Sensor hält beide gegen denselben Commit; ein Fall, dessen Anlage zwischen den beiden Zügen
+wechselt, liest der konsum-Schritt und die Treiber-Lesung je für sich, jeder fail-closed.
 
 ## Lokaler Weg für `# verify: full-smoke`-Fälle auf macOS
 
