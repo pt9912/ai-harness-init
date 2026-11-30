@@ -48,11 +48,12 @@ Defaults (`DefaultArchImage`/`DefaultArchDigest`); die Kopplung haelt der Go-Tes
   Gates sonst nicht).
 - **Plattform:** Linux-Host (Index-Plattform-Menge amd64/arm64, `ACHECK_ARCH`-Override);
   macOS ist für die Host-Läufer nicht getragen ([`AGENTS.md`](../../AGENTS.md) §3.9).
-- **Das tool-generierte `a-check.mk` des Modul-Roots** bleibt mit seinen
-  `$(DOCKER)`-Rezepten am opt-in Weg — die Adaption der Emission hängt am
-  Print-MK-Ausgang nur den Pin um, nicht die Rezept-Form; der Carrier-Weg trägt
-  dort das modul-scoped Target. Grenze benannt im Kopf der
-  `ArchGateMk`-Fassung (`internal/emit/archgate.go`).
+- **Das tool-generierte `a-check.mk` des Modul-Roots** trägt je Adaption
+  (`AdaptArchMK`) dieselbe Ablage-Auswahl wie das modul-scoped Target: die
+  Rezepte fahren am Carrier (`A_CHECK_CARRIER`), wenn die Ablage liegt, sonst
+  bleibt der docker-Lauf der Rückfall am opt-in Weg; die Adaption hängt am
+  Print-MK-Ausgang den Pin um und hängt die Auswahl an · seit
+  slice-sprach-gates-host-wege-v1.
 - **Die Makefile-Pin-Stelle liest kein Freshness-Sensor selbst.**
   `make freshness-digest`
   liest den a-check-Pin an der

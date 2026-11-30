@@ -2472,10 +2472,11 @@ main() {
     echo "mutate: serielle Spur fuer:${HEAVY_MODES% } — ihr Plan besteht nicht nur aus docker-Aufrufen, ihr Urteil ist damit nicht vollstaendig gelesen."
   fi
 
-  # DIE DAEMON-VORBEDINGUNG IST ENTLASSEN: smoke (slice-smoke-und-full-smoke-ohne-docker)
-  # und full-smoke (sprach-gates-host-wege) fahren ihre Stufen host-native (ADR-0109) —
-  # die Code-Gate-Rezepte der Sprach-Skelette rufen keinen docker-Aufruf mehr, und der
-  # a-check-/docs-check-Anteil laeuft am Carrier (A_CHECK_CARRIER/DCHECK_CARRIER). Traeger
+  # DIE DAEMON-VORBEDINGUNG IST ENTLASSEN: die Stufen der smoke- und full-smoke-Spur
+  # fahren host-native — die Code-Gate-Rezepte der Sprach-Skelette rufen keinen
+  # docker-Aufruf, der a-check-/docs-check-Anteil laeuft am Carrier (A_CHECK_CARRIER/
+  # DCHECK_CARRIER, ADR-0109) · seit slice-sprach-gates-host-wege-v1, die
+  # smoke-Entlassung vorangegangen. Traeger
   # der Entscheidung ist die Liste daemon_gebundene_modi: sie ist leer, der Fall-Arm
   # darunter ist inert, und der Mutations-Fall, der die Liste wieder fuellt, faerbt den
   # Daemon-Waechter der Fake-Belebung (test/mutate-driver.bats) rot.

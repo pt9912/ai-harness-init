@@ -3,10 +3,9 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 ln -sf "$HOME/go/bin/golangci-lint" "$HOME/.local/bin/golangci-lint"
 make -C "$(dirname "$0")" dcheck-fetch
 
-# Die Sprach-Toolchains je host-nativ Slice-sprach-gates-host-wege-v1 — Host-Gegenspiel
-# je ci-runner-setup.sh je CI-Form (ADR-0109): je PATH je Form, je Gates je Sprach-Stufe.
-# Je brew-first je Formen (llvm trägt clang-tidy; openjdk je default-jdk-Gegenspiel),
-# je apt-Fallback je nicht-brew Formen je Host je Form.
+# Die Sprach-Toolchains des Host-Gegenspiels je ci-runner-setup-Form (ADR-0109
+# · seit slice-sprach-gates-host-wege-v1): je PATH je Form, je Gates je Sprach-Stufe.
+# brew-first je Formen (llvm trägt clang-tidy), apt-Fallback je nicht-brew Form je Host.
 if command -v brew >/dev/null; then
 	brew install -y cmake llvm openjdk unzip python3 gradle 2>/dev/null || sudo brew install -y cmake llvm openjdk unzip python3 gradle
 fi
@@ -15,15 +14,58 @@ if command -v apt-get >/dev/null && ! command -v cmake >/dev/null; then
 fi
 if command -v brew >/dev/null; then
 	brew install -y ruff mypy pytest 2>/dev/null || sudo brew install -y ruff mypy pytest
-elif pip install ruff mypy pytest 2>/dev/null || python3 -m pip install ruff mypy pytest 2>/dev/null; then : ; else { apt-get install -y python3-pip 2>/dev/null || sudo apt-get install -y python3-pip; python3 -m pip install ruff mypy pytest; } fi
+fi
+# Die Python-Gate-Module (pytest, mypy, ruff) tragen der gleiche Interpreter, den das
+# Gate liest — `python3 -m pytest` am PATH, kein zweiter Soll-Stand (Import-Probe je
+# Modulmenge, --break-system-packages je extern-verwalteter Fassung wie brew python).
+if ! python3 -c "import pytest, mypy, ruff" >/dev/null 2>&1; then
+	python3 -m pip install --break-system-packages ruff mypy pytest 2>/dev/null \
+		|| python3 -m pip install ruff mypy pytest
+	python3 -c "import pytest, mypy, ruff" || { echo "viper: python3 trägt die Gate-Module nicht (import-Probe rot)" >&2; false; }
+fi
 command -v dotnet >/dev/null || { curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 8.0 --install-dir "$HOME/.dotnet" && ln -sf "$HOME/.dotnet/dotnet" "$HOME/.local/bin/dotnet"; }
+# Das csharp-Skelett pinnt die TFM auf Major.Minor des SDK-Tags (TAG-Pin, ADR-0096);
+# der SDK-Zug trägt die Fassung in denselben muxer, falls der Vorbestand unter der
+# Pin-Schwelle liegen bleibt (dotnet --list-sdks liest je Instanz, muxer nimmt den
+# neuesten SDK-Ablage an — kein Zweite-Ablage-Zug).
+sdk_pin="$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' internal/gen/csharp.go | head -1 | tr -d '"')"
+sdk_pin_major="${sdk_pin%%.*}"
+if ! dotnet --list-sdks 2>/dev/null | grep -q "^${sdk_pin_major}\." ; then
+	curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+		&& bash /tmp/dotnet-install.sh --channel "${sdk_pin_major}.0" --install-dir "$HOME/.dotnet"
+fi
 
-# Gradle je Distributions-Zip je Fallback (brew trägt je Formula; je nicht-brew Host je
-# ci-runner-setup-Form) — je bin je $HOME/.local/bin gelinkt (je PATH-stabler Fassung je
-# Wegwerf-Shell je Form je Form je Original-Zeile je golangci-lint):
+# Gradle über die gepinnte Distributions-Fassung (GRADLE_DIST aus ci-runner-setup.sh),
+# je bin-link in $HOME/.local/bin (die PATH-Angabe trägt den Verweis ohnehin vorn, wie
+# dotnet/golangci-lint):
 mkdir -p "$HOME/.local/bin"
-if ! command -v gradle >/dev/null && [ ! -e "$HOME/.local/bin/gradle" ]; then
-	gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
-	[ -n "$gradle_dist" ] || gradle_dist="9.9.2"
-	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist && ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
+gradle_dist="$(sed -n "s/^GRADLE_DIST=\"\([0-9.]\+\)\".*/\1/p" harness/tools/ci-runner-setup.sh | head -1)"
+[ -n "$gradle_dist" ] || gradle_dist="9.9.2"
+if ! [ -e "$HOME/.local/bin/gradle" ] || ! "$HOME/.local/bin/gradle" --version 2>/dev/null | grep -q "Gradle ${gradle_dist}"; then
+	curl -sSL -o /tmp/gradle-dist.zip "https://services.gradle.org/distributions/gradle-${gradle_dist}-bin.zip" && unzip -qo /tmp/gradle-dist.zip -d /tmp/gradle-dist
+fi
+# Der brew-gradle-Schim schreibt JAVA_HOME auf das openjdk des Formula-Vorbestands,
+# ehe er exec't (JAVA_HOME="${JAVA_HOME:-…opt/openjdk/libexec}") — der Distributions-
+# gradle liest java vom PATH und trägt damit die Fenster-Fassung über den java-bin-link.
+if [ -e /tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle ]; then
+	ln -sf "/tmp/gradle-dist/gradle-${gradle_dist}/bin/gradle" "$HOME/.local/bin/gradle"
+fi
+
+# JVM im Gate-Fenster je bin-link: der detekt-Gate des kotlin-Skeletts nimmt
+# jvmTarget vom JVM des java-Werkzeugs und verweigert Werte über 22;
+# $HOME/.local/bin liegt vorn an der PATH-Angabe. Keg-Form je Plattform:
+# linuxbrew unter opt/openjdk@21, macOS brew unter libexec/openjdk.jdk.
+if command -v brew >/dev/null && ! brew list --formula openjdk@21 >/dev/null 2>&1; then
+	brew install -y openjdk@21 2>/dev/null || sudo brew install -y openjdk@21
+fi
+jdk21_home=""
+jdk21_prefix="$(brew --prefix openjdk@21 2>/dev/null)"
+for jdk21_candidate in "$jdk21_prefix/libexec/openjdk.jdk/Contents/Home" "$jdk21_prefix"; do
+	if [ -n "$jdk21_prefix" ] && [ -e "$jdk21_candidate/bin/java" ]; then
+		jdk21_home="$jdk21_candidate"
+		break
+	fi
+done
+if [ -n "$jdk21_home" ]; then
+	ln -sf "$jdk21_home/bin/java" "$HOME/.local/bin/java"
 fi

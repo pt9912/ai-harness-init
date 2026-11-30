@@ -114,9 +114,15 @@ als Umgebungs-Fehler. Gehalten wird das von `test/mutate-driver.bats` (Blöcke
 Zweite Vorbedingung derselben Klasse, modus-gebunden: faßt der Fall-Satz einen `# verify: full-smoke`,
 prüft der Treiber den Docker-Daemon und bricht vor der Isolationskopie mit
 `mutate: ABBRUCH — Umgebungs-Befund: docker · Soll: erreichbarer Docker-Daemon · Ist: …`
-(Exit 4) ab — `full-smoke` trägt seine daemon-gebundenen Rest-Stufen (d-check.mk-Modul-Läufe
-doc-commits/doc-immutable ohne Host-Carrier-Fassung, Docker-Builds der nicht-Go-Gates); die
-Werkzeug-Abwesenheit ist so benannt, nicht an einem Fall-Ausgang lesbar. `smoke` ist aus
+(Exit 4) ab — die Vorbedingung ist mechanismisch noch angedrahtet und gemessen; ihre
+Modus-Liste `daemon_gebundene_modi` ist **leer** · seit
+[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md)
+(Entlassung der `full-smoke`-Spur aus der Daemon-Vorbedingung), der Abbruch läuft damit über
+keinen Modus mehr: die Stufen der Spur fahren host-native (die Code-Gate-Rezepte rufen keinen
+docker-Aufruf; der a-check-/docs-check-Anteil fährt am Carrier,
+[`ADR-0109`](../../docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)). Der Mutations-Fall,
+der die Liste wieder füllt, färbt den Daemon-Wächter der Fake-Belebung
+(`test/mutate-driver.bats`) rot. `smoke` ist aus
 dieser Prüfung raus: sein Rezept fährt host-native (Träger aus `make host-bin`, print-mk und
 docs-check am d-check-Carrier) — der Abbruch, den sein Rezept selbst am Carrier-losen Host
 macht, liest sich dort als `smoke:`-Umgebungs-Befund, nicht als Fall-Ausgang.

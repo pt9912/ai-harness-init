@@ -29,6 +29,19 @@
 # über brew — das Ubuntu-Repo trägt die beiden erstgenannten apt-Pakete, der
 # homebrew-core die actionlint-Form, und die gepinnten GitHub-Runner tragen
 # Linuxbrew voreinstalliert am PATH.
+#
+# GRENZE JVM. Die Fassungs-Schwelle steht hier, nicht im Inventar:
+# die Inventar-Zeilen der gebootstrappten Ziele sind Anwesenheits-Form, die
+# Fassung trägt der Runner — aber der Java-Code-Gate-Stack bricht unter der
+# Schwelle, Checkstyle toolVersion 14.3.0 im Gerüst (internal/gen
+# javaBuildGradle, ADR-0094 Festlegung 2) verweigert JVM 17. Der Runner trägt
+# JDK 17 im Vorbestand; default-jdk-headless folgt in einer Distribution dem
+# Vorbestand, statt ihn zu heben. Der Install nennt darum openjdk-21-jdk-headless
+# explizit, und das 21-bin-Verzeichnis setzt sich VORN am PATH — über
+# $GITHUB_PATH (der Runner hängt jede Zeile vorn an den PATH der Folgerschritte,
+# Formzug des brew-Zugs) und über den PATH dieses Laufs. Die Prüfform liest
+# `java -version` gegen die Mindestform; trägt der PATH nach dem Install kein
+# JVM der Mindestform, endet der Lauf fail-closed.
 # Der d-check-Carrier ist hier nicht: der Transport trägt `make dcheck-fetch`
 # (dcheck-fetch.sh — OCI-Digest-Kette, abgelegter Carrier-Pfad der Inventar-Zeile).
 # Idempotent: ein Lauf meldet je Werkzeug Soll · Ist · Entscheidung.
@@ -248,23 +261,80 @@ fi
 # nach $HARNESS_CI_DIR, das Binary als Symlink an $PREFIX (gleiche Zielform wie der go-Zweig).
 # GRADLE_DIST nennt eine Fassung: ihr Traeger ist der Skelett-Pin (internal/gen,
 # DefaultJavaVersion/DefaultKotlinVersion, Tag 9.9.2-jdk21 — Major.Minor), kein
-# Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). java
-# kommt ueber default-jdk-headless, ruff/mypy/pytest ueber pip, dotnet vom
+# Inventar-Soll; ein Pin-Sprung zieht die Fassung hier nach (Freshness-Anlage). JVM
+# traegt der Runner ueber den GRENZE JVM-Zug im Skriptkopf (Mindestform, je
+# Checkstyle-Pin im Geruest), ruff/mypy/pytest ueber pip, dotnet vom
 # Runner-Vorbestand (GitHub-Runner) — fehlt es, bricht der Lauf fail-closed
 # wie actionlint unten.
 
-# java: apt-Zug mit dem sudo_aufruf-Formzug oben.
-if command -v java >/dev/null 2>&1; then
-	meldung java anwesend anwesend "am PATH — OK"
+# java: apt-Zug mit dem sudo_aufruf-Formzug oben (GRENZE JVM im Skriptkopf).
+# JAVA_HOME traegt die Daemon-JVM des Gradle-Zugs, nicht den PATH: der gradle-Launcher
+# waehlt $JAVA_HOME/bin/java und liest den PATH-Vor-Zug nur, wenn JAVA_HOME fehlt. Der
+# Runner-Vorbestand trägt JAVA_HOME auf einer JVM unter der Fassungs-Schwelle, wahrend
+# der PATH nach diesem Skript das Mindestform-Werkzeug vorn traegt — die checkstyle-Gates
+# der Sprach-Fragmente brauchen die Daemon-JVM, darum hebt der Zug unten JAVA_HOME auf
+# das Werkzeug des PATH-Vor-Zugs (fail-closed dort). Der Nachbau-Konsum am Host traegt
+# den Stale-Fall ueber die JVM_SOLL-Variable-Form (der Host hat keine JVM unterhalb der
+# Mindestform); die Schwelle des Nachbaus liest sie aus der Umgebung, der Pin unten
+# bleibt 21. MELDUNG hier, Abbruch unten: ein Runner mit stale JAVA_HOME wird unten
+# gehoben, nicht oben abgebrochen.
+JVM_SOLL_PRUEF="${JVM_SOLL:-21}"
+JVM_SOLL=21
+jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+jvm_ist_major="${jvm_ist%%.*}"
+if [ "${jvm_ist_major:-0}" -ge "$JVM_SOLL" ]; then
+	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "am PATH — OK"
 elif [ -n "$PLAN_MODE" ]; then
-	meldung java anwesend "fehlt am PATH" "Install ausgesetzt (PLAN)"
+	meldung java "$JVM_SOLL (Mindestform)" "${jvm_ist:-fehlt}" "Install ausgesetzt (PLAN)"
 else
 	if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
 		sudo_aufruf=(sudo -n)
 	fi
 	"${sudo_aufruf[@]}" apt-get update -qq
-	"${sudo_aufruf[@]}" apt-get install -y -qq default-jdk-headless
-	meldung java anwesend "fehlte" "über apt installiert (default-jdk-headless)"
+	"${sudo_aufruf[@]}" apt-get install -y -qq "openjdk-${JVM_SOLL}-jdk-headless"
+	jvm21_bin=""
+	for bin_zug in /usr/lib/jvm/java-"${JVM_SOLL}"-openjdk-*/bin; do
+		if [ -x "$bin_zug/java" ]; then jvm21_bin="$bin_zug"; break; fi
+	done
+	[ -n "$jvm21_bin" ] || {
+		echo "ci-runner-setup: openjdk-${JVM_SOLL}-jdk-headless installiert, aber kein bin-Verzeichnis der Fassung unter /usr/lib/jvm" >&2
+		exit 2
+	}
+	# Der Verzeichniszug vor dem JDK-17-Vorbestand: der Runner haengt jede
+	# $GITHUB_PATH-Zeile VORN an den PATH der Folgerschritte, der Export traegt
+	# diesen Lauf (Formzug des brew-Zugs; ohne $GITHUB_PATH bleibt er am Host-Lauf).
+	if [ -n "${GITHUB_PATH:-}" ]; then
+		printf '%s\n' "$jvm21_bin" >> "$GITHUB_PATH"
+	fi
+	PATH="$jvm21_bin:$PATH"
+	export PATH
+	jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	if [ -z "$jvm_ist" ] || [ "${jvm_ist%%.*}" -lt "$JVM_SOLL" ]; then
+		echo "ci-runner-setup: java traegt nach dem Install keine JVM $JVM_SOLL (Ist: ${jvm_ist:-fehlt})" >&2
+		exit 2
+	fi
+	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "openjdk-${JVM_SOLL}-jdk-headless, $jvm21_bin am PATH vorn — OK"
+fi
+
+# JAVA_HOME auf das Mindestform-Werkzeug des PATH-Vor-Zugs (beide java-Zweige oben):
+# der Gradle-Launcher waehlt die Daemon-JVM ueber $JAVA_HOME/bin/java und liest den
+# PATH-Vor-Zug nur, wenn JAVA_HOME fehlt — der checkstyle-Zug der Sprach-Fragmente
+# bricht unter der Mindestform, wenn die Daemon-JVM die Schwelle verfehlt. GITHUB_ENV
+# reist die Variable an die Folgerschritte des Jobs (Formzug des $GITHUB_PATH-Zugs);
+# PLAN stellt fest und schreibt nichts. Fail-closed: das gehobene JAVA_HOME traegt die
+# Mindestform (die Schwelle des Nachbaus liest JVM_SOLL_PRUEF aus der Umgebung).
+if [ -z "$PLAN_MODE" ] && command -v java >/dev/null 2>&1; then
+	JAVA_HOME="$(cd "$(dirname "$(readlink -f "$(command -v java)")")/.." && pwd)"
+	JAVA_HOME_IST="$("$JAVA_HOME/bin/java" -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	if [ -z "$JAVA_HOME_IST" ] || [ "${JAVA_HOME_IST%%.*}" -lt "$JVM_SOLL_PRUEF" ]; then
+		echo "ci-runner-setup: JAVA_HOME=$JAVA_HOME traegt keine JVM der Mindestform $JVM_SOLL_PRUEF (Ist: ${JAVA_HOME_IST:-fehlt}) — der Gradle-Launcher waehlt die Daemon-JVM ueber JAVA_HOME, nicht ueber den PATH" >&2
+		exit 2
+	fi
+	export JAVA_HOME
+	if [ -n "${GITHUB_ENV:-}" ]; then
+		printf 'JAVA_HOME=%s\n' "$JAVA_HOME" >> "$GITHUB_ENV"
+	fi
+	meldung java "$JVM_SOLL (Mindestform)" "$JAVA_HOME_IST" "JAVA_HOME=$JAVA_HOME reist an die Daemon-JVM des Gradle-Zugs — OK"
 fi
 
 # gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.

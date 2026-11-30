@@ -26,7 +26,10 @@ A_CHECK_IMAGE ?= ghcr.io/pt9912/a-check@` + printedPin + `
 
 .PHONY: a-check a-check-graph
 a-check: ## Architektur: Hexagon-Regeln via a-check (netzlos, read-only).
-	docker run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) /src
+` + "\t" + `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) /src
+
+a-check-graph: ## Architektur-Graph (Mermaid) aus .a-check.yml auf stdout (read-only, kein Scan).
+` + "\t" + `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) --print-graph /src
 `
 
 func fakePrintMK(raw string, err error) emit.PrintMK {
@@ -60,6 +63,53 @@ func TestAdaptArchMK_PinsProducingRef(t *testing.T) {
 	}
 	if !strings.Contains(s, ".PHONY: a-check a-check-graph") {
 		t.Errorf("Tool-Targets nicht verbatim uebernommen:\n%s", s)
+	}
+}
+
+// TestAdaptArchMK_RootZieleTragenCarrierAuswahl (Entscheidung je Lauf, ADR-0109):
+// die Adaption haengt dem tool-generierten Root-a-check.mk dieselbe Ablage-Auswahl an,
+// die die d-check-Adaption und das modul-scoped Fragment tragen — die Rezepte fahren
+// die Auswahl-Variablen, der Carrier-Zug faehrt die Binary mit der Scan-Wurzel,
+// der docker-Lauf bleibt Rueffall-Zweig. Rot-Gegenbeispiel: test/mutations 873
+// streicht den Carrier-Zug der Auswahl.
+func TestAdaptArchMK_RootZieleTragenCarrierAuswahl(t *testing.T) {
+	ref := "ghcr.io/pt9912/a-check@" + emit.DefaultArchDigest
+	got, err := emit.AdaptArchMK([]byte(rawArchMK), ref)
+	if err != nil {
+		t.Fatalf("AdaptArchMK: %v", err)
+	}
+	s := string(got)
+	for _, want := range []string{
+		"A_CHECK_CARRIER ?= .harness/state/bin/a-check",
+		"ifeq ($(wildcard $(A_CHECK_CARRIER)),)",
+		`A_CHECK_RUN = $(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) /src`,
+		`A_CHECK_RUN = "$(A_CHECK_CARRIER)" "$(CURDIR)"`,
+		`A_CHECK_RUN_GRAPH = "$(A_CHECK_CARRIER)" --print-graph "$(CURDIR)"`,
+		"\t$(A_CHECK_RUN)\n",
+		"\t$(A_CHECK_RUN_GRAPH)\n",
+		"endif",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("Root-Fragment ohne Carrier-Auswahl-Teil %q:\n%s", want, s)
+		}
+	}
+	for _, zeile := range strings.Split(s, "\n") {
+		if strings.HasPrefix(zeile, "\t") && strings.Contains(zeile, "docker") {
+			t.Errorf("eine Root-Rezept-Zeile faehrt docker direkt statt ueber die Auswahl-Variable: %q", zeile)
+		}
+	}
+}
+
+// TestAdaptArchMK_RezeptFormVerrutscht (fail-closed je --print-mk-Format): traegt die
+// Ausgabe ein a-check-Rezept in abweichender Form, haengt die Adaption ab, statt ein
+// Fragment zu emittieren, dessen Rezepte am Daemon haetten.
+func TestAdaptArchMK_RezeptFormVerrutscht(t *testing.T) {
+	verrutscht := strings.Replace(rawArchMK, `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) /src`,
+		"docker run -it foo /src", 1)
+	verrutscht = strings.Replace(verrutscht, `$(DOCKER) run --rm --network none -v "$(CURDIR)":/src:ro $(A_CHECK_IMAGE) --print-graph /src`,
+		"docker run -it foo /src", 1)
+	if _, err := emit.AdaptArchMK([]byte(verrutscht), "ref"); err == nil {
+		t.Error("AdaptArchMK ueber abweichender Rezept-Form = nil, want Fehler")
 	}
 }
 
