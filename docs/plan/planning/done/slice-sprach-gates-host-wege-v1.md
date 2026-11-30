@@ -102,7 +102,7 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
       fielen an der Infrastruktur-Fallklasse (je
       [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md)).
       Ausgang je §6 →
-      [slice-mutations-full-smoke-faerbe-lauf](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md).
+      [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md).
 - [x] **Liefer-Punkt 3:** der Beleg-Marker der hexslice-gates-Stufen misst den
       ausgeführten Rezept-Zweig, nicht die Quell-Form der Rezept-Zeile
       (Übergabe F-4 des Reviews 2026-11-29 an
@@ -184,7 +184,7 @@ Verifikations-Bericht, nicht mit einem wiederholten Voll-Lauf.)*
   Treiber-Lauf wie LP2 — benannt, nicht verdeckt.
 - **Die 65 `full-smoke`-Fälle der Mutations-Anlage färben erst nach LP2** —
   **Ausgang:** eingetreten →
-  [slice-mutations-full-smoke-faerbe-lauf](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md):
+  [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md):
   kein Fall der Menge färbte je in einem gültigen Lauf — die vier
   CI-Mutations-Zweige fielen an der Infrastruktur-Fallklasse (je
   [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md));
@@ -232,7 +232,7 @@ fahren in einem eigenen Commit nach dem Move. Quellen: der
   drei Stellen nachgezogen.
 **Gegenstand:** die offene LP2-Hälfte (Färbung der 65 `full-smoke`-Fälle) —
 übernommen von
-[slice-mutations-full-smoke-faerbe-lauf](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md);
+[slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md);
 LP1/LP3 bleiben hier geliefert, die DoD-Zeile LP2 steht bewusst offen je
 Beleg — diese Zeile trägt die Marken-Form je Struktur-Regel
 (open-tasks-require-marker), keine Stilllegung des Slices.
@@ -251,7 +251,7 @@ Beleg — diese Zeile trägt die Marken-Form je Struktur-Regel
   [`evidence/slice-sprach-gates-host-wege-v1.md`](../observations/BEO-ALL/kotlin-root-incremental-race-einmalig-ohne-verdikt-wirkung/evidence/slice-sprach-gates-host-wege-v1.md),
   Zähler 1, unter der Schwelle.
 - **Folge-Slice:**
-  [slice-mutations-full-smoke-faerbe-lauf](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
+  [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md)
   — nimmt den gültigen Färbungs-Lauf an (Übernimmt je dessen §1) und trägt
   den LP2-Ausgang aus §6.
 - **Risiken aus §6:** je drei Ausgänge, je Zeile in §6 — F-4 entfallen (LP3

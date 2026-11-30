@@ -60,7 +60,7 @@ der Voll-Lauf des `full-smoke` wurde je Stempel gelesen und nicht wiederholt.
 ## Offene Punkte für Planner
 
 - **LP2-Färbung** →
-  [`slice-mutations-full-smoke-faerbe-lauf`](../../docs/plan/planning/in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
+  [`slice-mutations-full-smoke-faerbe-lauf`](../../docs/plan/planning/next/slice-mutations-full-smoke-faerbe-lauf.md)
   (in `next/`, Übernimmt je §1): die CI-Mutations-Zweige des Nachzugs laufen
   über den Carrier-Vorabzug aus
   [`slice-mutations-vorabzug-carrier-30s`](../../docs/plan/planning/done/slice-mutations-vorabzug-carrier-30s.md)
