@@ -7,7 +7,7 @@
 Erwartungswerte, der Bestand wandert je Fall). Sein Rot-Beleg ist die
 Commit-Aussage („rot an entferntem `set -m`"), `make mutate` listet ihn
 nicht und meldet darum keinen Zahnverlust der Klasse
-[`AGENTS.md`](../../../../../../AGENTS.md) §3.6 — Träger bleibt der
+[`AGENTS.md`](../../../../../../../../AGENTS.md) §3.6 — Träger bleibt der
 Lauf, der den Wächter schreibt. Der bestehende Folge-Slice
 `slice-der-mutations-treiber-sieht-bindung-und-abdeckung`
 (zustandsgetragen, kein Pfad) trägt den Sensor der Klasse.

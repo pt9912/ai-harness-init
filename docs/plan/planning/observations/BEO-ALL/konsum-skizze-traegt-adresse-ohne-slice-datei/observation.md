@@ -2,7 +2,7 @@
 
 **Sub-Area:** Mutations-Treiber und Fall-Anlagen
 
-[EADR-0120](../../../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+[ADR-0120](../../../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
 Festlegung 5 nennt als Konsum-Adresse der Wächter-Fälle (b-1)/(b-2) samt
 README-Zelle die Kennung `slice-mutate-vorlauf-je-driftfaecher-v1`; im
 Planning-Baum tritt keine solche Slice-Datei auf

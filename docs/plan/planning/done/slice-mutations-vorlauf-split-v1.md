@@ -140,8 +140,10 @@ und sind einzeln lieferbar.
       angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang
       (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) — geprüft von der
-      nächsten Welle-Closure (Repo mit Wellen; dieser Slice wellenlos).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) — geprüft von der
+      nächsten Welle-Closure (Repo mit Wellen; dieser Slice wellenlos —
+      Träger der Prüfung ist hier die eigene Closure, je Modul 6 *Träger im
+      Repo ohne Wellen*; Ergebnis je §7).
 
 ## 3. Plan (vor Code)
 
