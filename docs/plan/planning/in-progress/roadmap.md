@@ -21,10 +21,14 @@ nicht hier.
 
 **In Arbeit:** die wellenlosen Slices
 [slice-mutations-befund-attribution-konkurrenz](slice-mutations-befund-attribution-konkurrenz.md)
-(Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs)
-und
+(Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs),
 [slice-mutations-vorlauf-je-faehrenden-modi](slice-mutations-vorlauf-je-faehrenden-modi.md)
-(Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen);
+(Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen),
+[slice-report-stub-adopter-abweichung](slice-report-stub-adopter-abweichung.md)
+(Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage)
+und
+[slice-stub-umbruch-kennungen-und-zeilenlaenge](slice-stub-umbruch-kennungen-und-zeilenlaenge.md)
+(Zweig stub-umbruch, GitHub-Issue #2, Lesung liest ganze Listenpunkte, 120-Zeichen-Halt);
 geschlossen je Closure:
 [slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md),
 [slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md);
