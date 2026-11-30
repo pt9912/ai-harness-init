@@ -33,7 +33,8 @@ Treiber noch Skip; die Prosa trägt
 [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md).
 Der Verweis zeigt **aufwärts**.
 
-**Verantwortlich:** — bis zur Priorisierung. Der Implementer-Lauf fährt in
+**Verantwortlich:** pt9912 (Zweig `slice-mutate-lauf-stempel-skip`).
+Der Implementer-Lauf fährt in
 einem **eigenen** Arbeitsbaum — parallel zum Erstlauf
 `slice-mutations-full-smoke-faerbe-lauf` in `/Development/ai-harness-init-faerbelauf`.
 
