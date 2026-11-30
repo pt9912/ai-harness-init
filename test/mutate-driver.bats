@@ -1142,6 +1142,82 @@ FALL
 # den Test oben rot — geprueft ueber `make mutate` selbst, nicht hier; dieser Kommentar ist
 # der Zeiger auf den Fall, kein zweiter Wortlaut.
 
+# --- Die Carrier-Ablage je Kopie ----------------------------------------------
+# Die Isolation entzieht der Kopie den ganzen Laufzustand — und damit das
+# .harness/state/bin, an dem Basis-Zug und Stufen-Zuege der Kopie ihren Carrier lesen.
+# Die zwei Tests unten halten die Ablage-Schaltung (kopie_carrier am Fork-Punkt von
+# isolation_kopien) an der echten Treiber-Funktion, je Kopie, und die Rezept-Seite
+# einer Kopie ohne Ablage je Rezept-Befund. Die Carrier stehen wie bei der Vorabzug-
+# Gruppe unten als Stubs im Fixture-Repo: das misst die Ablage-Schaltung (welche Pfade
+# die Kopie erhält), nicht die Fassung der Carrier — die Fassung traegt der Fetch mit
+# seiner Digest-Kette (dieselbe Grenze wie carrier_vorabzug). GRENZE am benannten Ort
+# (Plan LP2): dieser bats-Ort faehrt keinen vollstaendigen `# verify: full-smoke`-Zug
+# je Kopie — dass die 65 full-smoke-Faelle je Kopie am erwarteten Grund faerben, misst
+# der Lauf selbst (slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund).
+# · seit slice-mutate-isolation-traeger.
+@test "driver: die isolierte Kopie traegt die Carrier nach der Ablage und sonst nichts aus .harness/state" {
+  local iso w rest
+  iso="$(mktemp -d)"
+  carrier_stubs "$iso/host"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    REPO='$iso/host'
+    ISO_ROOT='$iso/iso'
+    JOBS=2
+    isolation_kopien"
+  [ "$status" -eq 0 ]
+  grep -qF '2 isolierte Kopie(n)' <<<"$output"
+  for w in 1 2; do
+    # Die zwei Carrier-Pfade sind gefahren aus der Kopie — nicht nur vorhanden.
+    "$iso/iso/w$w/repo/.harness/state/bin/d-check" >/dev/null 2>&1
+    "$iso/iso/w$w/repo/.harness/state/bin/a-check" >/dev/null 2>&1
+    # .harness/state in der Kopie traegt NUR bin — kein Lock, kein Beleg-Slot, keine
+    # je-Check-Key-Ablage (ADR-0116: Stempel je Fall Host-seitig); die Schlüssel-Seite
+    # haelt Fitness-Zeile 1 oben, die Ablage laeuft nicht ueber prepare_isolation.
+    rest="$(find "$iso/iso/w$w/repo/.harness/state" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort | tr '\n' ' ')"
+    [ "$rest" = "bin " ]
+  done
+  rm -rf "$iso"
+}
+
+@test "driver: eine Kopie ohne Carrier-Ablage bricht am Rezept-eigenen Carrier-Befund, mit Ablage liest sie ihn" {
+  local iso dest stub out rc=0
+  iso="$(mktemp -d)"
+  stub="$iso/stub"
+  carrier_stubs "$stub"
+  dest="$(bash -c "source '$DRIVER' 2>/dev/null || true; prepare_isolation '$iso/w1'")"
+  [ ! -e "$dest/.harness/state/bin/d-check" ]
+  out="$( cd "$dest" && env -u DCHECK_CARRIER -u A_CHECK_CARRIER MAKEFLAGS= MFLAGS= make --no-print-directory docs-check-host 2>&1 )" || rc=$?
+  [ "$rc" -ne 0 ]
+  grep -qF '.harness/state/bin/d-check' <<<"$out"
+  grep -qiE 'not found|No such file' <<<"$out"
+  # Mit Ablage loest dasselbe Rezept den Carrier relativ zur Kopie und exekutiert die
+  # abgelegte Binary — der Rezept-Weg, der oben am eigenen Carrier-Befund brach, laeuft
+  # ohne jeden Carrier-Befund durch. Das misst die AUFOESUNG (der Stub fuehrt nichts),
+  # nicht den Gate-Ausgang — den traegt der echte Carrier am echten Lauf (make gates).
+  rm -rf "$dest/.harness/state"
+  mkdir -p "$dest/.harness/state"
+  cp -a "$stub/.harness/state/bin" "$dest/.harness/state/bin"
+  out="$( cd "$dest" && env -u DCHECK_CARRIER -u A_CHECK_CARRIER MAKEFLAGS= MFLAGS= make --no-print-directory docs-check-host 2>&1 )" || rc=$?
+  grep -qF 'carrier-stub 1' <<<"$out"
+  ! grep -qiE 'not found|No such file' <<<"$out"
+  rm -rf "$iso"
+}
+
+@test "driver: die Carrier-Ablage bricht laut ab, wenn der Host die Quelle nicht traegt" {
+  local iso
+  iso="$(mktemp -d)"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    REPO='$iso/host'
+    ISO_ROOT='$iso/iso'
+    JOBS=1
+    isolation_kopien"
+  [ "$status" -ne 0 ]
+  grep -qF 'die Carrier-Ablage je Kopie hat keine Quelle' <<<"$output"
+  rm -rf "$iso"
+}
+
 # Fitness-Function-Zeile 3 (bats, `make test`): der Schluessel reagiert auf den Inhalt, den
 # er hasht — sonst waere ein "unveraendert" ein Rechen-Artefakt statt einer Messung.
 @test "driver: isolation_key bewegt sich mit dem Inhalt, den er hasht" {

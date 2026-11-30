@@ -392,6 +392,50 @@ prepare_isolation() {
   printf '%s' "$dest"
 }
 
+# kopie_carrier legt nach dem tar-Zug von prepare_isolation JEDE Worker-Kopie unter
+# $REPO/.harness/state/bin ab — dieselbe Ablage, die carrier_vorabzug misst und die
+# Gates-/Stufen-Zuege der Kopie lesen; ISOLATION_EXCLUDES schliesst den ganzen
+# Laufzustand aus, und ohne diese Ablage fehlt der Kopie das bin-Verzeichnis, an dem
+# ihre Basis-Zug- und Stufen-Zuege (Carrier-Ableitung der Rezepte, relative Carrier-Pfade)
+# den Carrier suchen. Der Schritt kopiert NUR .harness/state/bin (ganzer Ablage-Inhalt,
+# darunter die zwei Carrier-Pfade) und laeuft NICHT ueber prepare_isolation: der
+# Beleg-Schluessel (isolation_key_files, ADR-0035
+# Festlegung 3) misst weiter genau die tar-Menge, die je-Check-Key-Ablagen und Beleg-Slots
+# bleiben draussen (ADR-0116: Stempel je Fall Host-seitig, kein Kopien-Verbrauch). FAIL-CLOSED: fehlt auf
+# dem Host ein Carrier an diesem Pfad, bricht der Schritt laut — der Carrier-Vorabzug
+# prueft dieselben zwei Pfade mit Existenz, Ausfuehrbarkeit und Probe schon VOR der
+# Isolationskopie, und im Treiber-Zug haelt er die Klasse an seiner Station davor; dieser
+# Zug haelt die laut-Form am Ablage-Ort selbst.
+# Sensor: test/mutate-driver.bats „driver: die Carrier-Ablage bricht laut ab, wenn der
+# Host die Quelle nicht traegt" · Fall 891 entzieht die laut-Form · seit
+# slice-mutate-isolation-traeger.
+kopie_carrier() {
+  local src="$REPO/.harness/state/bin"
+  if [ ! -e "$src/d-check" ] || [ ! -e "$src/a-check" ]; then
+    echo "mutate: ABBRUCH — die Carrier-Ablage je Kopie hat keine Quelle: $src traegt nicht beide Carrier (d-check, a-check) — die Ablage traegt make dcheck-fetch / make acheck-fetch (ADR-0109)." >&2
+    return 1
+  fi
+  mkdir -p "$1/.harness/state" || return 1
+  cp -a "$src" "$1/.harness/state/bin" || return 1
+}
+
+# isolation_kopien faehrt den Fork-Punkt JE WORKER: Kopie anlegen, tar-Zug von
+# prepare_isolation, Ortsregel, Carrier-Ablage. Der Basis-Zug (unten in main()) liest
+# seine Kopie 1 bereits mit Carrier, und jeder faehrt sein Stufen-Vorlauf an seiner.
+# GRENZE: kopie_carrier traegt nichts aus .harness/state ausser dem bin-Verzeichnis —
+# der Laufzustand (Lock, Beleg-Slot, je-Check-Key-Ablagen) bleibt ausgeschlossen
+# (ISOLATION_EXCLUDES byte-identisch).
+isolation_kopien() {
+  local j
+  for ((j = 1; j <= JOBS; j++)); do
+    mkdir -p "$ISO_ROOT/w$j"
+    WORK="$(prepare_isolation "$ISO_ROOT/w$j")"
+    require_isolated || exit 1
+    kopie_carrier "$WORK" || exit 1
+  done
+  echo "mutate: $JOBS isolierte Kopie(n) unter $ISO_ROOT — der Host-Baum wird NICHT veraendert."
+}
+
 # isolation_key_files listet die Pfade, die IN DEN SCHLUESSEL eingehen: dieselbe
 # ISOLATION_EXCLUDES-Definition wie prepare_isolation, zusaetzlich gefiltert um
 # ISOLATION_KEY_EXEMPT (ADR-0035 Festlegung 3). Lauf direkt gegen $REPO, nicht gegen eine
@@ -2695,14 +2739,9 @@ main() {
   printf '%s' "$light_lines" | LC_ALL=C sort | cut -f2- | queue_new light
 
   # Je Worker eine eigene Kopie. prepare_isolation ist dieselbe Mechanik wie zuvor, nur
-  # JOBS-mal gerufen; require_isolated haelt fuer jede einzelne.
-  local j
-  for ((j = 1; j <= JOBS; j++)); do
-    mkdir -p "$ISO_ROOT/w$j"
-    WORK="$(prepare_isolation "$ISO_ROOT/w$j")"
-    require_isolated || exit 1
-  done
-  echo "mutate: $JOBS isolierte Kopie(n) unter $ISO_ROOT — der Host-Baum wird NICHT veraendert."
+  # JOBS-mal gerufen; require_isolated haelt fuer jede einzelne; kopie_carrier legt je
+  # Kopie die Carrier-Ablage nach (isolation_kopien).
+  isolation_kopien
 
   # DER BASIS-ZUG EINMAL JE LAUF. `make test-bats` und `make test-go` ganz — dieselbe
   # Form, wie sie heute der Go-Hochzug vor dem Fork traegt, generalisiert auf beide
