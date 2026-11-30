@@ -244,9 +244,12 @@ eigene Meldungs-Formen des Treibers, Sensor-Text je
   — kein neuer Folge-Slice aus dieser Sichtungs-Lektüre; die Zählung wächst
   am Merge.
 - [`BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter`](../observations/BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter/state.md)
-  — **1×**; die Lesungs-Grenze dieses Slices (zweispaciger Rest) bricht laut
-  statt still zu schwanken — ein zweiter Treffer über Konsum-Lesung wäre eine
-  Lücke und brauchte einen eigenen Folge-Slice.
+  — **2×** gemergt: `evidence/slice-mutate-rot-stempel-v1.md` und
+  `evidence/slice-stamp-keys-parser-nachzug.md` (der zweite Beleg kam mit der
+  Vorgänger-Closure `fc96f0c0`); die Schwellen-3×-Lage ist damit erreicht —
+  bei der Sichtungs-Lektüre der Closure zählt dieser Zug als **dritter
+  Beleg**, und die Lücke trägt je §7 der Closure (Lerneintrag je
+  Verkörperung oder Folge-Slice je Kennung), nicht still in diesem Plan.
 
 **Modus-Begründungsblock — Umfang:** alle berührten Sub-Areas GF — der
 Modus-Begründungsblock entfällt.
