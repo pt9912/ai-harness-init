@@ -159,8 +159,11 @@ eigene Meldungs-Formen des Treibers, Sensor-Text am selben Ort.
 Slice ist der Ausgang (`Stand: geplant` je
 [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md)). Weiter:
 [`BEO-ALL/neuer-waechter-ohne-mutations-fall`](../observations/BEO-ALL/neuer-waechter-ohne-mutations-fall/state.md)
-— 21×, verkörpert je `MR-090`/`ADR-0116`: dieses Slice legt den neuen
-Wächter **mit** je eigenem Fall an, kein Zusatz-Slice aus dieser Lektüre.
+— 21×, verkörpert je
+[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit) /
+[`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md): dieses Slice
+legt den neuen Wächter **mit** je eigenem Fall an, kein Zusatz-Slice aus
+dieser Lektüre.
 Keine weiteren Treffer.
 
 **Modus-Begründungsblock — Umfang:** alle berührten Sub-Areas GF — der

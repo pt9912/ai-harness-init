@@ -212,8 +212,10 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
 
 - **Was hat funktioniert:** die Konsum-Erweiterung am echten Eingabe-Format:
   jede der drei zweispacigen Formen-Klassen ist je realer printf-Fassung
-  verankert (LP1, Lesung `harness/tools/mutate.sh:1464–1506`), trägt je eine
-  Fall-Anlage nach `MR-071` und je einen Wächter-Fall mit frischem
+  verankert (LP1, Lesung in `harness/tools/mutate.sh`, Zeilen 1464–1506),
+  trägt je eine Fall-Anlage nach
+  [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)
+  und je einen Wächter-Fall mit frischem
   Teillauf-Rot-Zug am benannten Wächter (LP2 — je Anlage 31 ok / 1 not ok,
   Fall-Bestand 868, `mutate-greift` 868/868 frisch), und die Grenze steht
   samt geräumtem `**Der Lauf.**`-Lead-in im Sensor (LP3). Der echte
@@ -257,7 +259,8 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
   `Stand: offen` — bei einem dritten Beleg Lücke mit eigenem Folge-Slice.
 - **Folge-Slices:** `slice-rot-stempel-satz-aktualitaet-waechter` (Der
   committete Rot-Stempel-Satz trägt einen eigenen Wächter) — Datei liegt in
-  `open/`, Kennungs-Form je `MR-057`.
+  `open/`, Kennungs-Form je
+  [`MR-057`](../../../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer).
 - **Risiken aus §6:** (1) zweispaciger Rest unenumeriert — **weiter offen:**
   die laut-Grenze ist je eingerückter Klasse ungebunden und die
   Ziffern-Klasse skippt still (gemessen); der Beleg steht im Register
@@ -271,7 +274,8 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
   Einzellauf-Züge. (3) Carrier-Umgebung je frischem Arbeitsbaum —
   **weiter offen:** der erste rot-Zug brach je Umgebungs-Befund
   (`dcheck-fetch`/`acheck-fetch` gelegt); die Umgebungs-Zusage trägt
-  `MR-098`, kein Deckungsloch dieses Slices.
+  [`MR-098`](../../../../harness/conventions.md#mr-098--die-umgebungs-zusage-trägt-mischform-die-dogfood-gates-und-lab-läufer-fahren-am-host),
+  kein Deckungsloch dieses Slices.
 - **Drei Paarungen:** Anker — kein `liegt in`-Feld in dieser Closure, die
   Anker-Paarung löst nicht aus; die Verkörperung ist Ausgang des
   Folge-Slices. Folge-Slice —
