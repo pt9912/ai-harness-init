@@ -231,7 +231,8 @@ Stand `d2b9dd3d` + Claims `ec05229f`, 2026-11-30):
 - **Phase-Reife:** Phase 3–5 — die Anlage-Prüfschicht hat einen Sensor, der
   Entzugs-Formen je rot färbt.
 - **Evidenz-/Diskrepanz-Risiko:** niedrig — die Anlage bricht sichtbar an
-  ihrer `# files:`-Zeile (Klasse der zwei Nachbar-Einträge von MR-071), und
+  ihrer `# files:`-Zeile (Klasse der zwei Nachbar-Einträge von
+  [MR-071](../../../../harness/conventions.md#mr-071)), und
   der Anker-Platz-Kandidat ist heute messbar; keine Divergenz zwischen
   Code und Doku zu erwarten.
 - **Reconciliation-Aufwand:** ein Fall je Anlage; kein Graduation-Trigger.
