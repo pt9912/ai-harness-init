@@ -58,8 +58,8 @@ den Festlegungen 1–5 desselben ADR liegen.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Der **Leakt-Zug** — übernommen von
-  [`slice-mutate-cases-leakt-nicht-am-teillauf`](../done/slice-mutate-cases-leakt-nicht-am-teillauf.md)
-  (liegt in `next/`): Er fährt in seinem eigenen Arbeitsbaum
+  [`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)
+  (liegt in `done/`): Er fährt in seinem eigenen Arbeitsbaum
   `../ai-harness-init-leakt` <!-- d-check:ignore (Pfad außerhalb dieses Baums: Arbeitsbaum-Nachbar des Leakt-Zugs, entsteht bei dessen Start) --> und berührt allein die env-Zug-Zeilen des
   Treibers; hier gelesen als Grenze, damit zwei Läufe nicht auf dieselben
   Zeilen legen — sein Fall-Grund (der `MUTATE_CASES`-Leak in den
@@ -87,7 +87,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Ziel-Form: Slice — **≤ 3 Liefer-Punkte** ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
 Festlegung 6 nennt genau drei).
 
-- [ ] **(a) Satzerzeuger + Ausnahmen-Nachzug erfüllt:** `harness/tools/mutate-keys.sh` <!-- d-check:ignore (geplante Datei: entsteht im Implementer-Zug) -->
+- [x] **(a) Satzerzeuger + Ausnahmen-Nachzug erfüllt:** `harness/tools/mutate-keys.sh` <!-- d-check:ignore (geplante Datei: entsteht im Implementer-Zug) -->
       steht in der Festlegung-2-Form (`menge <fall>` samt der Fall-Datei selbst,
       `hash <fall>` 64 hex, `alle`, Hermetik `--wurzel`; fail-closed je Fall-Anlage
       ohne lesbares `# files:`/`# verify:`-Paar — Lesart: eine fehlende, mehrfache
@@ -104,7 +104,7 @@ Festlegung 6 nennt genau drei).
       Boundary: Key-Klasse nie in einer eigenen Menge), Fall-Anlage-Form je
       [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)
       / [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
-- [ ] **(b) Schreiber-Zug erfüllt:** `mutate.sh --stamp-keys <result-file>` schreibt
+- [x] **(b) Schreiber-Zug erfüllt:** `mutate.sh --stamp-keys <result-file>` schreibt
       aus `ok` und entzieht aus `BEFUND` (Datei löschen), nur der Vollauf
       (`MUTATE_FORCE=1`) schreibt und entzieht, der Teillauf (`MUTATE_CASES`) nie
       (Festlegung 3; Beleg-Slot-Form je [ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)
@@ -116,7 +116,7 @@ Festlegung 6 nennt genau drei).
       `BEFUND` schreibt statt entzieht bzw. entzieht nicht, (c-1) fremdes Feld/
       falsche `fall`-Zeile, (c-2) `narrow_sensor` geskippt, (c-3) Ausnahme still
       weg — jeder greift über `make mutate MUTATE_CASES=…`; Messung dokumentiert.
-- [ ] **(c) Nacht-Konsum erfüllt:** die Fall-Selektion des Nacht-Workflows
+- [x] **(c) Nacht-Konsum erfüllt:** die Fall-Selektion des Nacht-Workflows
       (`.github/workflows/mutate.yml`) konsultiert je Fall — ein Skip braucht die
       Stempel-Form **und** die Prüf-Klasse-Bindung je je-Check-Key des
       `waechter`-Modus (Festlegung 4); `narrow_sensor` fährt immer, fehlend/
@@ -128,18 +128,19 @@ Festlegung 6 nennt genau drei).
       einem Ausschnitt); die README-Zelle
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) §CI-Branch
       nennt Stempel-Klasse, Unterkommando und Konsum ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Folgepflicht).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün — Verifier: Gesamtverdikt je LP a/b/c, Gates-Exit 0 am
+      Merge 8b9d147b je je-Check-Keys 0edebfc8; Nachlauf `make record-gates` je Closure.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues
       Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen
       `evidence/`; **kein Zähler wird gesetzt**, er folgt aus den Dateien. Keine
       Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
       Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der
       nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -204,12 +205,17 @@ ohne Wellen-Betrieb).
 - **Schreiber-Rest der Festlegung 3** — ein Host-Vollauf, der ohne den
   `--stamp-keys`-Zug fährt, lässt einen veralteten Satz stehen; ein `BEFUND`,
   dessen Entzug vergessen wird, hält kein Wächter — **Ausgang:** weiter
-  offen: → `BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`
-  im Register (Beleg-Datei kommt bei der Closure, 1× bleibt unter der Schwelle)
+  offen → `BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter`
+  im Register (Erst-Anlage, 1×, unter der Schwelle); der Ziel-Eintrag der
+  Planung (`mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`)
+  trägt `Stand: gestrichen` (Grund: der Beleg-Slot von `make mutate`), die
+  Klasse zieht auf die neue Anlage
 - **Einweihung ohne gelaufene Rot-Fahrt** — der Erstbestand entsteht nur aus
   dem echten Vollauf; gerät die Fahrt aus dem Slice (Rückführung oben), liegt
-  kein echter Stempel vor — **Ausgang:** eingetreten: → Carveout-Zweig im
-  Trigger-Audit; der Stempel-Baum bleibt leer, nichts wird nachgestempelt
+  kein echter Stempel vor — **Ausgang:** eingetreten → geplanter Nachzug: der
+  erste Konsum-Lauf über dem Bestand (auftraggeberseitig, 2026-11-30) stempelt
+  den Erstbestand aus echten Rot-Fahrten; bis dahin bleibt der Stempel-Baum
+  leer, nichts wird nachgestempelt (Festlegung 5)
 - **Ein falsches Namensmuster unter `.harness/state/`** — deckt der neue Glob
   mehr als die Stempel-Klasse, rutscht ein fremder Key durch die
   Baum-Hash-Ausnahme — **Ausgang:** entfallen: Grund — die Fail-closed-Klausel
@@ -219,21 +225,68 @@ ohne Wellen-Betrieb).
 
 ## 7. Closure-Notiz
 
-*(Wird vor dem `git mv` nach `done/` gefüllt; die drei Paarungen suchen in
-`done/`, also nach dem Move.)*
-
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <Guide oder Sensor> <geschärft/ergänzt>: <was
-  genau> *(„liegt in …" nur, wenn mit diesem Slice wirklich etwas verkörpert
-  wurde; sonst entfällt die Teil-Zeile — gezählt, nicht verkörpert)*
-- **Beobachtungs-Register (`../observations/`):** <`BEO-<KUERZEL>/<slug>/` neu
-  angelegt, Beleg `evidence/slice-mutate-rot-stempel-v1.md` | `evidence/…`
-  ergänzt — Zähler-Stand | keine Beobachtung angefallen>
-- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`;
-  sonst Zeile löschen>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <Anker · Folge-Slice · Register — Ergebnis>
+- **Was hat funktioniert:** die drei Liefer-Punkte von
+  [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 6 je eigenem Zug —
+  Satzerzeuger `harness/tools/mutate-keys.sh` samt Ausnahmen-Nachzug am selben
+  Glob (LP a), Schreiber-Zug `mutate.sh --stamp-keys` samt den fünf
+  Rot-Belegen (LP b), Nacht-Konsum in `.github/workflows/mutate.yml` samt
+  mehrzeiliger `GITHUB_OUTPUT`-Form (LP c) — gemerged als 8b9d147b,
+  je-Check-Keys je 0edebfc8. Die vier merge-blockierenden Review-Findings
+  sind je Beleg aufgelöst (F-1 Verdrahtungs-Zug, F-2/F-3 Lesart je Wächter,
+  F-4 Fächer-Fälle 858–862); der Review-Nachzug dd8095b8 zieht den Leack-Form-Zug
+  nach. Der Stempel-Bestand bleibt bewusst leer (Festlegung 5, kein
+  Retro-Stempel) — der Schreiber ist der einzige Zugang.
+- **Was ging anders als geplant:** (a) die F-3-Lesart — eine fehlende
+  `# verify:`-Zeile liest als `narrow_sensor` statt zu brechen, dokumentiert
+  je Plan DoD (a) (sonst bräche jeder `narrow_sensor`-Fall des Bestands, der
+  Schreiber-Derivation des `waechter`-Feldes zum Trotz); die Lesart liegt an
+  der wörtlichen Festlegung-1/-2-Fassung von
+  [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) vorbei — sie ist im
+  Wächter (`test/mutate-keys.bats`) gezeigt, und der Re-Evaluierungs-Trigger 2
+  desselben ADR trägt die Pflicht, die Träger-Tafel **vor dem ersten
+  gestempelten Bestand** zu zeigen — der erste Konsum-Lauf
+  (2026-11-30, auftraggeberseitig) erfüllt ihn. (b) Der Verifier-Bericht vom
+  2026-11-30 liegt in keinem Arbeitsbaum als Datei (geprüft über alle vier
+  Bäume nach `2026-11-3*`, 0 Treffer) — seine Verdikte reisen in der
+  Übergabe, der Lauf-Beleg übersteht ohne Artefakt unter `docs/reviews/`.
+  (c) Der Leakt-Pointer in §1 nannte `next/`, der Slice liegt in `done/` —
+  Zeiger je Nachzug gezogen. (d) Die Fall-Nummern-Fläche an die
+  Merge-Kette: dieser Baum trägt 858–862 (Stempel-Zug) neben 863
+  (Digest-Zug), der sprach-gates-Arbeitsbaum 875/876 — je Merge die
+  Zuteilung sauber gegen den Bestand ziehen.
+- **Steering-Loop-Eintrag** — gezählt, nicht verkörpert: keine geschärfte
+  Regel, kein neuer Sensor, keine Spec-Lücke; die Lerneintrag-Form benennt
+  die Grenze: Kein Wächter hält, dass ein Host-Vollauf den
+  `--stamp-keys`-Zug fährt bzw. dass ein verpasster Entzug aus dem Bestand
+  verschwinde — die Aktualität des Stempels trägt allein der Schreiber-Zug,
+  fail-closed die Konsum-Lesung (veralteter Satz → die Nacht fährt die
+  gedrifteten Fälle, kein Befund wird geschluckt, Festlegung 3).
+- **Beobachtungs-Register (`../observations/`):** Erst-Anlage
+  `BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter` (Beleg
+  `evidence/slice-mutate-rot-stempel-v1.md`, 1×); Beleg-Ergänzung
+  `evidence/slice-mutate-rot-stempel-v1.md` unter
+  `BEO-ALL/baum-hash-deckt-nicht-jeden-pruefgegenstand` (5×, Stand-Zeile
+  nachgezogen); der Plan §6 nannte als Register-Ziel
+  `BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`
+  — der Eintrag trägt `Stand: gestrichen` (Grund: der Beleg-Slot von
+  `make mutate`), die Klasse zieht auf die Erst-Anlage. Keine weitere
+  Beobachtung angefallen — `stamp-abbruch-hinterlaesst-teilbestand` (1×)
+  bekam keinen Beleg, die Antizipation des Plans §8 traf nicht ein.
+- **Folge-Slices:** keine — die zwei Zukunftsläufe tragen sich je Ausgang
+  aus §6: der erste Konsum-Lauf über dem Bestand (Erstbestand je
+  Festlegung 5) und der erste `MUTATE_FORCE=1`-Vollauf mit `--stamp-keys`,
+  beide dem auftraggeberseitigen Konsum-Zug zugeordnet; die
+  Fall-Nummern-Fläche der Merge-Kette steht oben.
+- **Risiken aus §6:** weiter offen → Register (Schreiber-Rest, Erst-Anlage
+  oben); eingetreten → geplanter Nachzug (erster Konsum-Lauf oben); entfallen
+  — die Fail-closed-Klausel im Kopf von `working-tree-hash.sh` hält den
+  Bestand außerhalb der deklarierten Klassen, und der Boundary-Fall von
+  `test/mutate-keys.bats` hält den Glob gegen die Key-Klasse (Festlegung 5).
+- **Drei Paarungen:** Anker — entfällt, keine Regel trägt einen
+  `seit slice-mutate-rot-stempel-v1`-Anker (gezählt, nicht verkörpert);
+  Folge-Slice — entfällt, keine Datei in `open/` oder `next/` nennt diesen
+  Slice als Nehmer; Register — die zwei Einträge oberhalb, Zählerstand je
+  `ls docs/plan/planning/observations/<Eintrag>/evidence/*.md`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
@@ -262,7 +315,7 @@ gemergte Zähler je `evidence/`-Datei):
   kein neuer Folge-Slice aus dieser Ansicht.
 - `BEO-ALL/mutate-cases-leakt-in-den-bats-gruen-vorlauf` — **3×** — gehört
   dem Leakt-Zug
-  ([`slice-mutate-cases-leakt-nicht-am-teillauf`](../done/slice-mutate-cases-leakt-nicht-am-teillauf.md)),
+  ([`slice-mutate-cases-leakt-nicht-am-teillauf`](slice-mutate-cases-leakt-nicht-am-teillauf.md)),
   nicht diesem; hier **keine Treffer** — die env-Zug-Zeilen werden
   ausdrücklich nicht berührt.
 - `BEO-ALL/baum-hash-deckt-nicht-jeden-pruefgegenstand` — **4×** — trifft
