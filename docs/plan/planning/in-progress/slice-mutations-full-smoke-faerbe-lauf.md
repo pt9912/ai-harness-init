@@ -123,6 +123,17 @@ auf dem Bestand gelesen, `Verantwortlich:` wird am Übergang gesetzt.
 - `in-progress` → `open` (blockiert): der CI-Branch fällt erneut an der
   Infrastruktur-Fallklasse — Carveout-Klärung an der Vorabzug-Kette; kein
   stiller Stempel, kein lokaler Vollauf als Ausweg.
+  *Grund (nachgetragen, Rückführung 2026-11-30):* der lokale Erstlauf
+  (`MUTATE_FORCE=1 MUTATE_JOBS=10`) bricht je Treiber-Vorlauf in der
+  Isolationskopie — `ISOLATION_EXCLUDES=(./.harness/state)`
+  (`harness/tools/mutate.sh:352`) schließt Carrier-/Key-Ablage je Kopie aus,
+  der Grüenvorlauf `make full-smoke` fällt je Kopie je „AUSGANG BAUM"
+  (keine der fünf Netz-Artefakt-Formen), ohne dass ein Fall je färbt; die
+  Direkt-Fassungen am selben Stand `09b408d3` sind zweimal grün
+  (`make full-smoke-host` Exit 0, `make full-smoke` Exit 0 — beide je alle
+  sieben Varianten, Keys je Ablage-Schlüssel-Commit auf dem Lauf-Zweig).
+  65 von 65 Fällen des Slices sind `full-smoke` — die Fall-Strecke steht
+  damit je Klasse still; kein stiller Stempel, kein Kraftzug an der Sperre.
 
 ## 5. Closure-Trigger
 
