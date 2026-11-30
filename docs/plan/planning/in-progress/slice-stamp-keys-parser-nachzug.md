@@ -130,7 +130,9 @@ einem **realen** Host-Vollauf-Log rot sah.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `harness/tools/mutate.sh` | update | Skip je Zeilen-Form des Vollauf-Logs; Bruchstelle Zeile 1424 (`kopf`-Zweig ohne `fall`-Setzung) weg — nach LH-QA-01: keine halluzinierte Toleranz, jede Zeile einer bekannten Form des Vorgangs benannt |
+| `harness/tools/mutate.sh` | update | Skip je Zeilen-Form des Vollauf-Logs; Bruchstelle Zeile 1424 (`kopf`-Zweig ohne `fall`-Setzung) weg — nach [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6):
+keine halluzinierte Toleranz, jede Zeile einer bekannten Form des Vorgangs
+benannt |
 | `test/mutations/877-stamp-keys-kopf-zeilen-skippen.sh`, `878-stamp-keys-exzert-zeile-skippt.sh`, `879-stamp-keys-treiber-befund-skippt.sh` | neu | Fall-Anlage je [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md), je eine Mutations-Klasse (Kopf-Zeile · Exzert-Zeile · BEFUND-Zeile) |
 | `test/mutate-keys.bats` | update (Fälle) | drei Wächter-Fälle, je Fall rot über dem Teillauf-Zug — Happy/Negative nach LP1/LP2 |
 | [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) | update | §stamp-keys-Konsum: Fall-Liste + benannte Grenze (Treiber-Stamm unentscheidbar) |

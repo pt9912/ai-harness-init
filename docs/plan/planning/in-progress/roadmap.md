@@ -19,14 +19,17 @@ nicht hier.
 - [welle-09 — Modul-15-Konformität](../welle-09-modul-15-konformitaet.md)
 - [welle-ohne-docker — Gates und Lab-Läufer docker-los](../done/welle-ohne-docker.md)
 
-Nichts in Arbeit. `in-progress/` trägt keinen Slice — die wellenlose Lieferung
-[slice-gates-pruefgegenstand-stempel-v1](../done/welle-baseline-sprung-v7-0-0/slice-gates-pruefgegenstand-stempel-v1.md)
-und [slice-stamp-records-konsum-v1](../done/welle-baseline-sprung-v7-0-0/slice-stamp-records-konsum-v1.md),
-`doku-nachzug-ohne-docker`, die welle-ohne-docker-Slices und
+**In Arbeit:** wellenlos —
+[slice-stamp-keys-parser-nachzug](../in-progress/slice-stamp-keys-parser-nachzug.md)
+(Zweig slice-stamp-keys-parser-nachzug, Arbeitsbaum
+`/Development/ai-harness-init-stampkeyfix`). Die wellenlose Lieferung
 [slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
-liegen in `done/` — je [Abgeschlossene Wellen](#abgeschlossene-wellen); die
-geplante [Färbungs-Übergabe](../next/slice-mutations-full-smoke-faerbe-lauf.md)
-liegt in `next/`.
+ist geschlossen — das Closing-Log steht je
+[Abgeschlossene Wellen](#abgeschlossene-wellen); die wellenlose Vorlauf-Züge
+vor ihr (`doku-nachzug-ohne-docker`, die welle-ohne-docker-Slices) liegen in
+`done/`; die geplante
+[Färbungs-Übergabe](../next/slice-mutations-full-smoke-faerbe-lauf.md) liegt
+in `next/`.
 
 ## Nächste Wellen
 
