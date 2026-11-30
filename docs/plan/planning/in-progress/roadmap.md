@@ -27,7 +27,7 @@ nicht hier.
 [slice-report-stub-adopter-abweichung](slice-report-stub-adopter-abweichung.md)
 (Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage)
 und
-[slice-stub-umbruch-kennungen-und-zeilenlaenge](slice-stub-umbruch-kennungen-und-zeilenlaenge.md)
+[slice-stub-umbruch-kennungen-und-zeilenlaenge](../done/slice-stub-umbruch-kennungen-und-zeilenlaenge.md)
 (Zweig stub-umbruch, GitHub-Issue #2, Lesung liest ganze Listenpunkte, 120-Zeichen-Halt);
 geschlossen je Closure:
 [slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md),
