@@ -19,15 +19,21 @@ nicht hier.
 - [welle-09 — Modul-15-Konformität](../welle-09-modul-15-konformitaet.md)
 - [welle-ohne-docker — Gates und Lab-Läufer docker-los](../done/welle-ohne-docker.md)
 
-**In Arbeit:** Nichts in Arbeit. — die wellenlosen Slices
-[slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md)
+**In Arbeit:** die wellenlosen Slices
+[slice-mutations-befund-attribution-konkurrenz](slice-mutations-befund-attribution-konkurrenz.md)
+(Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs)
 und
-[slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md)
-sind je Closure geschlossen; die offene Adresse der 3x-Lücke
+[slice-mutations-vorlauf-je-faehrenden-modi](slice-mutations-vorlauf-je-faehrenden-modi.md)
+(Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen);
+geschlossen je Closure:
+[slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md),
+[slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md);
+die offene Adresse der 3x-Lücke
 ([slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md))
 liegt in `open/`, die
 [Färbungs-Übergabe](../open/slice-mutations-full-smoke-faerbe-lauf.md) liegt
-in `next/`.
+in `next/`, der Claim ist
+[commit-angemeldet](../next/slice-mutations-full-smoke-faerbe-lauf.md).
 
 ## Nächste Wellen
 
