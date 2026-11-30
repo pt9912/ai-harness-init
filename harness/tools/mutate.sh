@@ -456,8 +456,12 @@ prepare_prerun_log() {
 # GRENZE: die Probe sagt, dass das Binary ein Zeugnis schreibt, nicht, WELCHE Fassung es
 # traegt — ein veraltetes Binary am richtigen Pfad geht hier durch; die Fassung traegt der
 # Fetch mit seiner Digest-Kette (Kopf von harness/tools/dcheck-fetch.sh), nicht dieser Check.
-# Sensor: test/mutate-driver.bats „driver: der Carrier-Vorabzug bricht je Form ab (fehlt ·
-# nicht ausfuehrbar · Probe schweigt), bevor der Basis-Vorlauf make ruft";
+# Sensor: test/mutate-driver.bats, vier Tests je wörtlich —
+# „driver: der Carrier-Vorabzug bricht an 'fehlt' ab, bevor Beleg-Entwertung,
+# Isolationskopie und Basis-Vorlauf fragen" ·
+# „driver: der Carrier-Vorabzug bricht an 'nicht ausfuehrbar' ab und nennt den Pfad" ·
+# „driver: der Carrier-Vorabzug bricht an 'Probe schweigt' ab und nennt Probeform und Ausgang" ·
+# „driver: der Carrier-Vorabzug bricht ab, BEVOR der Basis-Vorlauf make ruft";
 # · seit slice-mutations-vorabzug-carrier-30s.
 carrier_vorabzug() {
   local pfad name fetch out rc
