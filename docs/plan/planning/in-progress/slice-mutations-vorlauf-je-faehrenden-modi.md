@@ -56,7 +56,7 @@ wird — Rand-Formen FORCE und All-decken je Form benannt.
 - [ ] **LP1** — `test/mutate-driver.bats` trägt den Wache-Block, der die Reihenfolge-Kopplung hält
       (Skip-Lesung vor `used_modes`/Basis-Zug): über einer Selektion mit einem fahrenden
       `test-bats`-Fall und einem deckenden Fall eines zweiten Modi nennt die `Basis-Zug`-Meldung
-      nur die Stufe des fahrenden Falls; `test/mutations/892-<slug>.sh` entzieht den Zug
+      nur die Stufe des fahrenden Falls; `test/mutations/894-vorlauf-modi-nur-fahrende.sh` entzieht den Zug
       (Filter-Entzug am Skip-Block) und färbt den Block rot am echten Treiber — Anlage-Form je
       [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md)
       (sed-Anker im Quell-Bestand, `# files:` nennt
@@ -89,7 +89,7 @@ wird — Rand-Formen FORCE und All-decken je Form benannt.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | `test/mutate-driver.bats` | update | Wache-Block in der Block-Gruppe „SKIP-Lesung": Selektion mit einem fahrenden `test-bats`-Fall und einem deckenden Fall eines zweiten Modus → die `Basis-Zug`-Meldung trägt nur `test-bats`; je Entzug-Form (Filter entnommen, Block hinter die `used_modes`-Ableitung versetzt) ein Mess-Fall — Happy und Entzug nach [`AGENTS.md`](../../../../AGENTS.md) §3.6 |
-| `test/mutations/892-<slug>.sh` | neu | Anlage je [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md): `# files: harness/tools/mutate.sh`, `# expect: <der neue Wache-Block>`, `# verify: test-bats`; der Entzug löst den Filter-Zug aus der Reihenfolge, sed-Anker im Quell-Bestand |
+| `test/mutations/894-vorlauf-modi-nur-fahrende.sh` | neu | Anlage je [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md): `# files: harness/tools/mutate.sh`, `# expect: <der neue Wache-Block>`, `# verify: test-bats`; der Entzug löst den Filter-Zug aus der Reihenfolge, sed-Anker im Quell-Bestand |
 | `harness/sensors/mutate.md` | update | §Skip-Lesung: Kopplungs-Satz je Form — der Vorlauf-Modus-Satz leitet sich je fahrenden Fällen ab (FORCE je volle Auswahl, All-decken je kein Vorlauf), Messstelle ist die `Basis-Zug`-Meldung |
 
 Ansatz: Der Messpunkt ist die `Basis-Zug`-Meldung (`mutate: Basis-Zug einmal vor dem Fork
