@@ -75,7 +75,7 @@ Targets als Weg nennen, ziehen docker-los nach.
   `DCHECK_REF`-Pin bleiben opt-in Weg
   ([`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md));
   der docker-lose Weg kommt dazu, keiner wird gestrichen — dieselbe Linie wie
-  die bisherigen ADR-0109-Konversionen.
+  die bisherigen [`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)-Konversionen.
 
 ## 2. Definition of Done
 
@@ -137,7 +137,7 @@ Targets als Weg nennen, ziehen docker-los nach.
 | [`harness/sensors/commit-msg-check.md`](../../../../harness/sensors/commit-msg-check.md) | update | LP2: Prüf-Instanz- und Sperren-Beschreibung docker-los (§3.7-Form) |
 | [`.claude/hooks/pretooluse-commit-msg-guard.sh`](../../../../.claude/hooks/pretooluse-commit-msg-guard.sh) | update | LP2: Kopf-Kommentar („(docker/d-check)") docker-los; der Code-Pfad der Ersetzungs-Stelle ist unberührt |
 | [`harness/README.md`](../../../../harness/README.md) §Sensors | update | LP2: nur falls die Target-Zeile docker zum `make`-Weg nennt — voraussichtlich kein Edit |
-| [`test/commit-msg-guard.bats`](../../../../test/commit-msg-guard.bats) | update | LP3: Kopf-Kommentar-Annahme docker-los + Fall-Anlage je Transport-Form (MR-071-Form) |
+| [`test/commit-msg-guard.bats`](../../../../test/commit-msg-guard.bats) | update | LP3: Kopf-Kommentar-Annahme docker-los + Fall-Anlage je Transport-Form (Form je [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)) |
 
 - Ansatz: die Flag-Zeile wird als Ganzes umgestellt und einmal gegen
   `d-check.mk` diff-geprüft (Audit-Kommando am Target-Kommentar) — nie
