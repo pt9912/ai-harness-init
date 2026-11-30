@@ -22,7 +22,7 @@ nicht hier.
 **In Arbeit:** die wellenlosen Slices
 [slice-mutations-befund-attribution-konkurrenz](slice-mutations-befund-attribution-konkurrenz.md)
 (Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs),
-[slice-mutations-vorlauf-je-faehrenden-modi](slice-mutations-vorlauf-je-faehrenden-modi.md)
+[slice-mutations-vorlauf-je-faehrenden-modi](../done/slice-mutations-vorlauf-je-faehrenden-modi.md)
 (Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen),
 [slice-report-stub-adopter-abweichung](slice-report-stub-adopter-abweichung.md)
 (Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage)
