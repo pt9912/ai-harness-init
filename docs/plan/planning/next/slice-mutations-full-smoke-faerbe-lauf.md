@@ -34,7 +34,9 @@ die Färbung hält die Anlagen-Zusagen je Fall (die Mutations-Prüfmethode
 „keine halluzinierten Gates" auf der Fall-Ebene); die Spec nennt den
 Treiber und den CI-Branch nicht. Der Verweis zeigt **aufwärts**.
 
-**Verantwortlich:** —
+**Verantwortlich:** Implementer-Lauf (Rolle Implementation, Zweig
+`slice-mutations-full-smoke-faerbe-lauf`, Arbeitsbaum
+`/Development/ai-harness-init-faerbelauf`)
 
 **Autor:** Planner (Rolle Planner, Closure-Lauf
 slice-sprach-gates-host-wege-v1). **Datum:** 2026-11-30.
