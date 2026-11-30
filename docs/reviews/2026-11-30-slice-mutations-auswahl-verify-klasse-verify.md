@@ -17,7 +17,7 @@ Closure frisch wiederholt (Closure-Commit je ADR-0111-Muster).
   CI-Branch-Form meldet Exit 10 mit Push-Ref
   `mutate/slice-mutations-auswahl-verify-klasse--klasse-full-smoke-4eed611f`
   (make: „Fehler 10"), je
-  [`harness/sensors/mutate.md`](../mutate.md#ci-branch-make-mutate-auswahl-make-mutate-branch)
+  [`harness/sensors/mutate.md`](../../harness/sensors/mutate.md#ci-branch-make-mutate-auswahl-make-mutate-branch)
   §CI-Branch. Fail-closed je
   [`MR-017`](../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed):
   ein unbekannter Klassen-Wert und eine leere Ergebnis-Menge brechen laut ab
@@ -42,7 +42,7 @@ Closure frisch wiederholt (Closure-Commit je ADR-0111-Muster).
   Anspruchs-Anker über der Klassen-Menge je
   [`MR-090`](../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit))
   und ihre Stellung neben dem Diff-Anker stehen in
-  [`harness/sensors/mutate.md`](../mutate.md) §Die Klassen-Auswahl mit dem
+  [`harness/sensors/mutate.md`](../../harness/sensors/mutate.md) §Die Klassen-Auswahl mit dem
   Herkunfts-Anker `seit slice-mutations-auswahl-verify-klasse`.
 - **`make gates` grün — bestätigt je Stempel** `4eed611f` (je-Check-Keys der
   Gate-Läufe `a83b6eda`/`4eed611f`); an der Closure frisch wiederholt.

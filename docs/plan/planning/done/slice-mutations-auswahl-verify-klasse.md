@@ -103,7 +103,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
   Diff-Anker [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
   daneben weiter trägt) stehen in
   [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md).
-- [ ] `make gates` grün.
+- [x] `make gates` grün.
 - [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
 - [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
@@ -256,8 +256,10 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei/` — benannt, nicht
   als getragen behauptet ([`ADR-0069`](../../adr/0069-beleglose-register-verzeichnisse-sind-ein-befund-der-paarung-keine-ausnahme.md)
   Festlegung 2).
-- **`make gates` grün:** *(Häkchen und Beleg im Commit nach dem `git mv`,
-  je frisch wiederholtem Lauf und ADR-0111-Keys auf dem Tip.)*
+- **`make gates` grün:** je Stempel `4eed611f` und frisch wiederholt an der
+  Closure (Lauf nach dem `git mv`; je-Check-Keys committet je
+  [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md)
+  auf dem Tip).
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
