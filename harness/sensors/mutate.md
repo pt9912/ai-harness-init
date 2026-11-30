@@ -599,7 +599,19 @@ fahrend (Fall `861-mutate-keys-klassen-fail-closed`). Wächter: `test/mutate-key
 Fall-Anlagen) und die Mutations-Fälle `853-mutate-keys-menge-stempelausschluss`,
 `854-stamp-keys-befund-entzug`, `850-mutate-konsum-unformal-stempel-still-weg`,
 `851-mutate-konsum-narrow-sensor-skip`, `852-mutate-rot-key-gitignore-ausnahme` (Anlage nach
-[`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)).
+[`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md));
+die Lesung des Result-Files liest nur Fall-Urteil-Zeilen — die Kopf-, Fortschritts-,
+Summen- und eingerückten Worker-Exzert-Zeilen und die Treiber-BEFUND-Zeilen mit ihren
+Namen-Klassen (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`, `host-baum`,
+`zeit-bilanz`) skippen, ein Result-File ohne Fall-Urteil-Zeile bricht vor dem ersten Zug
+(Fälle `877-stamp-keys-kopf-zeilen-skippen`, `878-stamp-keys-exzert-zeile-skippt`,
+`879-stamp-keys-treiber-befund-skippt`). **Grenze:** der Treiber-Skip hält nur die Form
+der Zeile, nicht den Vorgang dahinter — eine Fall-Urteils-Zeile, deren Fall-Stamm einer
+der Treiber-Namen-Klassen gleicht (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`,
+`host-baum`, `zeit-bilanz`), liest der Stempel mit derselben Regel und schreibt für sie
+keinen roten Key; ein Fall mit solchem Stamm ist am Datenträger nicht von der
+Treiber-Befund-Zeile unterscheidbar, und der Konsum stempelt nichts, was er nicht
+unterscheidet.
 Die Nacht-Verdrahtung belegt der reale Nacht-Lauf, nicht ein lokaler Wächter;
 [`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function
 „Was hier nicht behauptet wird". **Grenze (ungenannt wäre die Zusage zu viel):** kein Wächter
@@ -619,6 +631,17 @@ eigenen Schritt `make release-warten` (einmal, vor den Shards; urteilt nicht, Ex
 der Grenze); `test/mutate-auswahl.bats` hält diese Verdrahtung über der Workflow-Datei als Text,
 nicht die Wirkung gegen ein später veröffentlichtes Release — ein Tag-Push nach Ablauf der Grenze
 fällt im Grün-Vorlauf weiter mit 404 (Zeilen dazu: `docs/user/releasing.md`, Schritt 6).
+
+**Grenze — Range-Deckung eines rekonstruktiven Nachzugs:** Fall-Anlagen, die dem
+Claim-Commit vorangehen, erreicht die Range `<Claim-Commit>..HEAD` nicht — die
+Auswahl läuft über der leeren Menge laut (Exit 0, „0 Fall/Faelle"), und der
+automatisierte Teillauf-Rot-Zug je
+[`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md)
+Festlegung 3 läuft nicht; fehlt der Claim-Commit (Slice ohne Plan-Datei in
+`in-progress/`), bricht der Aufruf fail-closed (Exit 2). Kein Wächter hält die
+Range-Deckung; Träger ist der Lauf, der die je-Fall-Rot-Züge handfahrt
+(`AGENTS.md` §3.6-Form: Review-Report und Verifikations-Bericht).
+· seit slice-stamp-keys-parser-nachzug (Paarung (a) je §7 des Slices).
 
 **Die Basis ist der Claim-Commit, nicht der Slice.** `git diff <Claim-Commit> HEAD` umfasst jeden
 Commit nach dem Claim, auch die anderer Rollen und Slices auf `main`. Die Fallmenge kann dadurch
