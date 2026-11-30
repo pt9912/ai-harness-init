@@ -100,7 +100,7 @@ und sind einzeln lieferbar.
 
 ## 2. Definition of Done
 
-- [ ] **LP1 (Treiber):** der Basis-Zug fährt einmal je Vollauf/Teillauf
+- [x] **LP1 (Treiber):** der Basis-Zug fährt einmal je Vollauf/Teillauf
       (beide Stufen, kein Fall-Urteil) und bricht einen roten Baum vor der
       ersten Mutation fail-closed ab; je Fall fährt der Fall-Zug das
       `# expect:`-Target (Bats `-f` je Form / Go `-run` je Namen) vor der
@@ -112,7 +112,7 @@ und sind einzeln lieferbar.
       fällt still weg → rot, der Wächter-Vorlauf-Zug fällt still weg → rot —
       je eine rote Probe am realen Treiber, nicht an einer Fixture-Fassung
       (`AGENTS.md` §3.6).
-- [ ] **LP2 (Auswahl):** `make mutate-auswahl` urteilt in diff-geleiteter
+- [x] **LP2 (Auswahl):** `make mutate-auswahl` urteilt in diff-geleiteter
       Form mit unveränderter Ausgabe — Fallmenge, CI-Branch-Urteil
       (Exit 0 lokal / Push `mutate/<kennung>-<sha8>`, über `make` Exit 2),
       lokale Fall-Zeile; die Bestands-Anlagen-Form der `# files:`-Muster bleibt
@@ -120,25 +120,25 @@ und sind einzeln lieferbar.
       `test/mutate-auswahl.bats`; Wache: dieselbe Fallmenge wie die
       Einlese-Form an einem Pfad-Satz der Größe des Vorgang-Bestands
       (99 geänderte Pfade) — rote Probe je §3.6 an der Auswahl selbst.
-- [ ] **LP3 (Nachzug):** der Push je geändertem Fall-Satz nutzt je neuem
+- [x] **LP3 (Nachzug):** der Push je geändertem Fall-Satz nutzt je neuem
       Ref-Namen mit erhaltenen fail-closed Form-Namen-Kontrolle, und der
       CI-Konsum liest `mutate-ergebnis.txt` statt einer Abfrage-Schleife.
       Nachweis über `test/mutate-keys.bats` /
       `test/mutate-auswahl.bats`; je geändertem Fall trägt
       [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (volle Slice-Kennung im Dateinamen) — Rollenwechsel nach Schritt 8
       des Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review.
-- [ ] Doku-Update: [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+- [x] Doku-Update: [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       — die zwei Vorlauf-Züge (Zug 1), die diff-geleitete Auswahl-Form (Zug 2)
       und der Nachzugs-Zug ohne Warteschleife (Zug 3) in der §CI-Branch- und
       Treiber-Prosa; `make docs-check-host` grün.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
       neues Verzeichnis oder weitere Evidence-Datei; keine Beobachtung
       angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang
+- [x] Jedes Risiko aus §6 trägt einen Ausgang
       (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) — geprüft von der
       nächsten Welle-Closure (Repo mit Wellen; dieser Slice wellenlos).
@@ -187,44 +187,99 @@ gefahren. Übergang nach `done/` erst mit gefüllter §7.
 - Die je-Fall-Suite-Beweise schrumpfen auf Basis-Ebene — ein Fall, der an
   einem Umfeld-Zug des Treibers scheitert, hat keinen je-Fall-Suite-Beweis
   ([ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
-  Festlegung 3, akzeptiertes Negativ) — **Ausgang:** (geplant) entfallen —
-  die Grenze trägt Festlegung 3 als benanntes Negativ; auf einen Wächter für
-  die je-Fall-Suite wird nicht beharrt. *(Ausgang wird bei der Closure
-  gezogen.)*
+  Festlegung 3, akzeptiertes Negativ) — **Ausgang:** entfallen — die Grenze
+  trägt Festlegung 3 als benanntes Negativ; auf einen Wächter für
+  die je-Fall-Suite wird nicht beharrt. Beleg: Verifier-Bericht
+  `docs/reviews/2026-11-30-slice-mutations-vorlauf-split-v1-verify.md`
+  (LP1) — der je-Fall-Zug misst das Target vor der Mutation, der Basis-Zug
+  trägt den Baum.
 - Die diff-geleitete Auswahl divergiert von der Einlese-Form (zu breit oder
-  zu eng gelesen) — **Ausgang:** (geplant) eingetreten → Folge-Slice
+  zu eng gelesen) — **Ausgang:** eingetreten → Folge-Slice
   (Anlagen-Form-Namen je [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
   auf die diff-geleitete Menge); entfallen bei tragender Ausgabe-Gleich-Wache
-  über beide Züge. *(Ausgang wird bei der Closure gezogen.)*
+  über beide Züge — **Ausgang:** entfallen — die Ausgabe-Gleich-Wache trägt
+  (99-Pfad-Gleichheit in `test/mutate-auswahl.bats` gegen die Einlese-Form)
+  und der CI-Nachzug liest aus derselben Auswahl die Fallmenge 61
+  (Slice: 61); die Anlagen 849/871/872 halten die Formen je
+  [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
+  am diff-geleiteten Bestand. Beleg: Verifier-Bericht (LP2) und der Nachzug
+  `gepruefter Commit: 28c1141e` (Ergebnis-Commit `2ee37a8b`).
 - Der Konsum-Kennung `slice-mutate-vorlauf-je-driftfaecher-v1` von
   [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
   Festlegung 5 fehlt die Slice-Datei — der Wächter-Fälle-Nehmer ist noch keine
-  Adresse im Planning-Baum — **Ausgang:** (geplant) weiter offen →
-  `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei` im Register, sofern
-  bei der Closure keine Eröffnung vorliegt. *(Ausgang wird bei der Closure
-  gezogen.)*
+  Adresse im Planning-Baum — **Ausgang:** weiter offen →
+  `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei` im Beobachtungs-
+  Register (Erst-Anlage, beleglos benannt). Die Slice-Datei ist bei der
+  Closure nicht eröffnet (`grep -rl 'mutate-vorlauf-je-driftfaecher-v1'
+  docs/plan/planning/` → 1 Treffer, der Verweis des Plans selbst).
 - Der Nachzugs-Push liest der Konsum, bevor der Push liegt, oder ein Ref-Name
-  kollidiert — **Ausgang:** (geplant) entfallen — die fail-closed
+  kollidiert — **Ausgang:** entfallen — die fail-closed
   Form-Namen-Kontrolle bleibt, und der Konsum liest die Datei erst nach dem
-  Push-Zug. *(Ausgang wird bei der Closure gezogen.)*
+  Push-Zug. Beleg: der Nachzug lief je neuem Ref-Namen
+  (`gepruefter Commit: 28c1141e`), die sechs Refs je 8-Hex-Suffix-Form waren
+  kollisionsfrei und sind nach dem Beleg gelöscht (`git ls-remote` danach
+  leer; Verifier-Bericht, LP3).
 
 ## 7. Closure-Notiz
 
 *(Reihenfolge: vor dem `git mv` nach `done/` füllen; die letzte DoD-Zeile —
 die drei Paarungen — prüft die nächste Welle-Closure.)*
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <Guide oder Sensor geschärft/ergänzt: was —
-  oder gezählt, nicht verkörpert, wenn nichts verkörpert wurde>
-- **Beobachtungs-Register (`../observations/`):** <Beleg / keine Beobachtung
-  angefallen>
-- **Folge-Slices:** <Konsum-Eröffnung der Wächter-Fälle (b-1)/(b-2) samt
+- **Was hat funktioniert:** alle drei Züge je eigenem Diff — der Basis-Zug
+  fährt einmal je Lauf an Kopie 1 fail-closed vor dem Fork (`green_prerun`),
+  der Fall-Zug fährt je Fall nur das `# expect:`-Target; die Auswahl liest
+  diff-geleitet (Wanduhr 8,74 s gegen über 400 s Exit 124 je Wache der
+  Einlese-Form, gemessen im Verifier-Bericht
+  `docs/reviews/2026-11-30-slice-mutations-vorlauf-split-v1-verify.md`) mit
+  byte-gleicher Fallmenge; der CI-Nachzug schreibt `mutate-ergebnis.txt`, das
+  der Konsum liest statt in einer Abfrage-Schleife zu warten —
+  `Urteil: gruen` über 61 Fälle, `gepruefter Commit: 28c1141e`.
+- **Was ging anders als geplant:** drei Befund-Klassen unter dem Lauf — (a)
+  Review F-1: der Basis-Zug fuhr im Einzeltoken-Mix (`test-bats` und `test-go`
+  je Einzeltoken, der übliche Vollsweep) nur eine Stufe; der Fächer folgt je
+  vorkommendem Einzeltoken (Commit `7c1519aa`, Anlage `871`). (b) Der
+  env-Auszug entzog dem inneren Zug nur die Umgebungs-Variante —
+  Kommandozeilen-Variablen wandern via `MAKEFLAGS` in jedes Sub-`make`;
+  die Auszug-Zeile trägt dies (`66f6b9a0`, Fall `849` auf die erweiterte
+  Zeile gezielt). (c) drei CI-Infrastruktur-Befunde am Runner traten vor dem
+  je-Fall-Satz auf (a-check-Carrier am Shard `79407680`, bats-Fassungs-Zug
+  `29ac4186`/`fcddb9c1`), keiner trug Treiber-Logik. Offen übergeben an die
+  zwei Folge-Läufer (sprach-gates, mutate-rot-stempel): die Anlagen-Fläche
+  `871`/`872` — deren `# files:`-Zuschnitte kollidieren mit den
+  branch-gebundenen Zuschnitten der Sprach-Skripte, die dieselben zwei Fälle
+  führen — und die Kommentar-Fläche an `harness/tools/mutate.sh` (env-Auszug-
+  Zeile nach dem `MAKEFLAGS`-Zusatz); beide sind beim nächsten Anfassen der
+  Anlagen zu ziehen.
+- **Steering-Loop-Eintrag:** gezählt, nicht verkörpert — keine geschärfte
+  Regel, kein neuer Sensor, keine Spec-Lücke. Der Verifier-Übergabe-Rest
+  (Wächter `worker-zug-kann-sigint-fangen` in `test/mutate-driver.bats`
+  ohne Fall in `test/mutations/`, Rot-Beleg nur die Commit-Aussage
+  `367b62bf`) zählt als Auftreten der Klasse
+  `BEO-ALL/neuer-waechter-ohne-mutations-fall`; der bestehende Folge-Slice
+  `slice-der-mutations-treiber-sieht-bindung-und-abdeckung` (in `open/`)
+  trägt den Sensor der Klasse, Zielort `AGENTS.md` §3.6.
+- **Beobachtungs-Register (`../observations/`):** ein weiteres Auftreten —
+  Beleg `evidence/slice-mutations-vorlauf-split-v1.md` unter
+  `BEO-ALL/neuer-waechter-ohne-mutations-fall` (Zählerstand am Datei-Zug:
+  `ls docs/plan/planning/observations/BEO-ALL/neuer-waechter-ohne-mutations-fall/evidence/*.md | wc -l` → 21); eine
+  Erst-Anlage — `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei`,
+  beleglos benannt (der Vorgang der Anlage trifft die Klasse nicht); sonst
+  keine Beobachtung der Sub-Area angefallen.
+- **Folge-Slices:** die Konsum-Eröffnung der Wächter-Fälle (b-1)/(b-2) samt
   README-Zelle je
   [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
-  Festlegung 5, falls offen>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang>
-- **Drei Paarungen:** <geprüft von der nächsten Welle-Closure>
+  Festlegung 5 (Kennung `slice-mutate-vorlauf-je-driftfaecher-v1`) ist nicht
+  eröffnet — die Adresse liegt benannt im Register, die Eröffnung ist
+  Folgepflicht des Konsum-Zugs. Für den `set -m`-Wächter trägt der
+  bestehende
+  Folge-Slice
+  `slice-der-mutations-treiber-sieht-bindung-und-abdeckung` den Sensor.
+- **Risiken aus §6:** jedes mit einem Ausgang — entfallen (je-Fall-Suite,
+  mit Beleg), entfallen (Auswahl-Divergenz, mit Beleg), weiter offen
+  (Konsum-Adresse → Register), entfallen (Nachzugs-Push, mit Beleg).
+- **Drei Paarungen:** geprüft von der nächsten Welle-Closure — Anker: keine
+  Regel trägt einen `seit slice-mutations-vorlauf-split-v1`-Anker; 
+  Folge-Slice: die zwei Kennungen oben; Register: die zwei Einträge oben.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
