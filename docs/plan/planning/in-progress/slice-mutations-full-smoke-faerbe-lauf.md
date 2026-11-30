@@ -145,6 +145,21 @@ je Stempel — + Review-Schluss + Lerneintrag in §7.
 ## 7. Closure-Notiz
 
 - *(wird bei dessen Closure gefüllt)*
+- **Rückführung `in-progress` → `next`** — **Grund:** der Auswahl-Weg zu
+  LP1 ist am Treiber blockiert, nicht am Bestand. Verifiziert (Planner,
+  2026-11-30): `make mutate-auswahl SLICE=slice-mutations-full-smoke-faerbe-lauf`
+  fällt auf **0 Fall/Faelle ueber a81e947c9556..HEAD** (Exit 0) — die 65
+  `# verify: full-smoke`-Fälle tragen Produkt- und Doku-Pfade in `# files:`,
+  der Claim-Diff berührt keinen; ein CI-Branch-Push würde Shards über die
+  leere Menge fahren und grün vakuum-true je
+  [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4
+  schreiben. Die nötige Auswahl-Form (Fall-Menge über die `# verify:`-Klasse,
+  diff-unabhängig) ist eine Treiber-Form, die §1 hier ausdrücklich ausschließt
+  — sie trägt [`slice-mutations-auswahl-verify-klasse`](../open/slice-mutations-auswahl-verify-klasse.md)
+  (liegt in `open/`). Die Bedingung der vorab benannten Rückführung in §4
+  trat nicht ein — der Grund ist dieser Befund, nicht die Größe. **LP1 und
+  LP2 stehen unverändert;** Bedingung für das erneute Übernehmen: die
+  Klassen-Auswahl dieses Nachbars liegt im Bestand.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
