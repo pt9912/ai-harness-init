@@ -1946,6 +1946,121 @@ STUB
   [ "$(grep -c '^tar ' "$TL_ROOT/probe.log")" -ge 1 ]
   rm -rf "$TL_ROOT"
 }
+
+# --- Konkurrenz-Fingerprint und -Attribution -----------------------------------
+# Ein zweiter Mutations-Treiber auf demselben HOST teilt Docker-Tags, Build-Cache und
+# TMPDIR; der Lock serialisiert nur denselben Repo-Weg (Kopf von harness/tools/mutate.sh).
+# Der Fingerprint (konkurrenz_pruefen, LP1) markiert je Lauf-Start mit einer Warnung, der
+# Attributions-Zug (run_case über konkurrenz_attribution, LP2) liest den Befund-Grund eines
+# smoke/full-smoke-Falls bei Markierung als Konkurrenz-Klasse statt dem Baum-Verdikt. Der
+# Zahn beider Befund-Faelle steht in test/mutations/895: die Anlage entzieht den
+# Attributions-Zug und die beiden faerben an der fehlenden Klasse rot (MR-071/MR-090).
+# GRENZE am Ort: die Abwesenheits-Seite des Fingerprints am REALEN Host-State traegt
+# dieser bats-Ort nicht — ein zeitgleicher entfernter Lauf (etwa ein Vollsweep im
+# Nachbar-Arbeitsbaum) liest der pgrep-Zug mit und liesse eine Abwesenheits-Aussage
+# umspringen; die Negative-Seite der Attribution misst der Marker-Leerlauf unten.
+konkurrenz_fixture() {
+  KF_ROOT="$(mktemp -d)"
+  mkdir -p "$KF_ROOT"/{kopie,baum,cases,bin,tmp}
+  printf 'inhalt\n' >"$KF_ROOT/kopie/Makefile"
+  printf 'inhalt\n' >"$KF_ROOT/baum/Makefile"
+  # `# verify: full-smoke` (bzw. smoke) haelt den Fall unter den Stufen-Zug — ohne
+  # Narrow-Target faehrt run_case den make-Zug, und der Stub liefert eine FEHLER-Zeile,
+  # die die erwartete Erwartung NICHT traegt: genau der falscher-Grund-Zweig.
+  printf '%s\n' '#!/usr/bin/env bash' "# files: Makefile" '# expect: egal-kaputt' \
+    "# verify: $1" "sed -i '1i # mutiert' Makefile" \
+    >"$KF_ROOT/cases/01-konkurrenz.sh"
+  printf '%s\n' '#!/usr/bin/env bash' \
+    'case "$1" in -n) echo "docker build ."; exit 0 ;; esac' \
+    'case "$1" in full-smoke) echo "full-smoke: FEHLER — probe-ohne-waechter" ;; smoke) echo "smoke: FEHLER — probe-ohne-waechter" ;; esac' \
+    'exit 1' >"$KF_ROOT/bin/make"
+  chmod +x "$KF_ROOT/bin/make"
+}
+
+konkurrenz_lauf() {
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    WORK='$KF_ROOT/kopie'; REPO='$KF_ROOT/baum'
+    TMPDIR='$KF_ROOT/tmp'; PATH=\"$KF_ROOT/bin:\$PATH\"
+    KONKURRENZ_PIDS='$KF_MARKER'
+    run_case '$KF_ROOT/cases/01-konkurrenz.sh'"
+}
+
+@test "driver: der Konkurrenz-Fingerprint meldet einen echten zweiten Mutations-Treiber je Warnung und bricht nicht ab" {
+  teillauf_fake
+  # Der Nachbar ist ein echter Prozess mit einer mutate.sh-Kommandozeile — denselben
+  # Namens-Anteil, den eine zweite Treiber-Kopie an ihrem Pfad traegt; der pgrep-Zug des
+  # echten Treibers liest ihn wie jeden zweiten Lauf (kein Stub-ersetzt-pgrep).
+  bash -c 'exec -a konkurrenz-nachbar-mutate.sh sleep 90' &
+  nachbar=$!
+  teillauf '01-ok'
+  kill "$nachbar" 2>/dev/null || true
+  wait "$nachbar" 2>/dev/null || true
+  [ "$status" -eq 0 ]
+  grep -qF 'mutate: Warnung — aktive Konkurrenz: ein zweiter Mutations-Treiber faehrt auf diesem Host' <<<"$output"
+  # Die Meldung nennt den gemessenen Prozess — der Fingerabdruck, nicht nur die Klasse.
+  grep -qF "$nachbar" <<<"$output"
+  # Die Markierung bricht nicht: derselbe Lauf, derselbe Fall-Ausgang wie ohne sie.
+  grep -qE 'mutate: ok +01-ok ' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: der Konkurrenz-Fingerprint sitzt hinter den Vorabzuegen — ein gebrochener Carrier endet an Exit 4, ohne zu markieren" {
+  teillauf_fake
+  bash -c 'exec -a konkurrenz-nachbar-mutate.sh sleep 90' &
+  nachbar=$!
+  rm -f "$TL_FAKE/.harness/state/bin/d-check"
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" MUTATE_CASES='01-ok' \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  kill "$nachbar" 2>/dev/null || true
+  wait "$nachbar" 2>/dev/null || true
+  [ "$status" -eq 4 ]
+  grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'd-check' fehlt:" <<<"$output"
+  ! grep -qF 'aktive Konkurrenz' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: der Befund eines full-smoke-Falls liest bei aktiver Konkurrenz die Konkurrenz-Klasse statt dem Baum-Verdikt" {
+  konkurrenz_fixture full-smoke
+  KF_MARKER=' 12345'
+  konkurrenz_lauf
+  grep -qF "01-konkurrenz" <<<"$output"
+  grep -qF "rot, aber 'egal-kaputt' faellt nicht — falscher Grund" <<<"$output"
+  grep -qF 'Konkurrenz-Klasse: ein zweiter Mutations-Treiber war bei Lauf-Start auf diesem Host aktiv' <<<"$output"
+  grep -qF 'liest die Konkurrenz statt dem geprueften Baum' <<<"$output"
+  rm -rf "$KF_ROOT"
+}
+
+@test "driver: der Befund eines smoke-Falls liest bei aktiver Konkurrenz ebenfalls die Konkurrenz-Klasse" {
+  konkurrenz_fixture smoke
+  KF_MARKER=' 12345'
+  konkurrenz_lauf
+  grep -qF 'Konkurrenz-Klasse: ein zweiter Mutations-Treiber war bei Lauf-Start auf diesem Host aktiv' <<<"$output"
+  rm -rf "$KF_ROOT"
+}
+
+@test "driver: der Befund eines full-smoke-Falls liest ohne Konkurrenz-Markierung das Baum-Verdikt unverändert" {
+  konkurrenz_fixture full-smoke
+  KF_MARKER=''
+  konkurrenz_lauf
+  grep -qF "rot, aber 'egal-kaputt' faellt nicht — falscher Grund" <<<"$output"
+  ! grep -qF 'Konkurrenz-Klasse' <<<"$output"
+  ! grep -qF 'zweiter Mutations-Treiber' <<<"$output"
+  rm -rf "$KF_ROOT"
+}
+
+# Reichweite der Klasse: sie gilt fuer die zwei ressourcenschweren Modi — ein Befund
+# desselben falscher-Grund-Zweigs an einer Test-Stufe liest die Umgebung nicht mit.
+@test "driver: die Konkurrenz-Attribution gilt nur fuer smoke und full-smoke, nicht fuer die Test-Stufen" {
+  konkurrenz_fixture test
+  KF_MARKER=' 12345'
+  konkurrenz_lauf
+  # run_case meldet den Befund ueber den Zaehler, nicht ueber den Exit — der
+  # Befund-Grund selbst traegt die Aussage.
+  grep -qF "rot, aber 'egal-kaputt' faellt nicht — falscher Grund" <<<"$output"
+  ! grep -qF 'Konkurrenz-Klasse' <<<"$output"
+  rm -rf "$KF_ROOT"
+}
 # Fixtures unter test/fixtures/mutate-greift/ sind die Fall-Fassungen 29 und 247 aus dem
 # Stand 98bfab0b^ (byte-gleich zu `git show 98bfab0b^:test/mutations/<fall>.sh`); ihre
 # Anker zitieren Quellzeilen, die eine berechtigte Aenderung verschoben hat. Gegen den
