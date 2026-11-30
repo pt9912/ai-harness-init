@@ -244,7 +244,7 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
   `evidence/slice-stamp-keys-konsum-formen.md` ergänzt, Zähler steht damit
   bei 3×; `state.md` trägt den Ausgang `geplant` je
   `slice-rot-stempel-satz-aktualitaet-waechter`.
-  `BEO-TOOLS/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie/` — neu
+  `BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie/` — neu
   angelegt, zwei Belege (`evidence/slice-stamp-keys-parser-nachzug.md`
   nachgetragen je Vorgänger-Closure `fc96f0c0`,
   `evidence/slice-stamp-keys-konsum-formen.md` frisch — `mutate-auswahl`
@@ -269,7 +269,7 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
   ohne Claim-Nähe — **weiter offen:** `mutate-auswahl` liest die drei
   Anlagen über der Claim-Range nicht (leeres `faelle`, Exit 0 gemessen);
   der Beleg steht im Register
-  (`BEO-TOOLS/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`),
+  (`BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`),
   Zähler 2×; der Rot-Beleg trägt über die frisch gefahrenen
   Einzellauf-Züge. (3) Carrier-Umgebung je frischem Arbeitsbaum —
   **weiter offen:** der erste rot-Zug brach je Umgebungs-Befund
