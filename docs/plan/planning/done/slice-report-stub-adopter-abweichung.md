@@ -99,7 +99,7 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
       angefallen" in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — ausdrücklich hier
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — ausdrücklich hier
       geprüft, da ohne Welle.
 
 ## 3. Plan (vor Code)
@@ -218,7 +218,14 @@ Befund landet im Register).
   (Treiber-Heal + Konsum-Nachbelegung 897/900) — ist eine Datei in `open/`.
 - **Risiken aus §6:** Risiko 1 weiter offen → Register (oben) · Risiko 2 entfallen ·
   Risiko 3 entfallen — je Zeile in §6.
-- **Drei Paarungen:** *(wird nach dem `git mv` geprüft und hier eingetragen.)*
+- **Drei Paarungen:** geprüft am 2026-11-30 nach dem `git mv` — (a) Anker: die geschärfte
+  Regel ist an `internal/archive/stub.go` verkörpert; die Datei trägt
+  `· seit slice-report-stub-adopter-abweichung` am `vorlagenSperren`-Kopf ✓ · (b)
+  Folgeschlag-Slice: `slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte` ist
+  Datei in `open/` ✓ · (c) Register: `BEO-ALL/report-stub-wahl-am-adopter-ohne-entscheidung`
+  existiert mit nicht leerem `evidence/` ✓ — zweite Hälfte über das ganze Register: 2
+  Verzeichnisse ohne Beleg, namentlich `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab`
+  und `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei`; nicht als getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
