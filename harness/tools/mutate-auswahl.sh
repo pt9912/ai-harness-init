@@ -21,7 +21,9 @@
 # Adresse auf und fahren denselben Satz, den die lokale Urteils-Form nennt. Die Stufen
 # teilt der Treiber: bekannt ist eine Stufe nur, fuer die `case_mode`/`failure_form` in
 # mutate.sh ein Fehlschlag-Muster fuehren — ein unbekannter Wert und eine leere Ergebnis-Menge
-# brechen laut ab (MR-017); ohne `KLASSE=` bleibt die Diff-Form voreingestellt.: der Commit, der docs/plan/planning/in-progress/<kennung>.md
+# brechen laut ab (MR-017); ohne `KLASSE=` bleibt die Diff-Form voreingestellt.
+#
+# BASIS ist der Claim-Commit: der Commit, der docs/plan/planning/in-progress/<kennung>.md
 # anlegt. Fehlt er, bricht der Lauf ab (fail-closed) — ein Diff gegen `main` saehe nichts,
 # sobald `main` waehrend der Arbeit gepusht wurde.
 #
@@ -121,9 +123,11 @@ faelle_ueber() {
 
 # adresse_lesen zerlegt eine Auswahl-Adresse <1> — `<kennung>` oder
 # `<kennung>--klasse-<stufe>` — und setzt ADRESSE_KENNUNG und ADRESSE_STUFE
-# (`-`, wenn keine Klasse reist). Der Klassen-Zweig gilt nur, wenn die Stufe
-# dem Treiber bekannt ist (failure_form): eine Kennung, die zufaellig
-# `--klasse-` enthaelt, liest weiter als Kennung. Die Adresse reist am
+# (`-`, wenn keine Klasse reist). Der Klassen-Zweig gilt nur, wenn der
+# Suffix-Anteil **eine bekannte Stufe** traegt (failure_form): `x--klasse-full-smoke`
+# liest als Klassen-Form, alles uebrige — darunter jede Kennung, deren
+# `--klasse-`-Anteil keine bekannte Stufe ist — liest als ganze Kennung weiter.
+# Die Adresse reist am
 # Push-Ref und von dort als Kennung der `mutate-branch`-Schritte — das ist
 # der Träger der Klasse über die CI-Grenze (MR-014: die Workflow-Datei ruft
 # nur make-Targets, sie trägt keine zweite Kanal-Definition).
