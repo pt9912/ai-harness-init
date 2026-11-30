@@ -1207,6 +1207,10 @@ FALL
   printf '%s\n' '#!/usr/bin/env bash' '# files: datei.txt' '# expect: irgendwas' \
     '# verify: unbekannter-modus' 'set -euo pipefail' 'true' >"$fake/test/mutations/01-demo.sh"
   printf 'inhalt\n' >"$fake/datei.txt"
+  # Der Vorabzug haelt die Carrier an JEDEM Lauf: ohne sie stuende dieser Test an
+  # einem Umgebungs-Befund (Exit 4, Beleg unberuehrt) statt an seinem Gegenstand
+  # (Entwertung am unbekannten Modus).
+  carrier_stubs "$fake"
   # make-Stub auf dem PATH: die Umgebungs-Vorbedingung steht im main-Einstieg, der
   # Inventar-Check wird hier gruen gefahrt, damit der Abbruch am Gegenstand des Tests
   # (Entwertung, Sperre) faellt und nicht an der Werkzeug-Umgebung.
@@ -1251,6 +1255,9 @@ FALL
   chmod +x "$fake/bin/make"
   printf 'inhalt\n' >"$fake/datei.txt"
   printf 'VOELLIG-FALSCHER-SCHLUESSEL\n' >"$fake/.harness/state/mutate-passed.key"
+  # Der Vorabzug haelt die Carrier an JEDEM Lauf: ohne sie stuende der falsche
+  # Schluessel an einem Umgebungs-Befund (Exit 4) statt an der Vollauf-Sperre.
+  carrier_stubs "$fake"
 
   # Ohne Force und ohne Filter: genau diese Aufrufform erreicht den Schluesselvergleich,
   # den der Testname behauptet — ein Force oder eine Sperre davor wuerde ihn
@@ -1287,6 +1294,7 @@ teillauf_fake() {
   tl_case 03-ungewaehlt datei.txt erwartet-z
   printf 'inhalt\n' >"$TL_FAKE/datei.txt"
   printf 'inhalt\n' >"$TL_FAKE/andere.txt"
+  carrier_stubs "$TL_FAKE"
   # Der Inventar-Fixture fuer TL_UMGEBUNG_BEFUND: das reale Inventar mit einem
   # abweichenden exakt-Soll fuer go — der Check liefert die reale Umgebungs-
   # Befund-Zeile (Werkzeug · Soll · Ist), nicht eine nachgebaute. Die Ableitung
@@ -1339,6 +1347,18 @@ tl_ohne_kopie() {
     cat "$TL_ROOT/probe.log" >&3
     return 1
   fi
+}
+
+# carrier_stubs legt die zwei Carrier der Treiber-Schaltung (ADR-0109) ins Fixture-Repo <1>:
+# je Pfad ein ausfuehrbares Binary, das an der Probe des Vorabzugs antwortet. Ohne sie
+# staende jeder Treiber-Lauf des Fixtures an einem Carrier-Fehlschlag statt an seinem
+# Gegenstand — der Vorabzug haelt beide Pfade an JEDEM Lauf.
+carrier_stubs() {
+  local bin="$1/.harness/state/bin"
+  mkdir -p "$bin"
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "carrier-stub 1"' >"$bin/d-check"
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "carrier-stub 1"' >"$bin/a-check"
+  chmod +x "$bin/d-check" "$bin/a-check"
 }
 
 teillauf() {
@@ -1641,6 +1661,88 @@ STUB
   grep -m1 -q tar "$TL_ROOT/probe.log" 2>/dev/null
   rm -rf "$TL_ROOT"
 }
+
+# --- Der Carrier-Vorabzug (seit slice-mutations-vorabzug-carrier-30s) -----------
+# Die zwei Carrier-Pfade sind die Schaltung jedes Sensor-Zugs (ADR-0109); der Vorabzug
+# misst sie je Lauf VOR Beleg-Lesung, Beleg-Entwertung, Isolationskopie und Basis-Vorlauf.
+# Je Form ein eigener Fall. Der Zahn der Form-Faelle steht in test/mutations/877: die
+# Anlage entzieht den Vorabzug-Zug, faerbt die Form-Faelle hier rot.
+@test "driver: der Carrier-Vorabzug bricht an 'fehlt' ab, bevor Beleg-Entwertung, Isolationskopie und Basis-Vorlauf fragen" {
+  teillauf_fake
+  rm -f "$TL_FAKE/.harness/state/bin/d-check"
+  printf 'stehender-beleg\n' >"$TL_FAKE/.harness/state/mutate-passed.key"
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" MUTATE_FORCE=1 \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  [ "$status" -eq 4 ]
+  grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'd-check' fehlt:" <<<"$output"
+  grep -qF 'die Ablage traegt make dcheck-fetch' <<<"$output"
+  # Keine Isolationskopie (mktemp-Probe still), kein Fall, und der Beleg bleibt
+  # unberuehrt: der Abbruch liegt vor jeder dieser drei Stationen.
+  [ ! -s "$TL_ROOT/probe.log" ]
+  [ -z "$(ls -A "$TL_ROOT/tmp")" ]
+  [ "$(cat "$TL_FAKE/.harness/state/mutate-passed.key")" = "stehender-beleg" ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: der Carrier-Vorabzug bricht an 'nicht ausfuehrbar' ab und nennt den Pfad" {
+  teillauf_fake
+  chmod -x "$TL_FAKE/.harness/state/bin/a-check"
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" MUTATE_FORCE=1 \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  [ "$status" -eq 4 ]
+  grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'a-check' ist nicht ausfuehrbar:" <<<"$output"
+  grep -qF '/.harness/state/bin/a-check' <<<"$output"
+  [ ! -s "$TL_ROOT/probe.log" ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: der Carrier-Vorabzug bricht an 'Probe schweigt' ab und nennt Probeform und Ausgang" {
+  teillauf_fake
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "a-check: gebrochen" >&2' 'exit 7' \
+    >"$TL_FAKE/.harness/state/bin/a-check"
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" MUTATE_FORCE=1 \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  [ "$status" -eq 4 ]
+  grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'a-check' schweigt an der Probe (--help, Exit 7):" <<<"$output"
+  grep -qF 'a-check: gebrochen' <<<"$output"
+  [ ! -s "$TL_ROOT/probe.log" ]
+  rm -rf "$TL_ROOT"
+}
+
+# THE ORDNUNGS-ZUG: ist ein Carrier tot, darf der Basis-Vorlauf seinen make-Zug
+# nicht mehr sehen. Ohne die Vorabzug-Schaltung stuende derselbe Tote erst am
+# Basis-Vorlauf (oder am ersten Fall-Zug) — als Sensor-Befund, nicht als
+# Schaltungs-Befund. Der Zahn: test/mutations/877.
+@test "driver: der Carrier-Vorabzug bricht ab, BEVOR der Basis-Vorlauf make ruft" {
+  teillauf_fake
+  TL_MAKE_LOG="$TL_ROOT/make.log"
+  rm -f "$TL_FAKE/.harness/state/bin/a-check"
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" \
+    "TL_MAKE_LOG=$TL_MAKE_LOG" MUTATE_CASES='01-ok' \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  [ "$status" -eq 4 ]
+  grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'a-check' fehlt:" <<<"$output"
+  # Der Basis-Vorlauf (make test-bats/test-go an der Kopie 1) ist nicht gefahren.
+  [ ! -f "$TL_MAKE_LOG" ] || ! grep -qE 'test-(bats|go)' "$TL_MAKE_LOG"
+  ! grep -qE 'mutate: ok +01-ok' <<<"$output"
+  [ ! -s "$TL_ROOT/probe.log" ]
+  rm -rf "$TL_ROOT"
+}
+
+# Der GRUEN-PFAD: an intakten Carriern faehrt der Lauf unverändert — derselbe
+# Fall-Ausgang, dieselbe Kopie-Form wie vor dem Vorabzug (DoD des Slices).
+@test "driver: der Carrier-Vorabzug schaltet keinen Vorlauf-Zug ab — ein Lauf an intakten Carriern faehrt wie zuvor" {
+  teillauf_fake
+  teillauf '01-ok'
+  [ "$status" -eq 0 ]
+  grep -qF 'mutate: Carrier-Vorabzug ok' <<<"$output"
+  grep -qE 'mutate: ok +01-ok ' <<<"$output"
+  # Die Isolationskopie ist gefahren wie an der Gegenprobe oben belegt (mktemp,
+  # tar in der Probe) — sie ist nicht durch den Vorabzug ersetzt.
+  [ "$(grep -c '^mktemp ' "$TL_ROOT/probe.log")" -ge 1 ]
+  [ "$(grep -c '^tar ' "$TL_ROOT/probe.log")" -ge 1 ]
+  rm -rf "$TL_ROOT"
+}
 # Fixtures unter test/fixtures/mutate-greift/ sind die Fall-Fassungen 29 und 247 aus dem
 # Stand 98bfab0b^ (byte-gleich zu `git show 98bfab0b^:test/mutations/<fall>.sh`); ihre
 # Anker zitieren Quellzeilen, die eine berechtigte Aenderung verschoben hat. Gegen den
@@ -1716,6 +1818,7 @@ STUB
   root="$BATS_TEST_TMPDIR/leack-teillauf"
   mkdir -p "$root/repo/harness/tools" "$root/repo/test/mutations" "$root/tmp"
   cp "$DRIVER" "$root/repo/harness/tools/mutate.sh"
+  carrier_stubs "$root/repo"
   printf '%s\n' \
     '#!/usr/bin/env bash' \
     '# files: datei.txt' \

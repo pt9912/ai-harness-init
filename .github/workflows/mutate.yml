@@ -94,9 +94,12 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - name: d-check-Carrier ablegen (die smoke-Faelle fahren den Smokedocker-los, harness/tools/smoke.sh braucht das Binary am Carrier-Pfad)
         run: make dcheck-fetch
+      - name: a-check-Carrier ablegen (der Carrier-Vorabzug des Treibers haelt beide Carrier-Pfade vor dem Basis-Vorlauf)
+        run: make acheck-fetch
       - name: Mutations-Sensor je Shard (nur mit Fahrenden; ein voll gedeckter Shard faehrt nichts)
         if: steps.konsum.outputs.cases != ''
         run: make mutate
         env:
           MUTATE_CASES: ${{ steps.konsum.outputs.cases }}
           DCHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/d-check
+          A_CHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/a-check

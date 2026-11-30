@@ -441,6 +441,53 @@ prepare_prerun_log() {
   printf '%s' "$dir/prerun.log"
 }
 
+# DER CARRIER-VORABZUG (ADR-0109): die zwei Carrier — das d-check- und das a-check-Binary
+# an ihren abgelegten Pfaden — sind die Schaltung, an der jeder Sensor-Zug dieses Treibers
+# haengt: sensor_lauf und der make-Zug setzen beide Pfade an jedem ihrer Zuege. Ein Binary,
+# das dort fehlt, tritt oder schweigt, stirbt an keiner Schranke dieses Kopfes, sondern am
+# ersten carrier-gebundenen Zug — nach Isolationskopie und Basis-Vorlauf, und dort als
+# Fall-Befund („kein Ergebnis im Log") statt als Schaltungs-Befund mit benanntem Pfad.
+# Die Funktion misst die Schaltung einmal je Lauf, BEVOR main() Beleg-Lesung,
+# Beleg-Entwertung, Isolationskopie und Basis-Vorlauf beruehrt: je Carrier Existenz,
+# Ausfuehrbarkeit und eine Probe-Instanz (`--help` — die Form, die die Binaries tragen;
+# `--version` kennen sie nicht). Je Form bricht sie mit benannter Form ab — fehlt ·
+# nicht ausfuehrbar · Probe schweigt —, Klasse Umgebungs-Befund (Exit 4), getrennt von
+# Test-Ausgaengen.
+# GRENZE: die Probe sagt, dass das Binary ein Zeugnis schreibt, nicht, WELCHE Fassung es
+# traegt — ein veraltetes Binary am richtigen Pfad geht hier durch; die Fassung traegt der
+# Fetch mit seiner Digest-Kette (Kopf von harness/tools/dcheck-fetch.sh), nicht dieser Check.
+# Sensor: test/mutate-driver.bats „driver: der Carrier-Vorabzug bricht je Form ab (fehlt ·
+# nicht ausfuehrbar · Probe schweigt), bevor der Basis-Vorlauf make ruft";
+# · seit slice-mutations-vorabzug-carrier-30s.
+carrier_vorabzug() {
+  local pfad name fetch out rc
+  for pfad in "$REPO/.harness/state/bin/d-check" "$REPO/.harness/state/bin/a-check"; do
+    name="${pfad##*/}"
+    case "$name" in
+      d-check) fetch="dcheck-fetch" ;;
+      a-check) fetch="acheck-fetch" ;;
+    esac
+    if [ ! -e "$pfad" ]; then
+      echo "mutate: ABBRUCH — Umgebungs-Befund: Carrier '$name' fehlt: $pfad — die Ablage traegt make $fetch (ADR-0109)." >&2
+      echo "  Der Vorabzug bricht vor Beleg-Lesung, Beleg-Entwertung, Isolationskopie und Basis-Vorlauf." >&2
+      exit 4
+    fi
+    if [ ! -x "$pfad" ]; then
+      echo "mutate: ABBRUCH — Umgebungs-Befund: Carrier '$name' ist nicht ausfuehrbar: $pfad." >&2
+      echo "  Der Vorabzug bricht vor Beleg-Lesung, Beleg-Entwertung, Isolationskopie und Basis-Vorlauf." >&2
+      exit 4
+    fi
+    rc=0
+    out="$("$pfad" --help 2>&1)" || rc=$?
+    if [ "$rc" -ne 0 ] || [ -z "$out" ]; then
+      echo "mutate: ABBRUCH — Umgebungs-Befund: Carrier '$name' schweigt an der Probe (--help, Exit $rc): $pfad." >&2
+      printf '%s\n' "$out" | sed -e 's/^/    | /' >&2
+      exit 4
+    fi
+  done
+  echo "mutate: Carrier-Vorabzug ok — d-check und a-check zeichnen an der Probe (--help)."
+}
+
 # require_isolated ist die fail-closed Schranke VOR jedem Zugriff auf $WORK. Ohne sie
 # haengt „run_case laeuft nie gegen $REPO" allein an der Aufruf-Reihenfolge: `cd ""` ist
 # in bash Exit 0 OHNE Wirkung, ein leeres $WORK liesse also alle `cd "$WORK"`-Stellen
@@ -2311,6 +2358,11 @@ main() {
     echo "  nicht einen Waechter; Beleg-Slot und Isolationskopie bleiben unberuehrt." >&2
     exit 4
   fi
+
+  # DER CARRIER-VORABZUG an derselben Kante wie die Umgebungs-Vorbedingung: der Abbruch
+  # (Exit 4) liegt vor Beleg-Lesung, Beleg-Entwertung und Isolationskopie — und vor dem
+  # Basis-Vorlauf, dessen make-Zug die Carrier erst nach der Isolation faehrt.
+  carrier_vorabzug
 
   [ -d "$CASES_DIR" ] || { echo "mutate: $CASES_DIR fehlt" >&2; exit 1; }
 
