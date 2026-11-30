@@ -268,6 +268,19 @@ func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, u
 	return nil
 }
 
+// traegtWelleVorlage sagt, ob der Lauf die Welle-Vorlage liest: schreibeStubs
+// baut den Welle-Stub nur für den Welle-Plan — der Schluessel
+// AltbestandSchluessel hat keinen Plan und liest die Vorlage nicht. Schreiben
+// (schreibeStubs) und Vorlagen-Sperre (vorlagenSperren) ableiten dieselbe
+// Bedingung aus dieser einen Quelle.
+func traegtWelleVorlage(b Bestand) bool { return len(b.Plaene) > 0 }
+
+// traegtSliceVorlage sagt, ob der Lauf die Slice-Vorlage liest: schreibeStubs
+// ruft sliceStub je Umzug, und der Umzugs-Satz ist Slices samt Welle-Plan —
+// ein Lauf ohne Umzug liest keine. Dieselbe Ableitung wie der Stub-Satz selbst;
+// die Sperre leitet daraus ab statt die Bedingung ein zweites Mal zu fassen.
+func traegtSliceVorlage(b Bestand) bool { return len(Umzuege(b)) > 0 }
+
 // schreibeStubs ersetzt jede bewegte Datei durch ihren Stub. Der Welle-Plan
 // bekommt die Welle-Vorlage, jeder Slice die Slice-Vorlage. Die Review-Reports
 // werden hier nicht angefasst — ihr Stub schreibt schreibeReportStubs.
@@ -275,7 +288,7 @@ func schreibeStubs(root string, b Bestand, vorlagen string, umzuege []Umzug, zip
 	// Der Schluessel AltbestandSchluessel hat weder Plan noch Ergebnisnotiz: kein
 	// Welle-Stub, und `Geschlossen:` traegt den Leerwert `—` (WelleDatum ohne Zeile).
 	planBase, planNeu, wDatum := "", "", WelleDatum("")
-	if len(b.Plaene) > 0 {
+	if traegtWelleVorlage(b) {
 		planBase = filepath.Base(b.Plaene[0])
 		planNeu = doneDir + "/" + b.Welle + "/" + planBase
 		ergebnis, _, err := lies(root, b.Ergebnis)

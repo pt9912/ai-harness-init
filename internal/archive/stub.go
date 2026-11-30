@@ -87,16 +87,22 @@ func VorlagenVerzeichnis(root string) (string, error) {
 //
 // Gelesen wird dieselbe Aufloesung, die der Lauf nutzt, keine zweite
 // Quellen-Fassung des Vorlagen-Pfads: das Verzeichnis kommt aus
-// VorlagenVerzeichnis (die zwei vendored Stub-Vorlagen liest der Lauf je Umzug,
-// sie werden darum ohne Bedingung geprueft), die zwei repo-eigenen Vorlagen ueber
+// VorlagenVerzeichnis, die zwei repo-eigenen Vorlagen ueber
 // planningVorlagePfad. Nur eine Vorlage, die der Lauf WIRKLICH liest, sperrt
-// einzeln: die Report-Vorlage sobald Reviews eingesammelt sind, die Umzugs-
-// Vorlage, wenn ein Umzugs-Stub geschrieben wuerde — die Fund-Menge dafuer ist
-// dieselbe, aus der der Lauf seine Stub-Menge zieht (referenzierteUmzuege).
+// einzeln — je nach der Bedingung ihres eigenen Lesens: die Slice-Vorlage liest
+// schreibeStubs je Umzug (traegtSliceVorlage), die Welle-Vorlage nur der Lauf
+// mit Welle-Plan (traegtWelleVorlage — der Schluessel AltbestandSchluessel hat
+// keinen und liest sie nicht), die Report-Vorlage sobald Reviews eingesammelt
+// sind, die Umzugs-Vorlage, wenn ein Umzugs-Stub geschrieben wuerde — die
+// Fund-Menge dafuer ist dieselbe, aus der der Lauf seine Stub-Menge zieht
+// (referenzierteUmzuege). Die zwei Lesens-Bedingungen der vendored Vorlagen
+// stehen als Ableitungen bei schreibeStubs; keine zweite Fassung des Kriteriums.
 // Schlaegt die Aufloesung fehl oder ein zweiter <tag> steht daneben, sperrt die
 // Klasse ganz, ohne Vorlagen zu nennen — der Lauf haette am selben Ausgang
-// abgebrochen. Gedeckt von TestVorschauSperrtOhneFehlendeStubVorlageNamentlich
-// und TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz; der Fall
+// abgebrochen. Gedeckt von TestVorschauSperrtOhneFehlendeStubVorlageNamentlich,
+// TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz,
+// TestVorschauLiestDieWelleVorlageNurMitPlan und
+// TestVorschauLiestDieSliceVorlageNurMitUmzug; der Fall
 // test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
 // Verdrahtung in vorschau.go.
 func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
@@ -108,9 +114,12 @@ func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
 			Zeilen:  []string{"erst den Satz wiederherstellen — der schreibende Lauf liest jede Stub-Vorlage dort"},
 		}}
 	}
-	kandidaten := []string{
-		filepath.Join(vorlagen, stubVorlageSlice),
-		filepath.Join(vorlagen, stubVorlageWelle),
+	var kandidaten []string
+	if traegtSliceVorlage(b) {
+		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageSlice))
+	}
+	if traegtWelleVorlage(b) {
+		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageWelle))
 	}
 	if len(b.Reviews) > 0 {
 		kandidaten = append(kandidaten, planningVorlagePfad(root, stubVorlageReport))
