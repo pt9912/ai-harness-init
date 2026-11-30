@@ -106,7 +106,10 @@ func VorlagenVerzeichnis(root string) (string, error) {
 // TestVorschauLiestDieWelleVorlageNurMitPlan und
 // TestVorschauLiestDieSliceVorlageNurMitUmzug; der Fall
 // test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
-// Verdrahtung in vorschau.go.
+// Verdrahtung in vorschau.go. Die je-Vorlage-Lesens-Bedingung ist die
+// geschärfte Regel dieses Wächters: die Sperre liest jede Vorlage nur in der
+// Betriebsart, die sie auch schreiben würde · seit
+// slice-report-stub-adopter-abweichung.
 func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
 	vorlagen, err := VorlagenVerzeichnis(root)
 	if err != nil {
