@@ -6,7 +6,7 @@ Handbuch-Baum `31c2df8d`, Review-Ablage `670d9ef9`, Pfad-Berichtigung `26791024`
 Keys `989fa7cc`) · **Erster Report:**
 [2026-11-30-slice-report-stub-adopter-abweichung.md](2026-11-30-slice-report-stub-adopter-abweichung.md)
 (F-1 MEDIUM, F-2 MEDIUM, F-3 LOW, F-4 INFO) ·
-**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/in-progress/slice-report-stub-adopter-abweichung.md) ·
+**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/done/slice-report-stub-adopter-abweichung.md) ·
 **Bezüge:**
 [MR-091](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
 Setzung 1, [ADR-0041](../plan/adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md)

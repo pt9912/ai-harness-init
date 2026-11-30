@@ -4,7 +4,7 @@
 `report-stub`, HEAD `c50e84b4` · **Diff:** `cb9454c5..c50e84b4` (Arbeitszug `e1694fe2`,
 Nachzug `3ab7a352`, reiner Move `ae474451` je [`AGENTS.md`](../../AGENTS.md) §3.3;
 `6d842a85`/`c50e84b4` je-Check-Ablage, nicht geprüft) ·
-**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/in-progress/slice-report-stub-adopter-abweichung.md) ·
+**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/done/slice-report-stub-adopter-abweichung.md) ·
 **Bezüge:** [ADR-0061](../plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
 Festlegungen 1/2 (+1), [ADR-0033](../plan/adr/0033-wellen-archivierung-als-unterkommando.md)
 Festlegung 3, [ADR-0037](../plan/adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md) Festlegung 1,

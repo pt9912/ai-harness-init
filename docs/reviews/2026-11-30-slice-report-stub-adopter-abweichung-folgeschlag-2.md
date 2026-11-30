@@ -5,7 +5,7 @@
 Rückverankerung `92e60342`, Keys `b0ef500c`) · **Vorgänger:**
 [2026-11-30-slice-report-stub-adopter-abweichung-folgeschlag.md](2026-11-30-slice-report-stub-adopter-abweichung-folgeschlag.md)
 (0 HIGH / 1 MEDIUM / 2 LOW) ·
-**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/in-progress/slice-report-stub-adopter-abweichung.md) ·
+**Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/done/slice-report-stub-adopter-abweichung.md) ·
 **Bezüge:**
 [MR-091](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
 Setzung 1/2,

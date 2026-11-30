@@ -24,7 +24,7 @@ nicht hier.
 (Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs),
 [slice-mutations-vorlauf-je-faehrenden-modi](../done/slice-mutations-vorlauf-je-faehrenden-modi.md)
 (Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen),
-[slice-report-stub-adopter-abweichung](slice-report-stub-adopter-abweichung.md)
+[slice-report-stub-adopter-abweichung](../done/slice-report-stub-adopter-abweichung.md)
 (Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage)
 und
 [slice-stub-umbruch-kennungen-und-zeilenlaenge](../done/slice-stub-umbruch-kennungen-und-zeilenlaenge.md)
