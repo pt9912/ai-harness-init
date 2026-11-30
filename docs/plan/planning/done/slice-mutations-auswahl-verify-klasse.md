@@ -110,7 +110,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — eine neue
       Beobachtung ist auch eine Antwort („keine angefallen" wird notiert).
 - [x] Jedes Risiko aus §6 trägt einen Ausgang.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
       hier geprüft (Repo ohne Wellen-Betrieb), nach dem `git mv`.
 
 ## 3. Plan (vor Code)
@@ -242,6 +242,20 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   *eingetreten* auf
   [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md),
   3 *entfallen* (Rest ins Register) — je mit Begründung in §6.
+- **Drei Paarungen:** geprüft am 2026-11-30, nach dem `git mv` — (a) der
+  Zielort `harness/sensors/mutate.md` trägt den Anker je `sed -n 467,468p`
+  (`(seit slice-mutations-auswahl-verify-klasse)` am Abschnitt §Die
+  Klassen-Auswahl); (b) jeder genannte Folge-Slice existiert als Datei unter
+  `docs/plan/planning/next/`
+  (`slice-mutations-full-smoke-faerbe-lauf`, `slice-mutations-e2e-stufe-narrow-je-fall`,
+  `slice-mutations-einlad-je-fall`, `slice-mutations-shard-last-balancing` —
+  je `ja` je `[ -f … ]`); (c) jede genannte
+  `BEO-ALL/<slug>` existiert mit nicht leerem `evidence/` (je 1 Beleg); die
+  zweite Hälfte über das ganze Register: 2 beleglose Verzeichnisse,
+  namentlich `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab/` und
+  `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei/` — benannt, nicht
+  als getragen behauptet ([`ADR-0069`](../../adr/0069-beleglose-register-verzeichnisse-sind-ein-befund-der-paarung-keine-ausnahme.md)
+  Festlegung 2).
 - **`make gates` grün:** *(Häkchen und Beleg im Commit nach dem `git mv`,
   je frisch wiederholtem Lauf und ADR-0111-Keys auf dem Tip.)*
 
