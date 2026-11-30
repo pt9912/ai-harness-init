@@ -156,6 +156,22 @@ des Trockenplans aus `docker build`/`docker run` besteht; das Kriterium ist die 
 Spur-Klassifikation an die host-Rezept-Pläne nachzieht, gemessen an den Trockenplänen von
 `test-go`, `test-bats`, `ci-lint` und `full-smoke`.
 
+## Gültige Färbungs-Läufe (seit slice-sprach-gates-host-wege-v1)
+
+Ein Färbungs-Beleg der Fall-Anlage trägt nur aus einem Lauf, der die Vorabzüge
+passiert hat (Inventar-Check, Carrier-Vorabzug): fällt ein Mutations-Lauf an der
+Infrastruktur-Fallklasse, trägt kein Fall der Menge einen gültigen Beleg — der
+Stempel eines solchen Laufs belegt keine Färbung, und die Fälle wiederholen an
+der Vorabzug-gesicherten Fassung, nicht über dem Stempel des ungültigen Laufs
+(Klasse der vier CI-Zweige von
+[slice-sprach-gates-host-wege-v1](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md),
+Verifikations-Bericht 2026-11-30).
+
+Ein Wächter über der Gültigkeits-Klasse existiert nicht — die Vorabzüge tragen
+ihre Zahn-Prüfung je Form (§Umgebungs-Vorbedingung), die Gültigkeits-Seite
+selbst liest kein Gate; Träger ist diese Prosa und der je-Fall-Rot-Stempel des
+gültigen Laufs.
+
 ## Der Grün-Vorlauf in zwei Zügen
 
 Der Vorlauf spaltet in zwei Züge

@@ -55,7 +55,7 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
   `full-smoke`-Spur aus der Daemon-Vorbedingung in derselben Form wie die
   `smoke`-Spur
   ([`slice-mutate-treiber-host-modi`](../done/slice-mutate-treiber-host-modi.md)),
-  wenn die 1d-Restmenge trägt; danach färben die 63 `full-smoke`-Fälle der
+  wenn die 1d-Restmenge trägt; danach färben die 65 `full-smoke`-Fälle der
   Mutations-Anlage über einen Treiber-Lauf ohne Docker-Daemon.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
@@ -83,28 +83,58 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
 
 ## 2. Definition of Done
 
-- [ ] **Liefer-Punkt 1:** `make full-smoke` läuft auf einem Host **ohne**
+- [x] **Liefer-Punkt 1:** `make full-smoke` läuft auf einem Host **ohne**
       Docker-Daemon **vollgrün** (Exit 0) — die 1d-Stufen tragen je einen
       host-nativen Träger, die Stufen-Deklarationen bleiben unverändert.
+      **Beleg:** Stempel-gebunden — sieben `full-smoke-passed`-Keys je Variante
+      je Sprache auf main, je
+      [`ADR-0113`](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)
+      Festlegung 4; kein Voll-Lauf wiederholt (Stunden-Kosten) —
+      [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md).
 - [ ] **Liefer-Punkt 2:** der Mutations-Treiber entlässt die
-      `full-smoke`-Spur aus der Daemon-Vorbedingung; die 63 `full-smoke`-Fälle
+      `full-smoke`-Spur aus der Daemon-Vorbedingung; die 65 `full-smoke`-Fälle
       der Mutations-Anlage färben über einen Treiber-Lauf ohne Daemon
       (Treiber-Lauf mit Befund am Fall-Ausgang), je Fall
       [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit).
-- [ ] **Liefer-Punkt 3:** der Beleg-Marker der hexslice-gates-Stufen misst den
+      **Offen:** der Mechanismus ist bestätigt (Liste `daemon_gebundene_modi`
+      leer, Wache frisch ok, rot je Zurücksetzen der Liste), aber kein Fall
+      der 65 färbte je in einem **gültigen** Lauf — die vier CI-Mutations-Zweige
+      fielen an der Infrastruktur-Fallklasse (je
+      [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md)).
+      Ausgang je §6 →
+      [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md).
+- [x] **Liefer-Punkt 3:** der Beleg-Marker der hexslice-gates-Stufen misst den
       ausgeführten Rezept-Zweig, nicht die Quell-Form der Rezept-Zeile
       (Übergabe F-4 des Reviews 2026-11-29 an
       [`slice-full-smoke-gates-echt-gruen`](../done/slice-full-smoke-gates-echt-gruen.md)
       — `'apps/pythonhexslice":/src:ro'`, die Rezept-Zeilen `harness/tools/full-smoke.sh` (Rezept-Auswahl je Stufe, Zeilen ~3239–3243 je Ist je `--print-mk`-Form) <!-- d-check:ignore (Zellen-Anker-Pfad: die Stellen wandern je Stufe-Zug, die Zeilenform trägt die Ort-Zeile der Deklaration) -->).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
-      (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind von der
-      nächsten Welle-Closure geprüft.
+      **Beleg:** bestätigt am Code — die Marker messen das Echo des gelaufenen
+      Rezept-Zweigs — je
+      [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md);
+      der Rot-Beleg der Anlage (Fall 622 et al.) hängt am selben ungültigen
+      Treiber-Lauf wie LP2 — benannt, nicht verdeckt.
+- [x] `make gates` grün (**Beleg:** je Stempel `0e558f80` / `0878fd4f`,
+      Teildrift je Deckung frisch, Rest gedeckt je
+      [`ADR-0108`](../../adr/0108-stempel-synthese-je-check-pruefgegenstand.md)
+      Festlegung 3).
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8):
+      [docs/reviews/2026-11-29-slice-sprach-gates-host-wege-v1.md](../../../reviews/2026-11-29-slice-sprach-gates-host-wege-v1.md)
+      (0 HIGH · 1 MEDIUM F-1 · 4 LOW · 1 INFO; F-1 je Verifikation nachgezogen).
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist — der
+      F-1-Nachzug je drei Stellen ist geleistet (Makefile-Kommentar,
+      [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) §Umgebungs-Vorbedingung,
+      [`harness/sensors/full-smoke.md`](../../../../harness/sensors/full-smoke.md));
+      die Rest-Mention `mutate.md:76` ist als korrekt geurteilt (Sperre
+      mechanisch angedrahtet, Zustand trägt die Vorbedingungs-Sektion) je
+      [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md).
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag (§7).
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+      F-6 (Kotlin-Root-Race) als Neuanlage, §7.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang.
+- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
+      im Repo ohne Wellen-Betrieb hier geprüft, **nach dem `git mv`**
+      (in einem eigenen Commit nach dem Move).
 
 ## 3. Plan (vor Code)
 
@@ -138,26 +168,90 @@ Priorisierung setzt `Verantwortlich:`.
 DoD (§2) vollständig; der reale Lauf `make full-smoke` (vollgrün, Exit 0, ohne
 Docker-Daemon — nun inklusive der 1d-Stufen) und der Färbungs-Lauf eines
 Treiber-Laufs über die entlassene `full-smoke`-Spur im Verifikations-Bericht.
-Closure-Notiz mit Lerneintrag.
+Closure-Notiz mit Lerneintrag. *(Der Färbungs-Lauf trägt kein gültiges
+Ergebnis — sein Ausgang steht je §6; die Closure fällt mit dem
+Verifikations-Bericht, nicht mit einem wiederholten Voll-Lauf.)*
 
 ## 6. Risiken und offene Punkte
 
 - **F-4 (Übergabe des Reviews 2026-11-29, INFO): der Beleg-Marker misst die
   Quell-Form der Rezept-Zeile** (`'apps/pythonhexslice":/src:ro'`,
-  die Rezept-Zeilen `harness/tools/full-smoke.sh` (Rezept-Auswahl je Stufe, Zeilen ~3239–3243 je Ist je `--print-mk`-Form) <!-- d-check:ignore (Zellen-Anker-Pfad: die Stellen wandern je Stufe-Zug, die Zeilenform trägt die Ort-Zeile der Deklaration) -->) — **Ausgang:** eingetreten →
-  er wird mit LP1-Teil 1d gemessen (Liefer-Punkt 3 §2); bis dahin behaupten
-  die `# expect:`-Zeilen der 1d-Stufen den docker-Form-Treffer.
-- **Die 63 `full-smoke`-Fälle der Mutations-Anlage färben erst nach LP2** —
-  **Ausgang:** bei Closure entscheiden (eingetreten je Kennung / entfallen
-  mit Begründung / weiter offen ins Register).
+  die Rezept-Zeilen `harness/tools/full-smoke.sh` (Rezept-Auswahl je Stufe, Zeilen ~3239–3243 je Ist je `--print-mk`-Form) <!-- d-check:ignore (Zellen-Anker-Pfad: die Stellen wandern je Stufe-Zug, die Zeilenform trägt die Ort-Zeile der Deklaration) -->) — **Ausgang:**
+  entfallen — der Marker misst den ausgeführten Rezept-Zweig je Stufe
+  (LP3, je
+  [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md) am Code);
+  der Rot-Beleg der Anlagen 622/684/697/718 hängt am selben ungültigen
+  Treiber-Lauf wie LP2 — benannt, nicht verdeckt.
+- **Die 65 `full-smoke`-Fälle der Mutations-Anlage färben erst nach LP2** —
+  **Ausgang:** eingetreten →
+  [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md):
+  kein Fall der Menge färbte je in einem gültigen Lauf — die vier
+  CI-Mutations-Zweige fielen an der Infrastruktur-Fallklasse (je
+  [Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md));
+  mit dem Carrier-Vorabzug aus
+  [`slice-mutations-vorabzug-carrier-30s`](../done/slice-mutations-vorabzug-carrier-30s.md)
+  (`53a125c4`) trägt der Nachzug-Lauf die je-Fall-Rot-Stempel. (Der
+  Plan-Wortlaut sagte 63 — gegen den Bestand von 65 korrigiert in diesem
+  Commit, je Verifikations-Bericht.)
 - **Je Toolchain-Weg driftet das Inventar-Soll gegen die Skelett-Pins**
-  (Freshness-Anlagen je Pin-Stelle) — **Ausgang:** bei Closure beachten; ein
+  (Freshness-Anlagen je Pin-Stelle) — **Ausgang:** entfallen — der
+  LP1-Vollgrün-Lauf ohne Daemon trägt die Ableitung gegen die Pins
+  (Stempel je Variante je Sprache); Pin-Sprünge bleiben nächtlich je
+  Freshness-Anlage sichtbar (`freshness-kotlin`/`freshness-java`), ein
   Pin-Sprung neutralisiert keinen Fall (Vorbild
   `TestGenerate_GoVersionThreaded`).
 
 ## 7. Closure-Notiz
 
-- *(wird bei dessen Closure gefüllt)*
+Gefüllt vor dem `git mv` (Rolle Planner, 2026-11-30); die drei Paarungen
+fahren in einem eigenen Commit nach dem Move. Quellen: der
+[Verifikations-Bericht](../../../reviews/2026-11-30-slice-sprach-gates-host-wege-v1-verify.md)
+(Zweig-Tip `0878fd4f`, je-Check-Keys `0e558f80`) und der
+[Review-Report](../../../reviews/2026-11-29-slice-sprach-gates-host-wege-v1.md)
+(0 HIGH · 1 MEDIUM F-1 · 4 LOW · 1 INFO — F-1 je Verifikation nachgezogen).
+
+- **Was hat funktioniert:** LP1 — `make full-smoke` ohne Docker-Daemon
+  vollgrün (Exit 0), Stempel-gebunden über sieben `full-smoke-passed`-Keys je
+  Variante je Sprache (je
+  [`ADR-0113`](../../adr/0113-der-e2e-stempel-wird-je-variante-gestempelt.md)
+  Festlegung 4); LP3 — der Beleg-Marker misst den ausgeführten Rezept-Zweig
+  je Stufe; die Daemon-Vorbedingung ist aus der Mutations-Spur entlassen
+  (`daemon_gebundene_modi` leer, Wache frisch ok, rot je Zurücksetzen der
+  Liste); die Root-a-check-Adaption trägt dem tool-generierten
+  `a-check.mk` des Modul-Roots die Carrier-Auswahl-Form an (Root-Stufen 27–29
+  am Carrier); der F-1-Doku-Nachzug je drei Stellen.
+- **Was ging anders als geplant:** (1) kein gültiger Färbungs-Lauf — die vier
+  CI-Mutations-Zweige des Slices fielen an der Infrastruktur-Fallklasse,
+  kein Fall der 65 färbte je; LP2 bleibt offen mit Adresse (unten).
+  (2) Zahl-Drift 63→65 im Plan-Wortlaut (Bestand 65 `# verify: full-smoke`,
+  je Verifikations-Bericht; hier im Wortlaut korrigiert). (3) Das
+  tool-generierte `a-check.mk` des Modul-Roots kam nachträglich in den
+  Lieferstand (Entscheidung je Auftraggeber, 2026-11-29) — §1 trägt die
+  Grenz-Änderung, nicht einen stillen Wegfall. (4) F-1 (MEDIUM) wurde je
+  Verifikation nachgezogen — Verhalten entlassen, Prosa fährt das alte Soll,
+  drei Stellen nachgezogen.
+- **Steering-Loop-Eintrag:** geschärfte Regel — **ein Färbungs-Beleg der
+  Mutations-Anlage trägt nur aus einem Lauf, der die Vorabzüge passiert hat;
+  fällt ein Mutations-Lauf an der Infrastruktur-Fallklasse, trägt kein Fall
+  der Menge einen gültigen Beleg, und der Stempel eines solchen Laufs belegt
+  keine Färbung** — Pflichtfeld: `liegt in harness/sensors/mutate.md §Gültige
+  Färbungs-Läufe`, der Anker `seit slice-sprach-gates-host-wege-v1` steht an
+  dessen Überschrift. Auslöser: die eigene Beobachtung dieser Closure (die
+  vier Infrastruktur-Fälle der CI-Mutations-Zweige, je Verifikations-Bericht).
+- **Beobachtungs-Register (`../observations/`):**
+  [`BEO-ALL/kotlin-root-incremental-race-einmalig-ohne-verdikt-wirkung`](../observations/BEO-ALL/kotlin-root-incremental-race-einmalig-ohne-verdikt-wirkung/observation.md)
+  neu angelegt (Review F-6, INFO), Beleg
+  [`evidence/slice-sprach-gates-host-wege-v1.md`](../observations/BEO-ALL/kotlin-root-incremental-race-einmalig-ohne-verdikt-wirkung/evidence/slice-sprach-gates-host-wege-v1.md),
+  Zähler 1, unter der Schwelle.
+- **Folge-Slice:**
+  [slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  — nimmt den gültigen Färbungs-Lauf an (Übernimmt je dessen §1) und trägt
+  den LP2-Ausgang aus §6.
+- **Risiken aus §6:** je drei Ausgänge, je Zeile in §6 — F-4 entfallen (LP3
+  trägt) · Färbungs-Lauf eingetreten (→ Folge-Slice) · Inventar-Pins
+  entfallen (LP1-Vollgrün je Stempel; Freshness-Anlagen nächtlich).
+- **Drei Paarungen:** (kein Wellen-Betrieb — Anker · Folge-Slice · Register)
+  geprüft nach dem `git mv` in einem eigenen Commit; Ergebnis dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
