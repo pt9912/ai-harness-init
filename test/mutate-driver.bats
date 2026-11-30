@@ -1553,7 +1553,7 @@ vollauf() {
 # Reihenfolge-Kopplung — die Basis-Zug-Meldung nennt nur die Stufen der
 # fahrenden Faelle — traegt die drei Faelle am Ende dieser Gruppe; der
 # Filter-Entzug am echten Quell-Bestand liegt in
-# test/mutations/892-vorlauf-modi-nur-fahrende.sh.
+# test/mutations/894-vorlauf-modi-nur-fahrende.sh.
 skip_fixture() {
   teillauf_fake
   cp "$REPO/harness/tools/mutate-keys.sh" "$REPO/harness/tools/gates-keys.sh" \
@@ -1687,7 +1687,7 @@ vorlauf_fall() {
 # deckende Fall (01-ok, Stufe test) traegt den Vorlauf nicht. Die zwei Mess-Faelle
 # darunter fahren beide Entzug-Formen am Fixture-Treiber (je Lauf aus dem
 # Quell-Bestand kopiert); der Filter-Entzug am echten Bestand ist die Fall-Anlage
-# test/mutations/892-vorlauf-modi-nur-fahrende.sh — sie faerbt den Happy-Fall rot.
+# test/mutations/894-vorlauf-modi-nur-fahrende.sh — sie faerbt den Happy-Fall rot.
 @test "driver: SKIP-Lesung — der Vorlauf nennt nur die Stufen der fahrenden Faelle" {
   skip_fixture
   # Der Fall liegt vor der Key-Rechnung: der je-Check-Key liest beim Konsum frisch

@@ -332,7 +332,7 @@ der Lauf je Exit 0 vor der Isolationskopie — es steht kein Vorlauf.
 
 Gehalten wird die Kopplung von drei Fällen der Blöcke „SKIP-Lesung“ in `test/mutate-driver.bats`
 (die Meldung nennt nur die Stufe des fahrenden Falls · Filter-Entzug · Block hinter die
-`used_modes`-Ableitung versetzt) und von der Fall-Anlage `892-vorlauf-modi-nur-fahrende` in
+`used_modes`-Ableitung versetzt) und von der Fall-Anlage `894-vorlauf-modi-nur-fahrende` in
 `test/mutations/` (Filter-Entzug am echten Quell-Bestand, Rot am echten Treiber)
 · seit slice-mutations-vorlauf-je-faehrenden-modi. **Grenze:** die Kopplung misst an der Meldung.
 Stufen ohne Vorlauf-Anteil (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`, der Pseudo-Modus `-`)
