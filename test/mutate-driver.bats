@@ -1696,17 +1696,21 @@ STUB
   printf 'inhalt\n' >"$root/repo/datei.txt"
   printf '%s\n' 'environment-check:' $'\ttrue' 'test-bats:' $'\tbats test/leack.bats' \
     >"$root/repo/Makefile"
-  cat >"$root/repo/test/leack.bats" <<'LEACK'
+  # Der Preprozessor des Runner-bats liest die @test-Zeilen INSIDE dieses Heredocs
+  # als Fall-Deklarationen (Plan 777 statt 774, Execute-Differenz, CI-Lauf
+  # 46359076762: "unknown test name" je Fixture-Zeile) — das Marker-Praefix
+  # #@test haelt sie aus dem Plan, und der sed-Zug schreibt sie beim Anlageln zurueck.
+  sed 's/^#@test/@test/' >"$root/repo/test/leack.bats" <<'LEACK'
 setup() { REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
 
-@test "leack: keine treiber-eigene Lauf-Variable erreicht den inneren make-Zug" {
+#@test "leack: keine treiber-eigene Lauf-Variable erreicht den inneren make-Zug" {
   local v
   for v in MUTATE_CASES MUTATE_FORCE MUTATE_JOBS MUTATE_STALL_SECONDS; do
     [ -z "$(printenv "$v" || true)" ] || { printf 'geleakt: %s\n' "$v"; return 1; }
   done
 }
 
-@test "leack: greift_main liest MUTATE_CASES nicht aus der Umgebung" {
+#@test "leack: greift_main liest MUTATE_CASES nicht aus der Umgebung" {
   local t
   t="$(mktemp -d)"
   run bash -c "source '$REPO/harness/tools/mutate.sh' 2>/dev/null || true; greift_main '$t/cases' '$t'"
@@ -1715,7 +1719,7 @@ setup() { REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"; }
   grep -qF 'mutate-greift: keine Faelle' <<<"$output"
 }
 
-@test "leack: die Datei ist unmutiert" {
+#@test "leack: die Datei ist unmutiert" {
   [ "$(cat "$REPO/datei.txt")" = 'inhalt' ]
 }
 LEACK
