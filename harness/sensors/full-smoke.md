@@ -16,7 +16,7 @@ der docker-Lauf der Rückfall am opt-in Weg; die Archiv-Leseprobe liest am Host 
 Traeger-Unterkommando `archive-lesen`; die Sprach-Toolchain- und Arch-Stufen
 (hexslice-/hexagonal-Bootstrap und -Zähne, das tool-generierte `a-check.mk` des Modul-Roots)
 fahren je Ablage-Auswahl am Carrier (A_CHECK_CARRIER/DCHECK_CARRIER) · seit
-[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md)
+[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/done/slice-sprach-gates-host-wege-v1.md)
 — volle Stufen ohne Docker-Daemon; Netz-Pull ggf. trägt
 [`slice-full-smoke-gates-echt-gruen`](../../docs/plan/planning/done/slice-full-smoke-gates-echt-gruen.md)
 — nicht in `make gates`; gehört an DoD-Verify/CI/Wellen-Closure.

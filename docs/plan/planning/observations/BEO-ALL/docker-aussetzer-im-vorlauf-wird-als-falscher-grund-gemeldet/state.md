@@ -17,5 +17,5 @@ Sprach-Toolchain-Wegs den Rest tragen —
 hat die Archiv-Leseprobe und den hexslice-Trakt (a-check-Carrier, §4 je
 2026-11-29) entlassen und die daemon-gebundene Restmenge (die Docker-Builds
 der Code-Gates des Mono-Repos, 1d)
-übernommen von [slice-sprach-gates-host-wege-v1](../../../in-progress/slice-sprach-gates-host-wege-v1.md))
+übernommen von [slice-sprach-gates-host-wege-v1](../../../done/slice-sprach-gates-host-wege-v1.md))
 (§7/§6 je dort).

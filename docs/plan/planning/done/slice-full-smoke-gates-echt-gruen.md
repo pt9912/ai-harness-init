@@ -66,14 +66,14 @@ Die vier Rest-Klassen, je eine Stufe-Gruppe des `full-smoke`-Skripts:
       **Gegenstand:** geteilt — 1a, 1b und LP1-Teil 1c über die Kennung dieses
       Slices geliefert (§4 Rückführungen 2026-11-28/29; CI 3× vollgrün je
       96476565); LP1-Teil 1d ist
-      [übernommen von slice-sprach-gates-host-wege-v1](../in-progress/slice-sprach-gates-host-wege-v1.md)
+      [übernommen von slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
       (§7).
 - [ ] **Liefer-Punkt 2:** ein `# verify: full-smoke`-Fall färbt docker-los
       (Treiber-Lauf mit Befund am Fall-Ausgang, nicht mehr an der
       Daemon-Vorbedingung; die Vorbedingung entlässt die
       full-smoke-Spur des Treibers, wenn die Restmenge trägt).
       **Gegenstand:** übernommen von
-      [slice-sprach-gates-host-wege-v1](../in-progress/slice-sprach-gates-host-wege-v1.md)
+      [slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
       (LP2; §7).
 - [ ] `make gates` grün. *(Gegenstand: offen — der Gate-Lauf auf dem
       Closure-Stand liegt im Hauptkontext; letzter grüner Stempel je
@@ -204,7 +204,7 @@ Verifikations-Bericht. Closure-Notiz mit Lerneintrag.
 - **Die 63 `full-smoke`-Fälle der Mutations-Anlage laufen erst nach der
   Entlassung** — **Ausgang:** eingetreten — die Vorbedingungs-Entlassung der
   `full-smoke`-Spur ist Teil von
-  [slice-sprach-gates-host-wege-v1](../in-progress/slice-sprach-gates-host-wege-v1.md)
+  [slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
   (LP2, §7); bis dahin bleibt dieselbe Vorbedingungs-Form wie die smoke-Spur
   ([`slice-mutate-treiber-host-modi`](../done/slice-mutate-treiber-host-modi.md))
   und benennt die Ursache, nicht einen Fall-Ausgang.
@@ -218,7 +218,7 @@ Mono-Repo-Fassung, ci.yml-Naht) über die Kennung dieses Slices geliefert;
 LP1-Teil 1d (die Docker-Builds der Code-Gates des Mono-Repos — fünf
 Sprach-Toolchain-Wegs) und LP2 (die Entlassung der `full-smoke`-Spur der
 Mutate-Anlage) sind
-[übernommen von slice-sprach-gates-host-wege-v1](../in-progress/slice-sprach-gates-host-wege-v1.md)
+[übernommen von slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
 (§4-Rückführung 2026-11-29 §*Schnitt des Folge-Slices*; Zustand 2026-11-29 je
 §4). Offene §2-Items in der Gegenstand-Form: Liefer-Punkt 1 (Teil 1d),
 Liefer-Punkt 2 (LP2), `make gates` grün — der Gate-Lauf auf dem Closure-Stand
@@ -250,7 +250,7 @@ gezählt, nichts neu benannt —
   freien Nummern 845/846 je ac7129da) trägt der Bestand.
 - F-4 (INFO), Klasse *Beleg-Marker misst Quell-Form der Rezept-Zeile, nicht
   den ausgeführten Rezept-Zweig*: **Übergabe** an
-  [slice-sprach-gates-host-wege-v1](../in-progress/slice-sprach-gates-host-wege-v1.md)
+  [slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
   (Liefer-Punkt 3 deren §2, Risiko §6) — der Marker liegt auf dem Weg, den
   jede 1d-Lösung durchlaufen muss.
 

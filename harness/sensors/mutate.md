@@ -116,7 +116,7 @@ prüft der Treiber den Docker-Daemon und bricht vor der Isolationskopie mit
 `mutate: ABBRUCH — Umgebungs-Befund: docker · Soll: erreichbarer Docker-Daemon · Ist: …`
 (Exit 4) ab — die Vorbedingung ist mechanismisch noch angedrahtet und gemessen; ihre
 Modus-Liste `daemon_gebundene_modi` ist **leer** · seit
-[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md)
+[`slice-sprach-gates-host-wege-v1`](../../docs/plan/planning/done/slice-sprach-gates-host-wege-v1.md)
 (Entlassung der `full-smoke`-Spur aus der Daemon-Vorbedingung), der Abbruch läuft damit über
 keinen Modus mehr: die Stufen der Spur fahren host-native (die Code-Gate-Rezepte rufen keinen
 docker-Aufruf; der a-check-/docs-check-Anteil fährt am Carrier,
@@ -164,7 +164,7 @@ Infrastruktur-Fallklasse, trägt kein Fall der Menge einen gültigen Beleg — d
 Stempel eines solchen Laufs belegt keine Färbung, und die Fälle wiederholen an
 der Vorabzug-gesicherten Fassung, nicht über dem Stempel des ungültigen Laufs
 (Klasse der vier CI-Zweige von
-[slice-sprach-gates-host-wege-v1](../../docs/plan/planning/in-progress/slice-sprach-gates-host-wege-v1.md),
+[slice-sprach-gates-host-wege-v1](../../docs/plan/planning/done/slice-sprach-gates-host-wege-v1.md),
 Verifikations-Bericht 2026-11-30).
 
 Ein Wächter über der Gültigkeits-Klasse existiert nicht — die Vorabzüge tragen
