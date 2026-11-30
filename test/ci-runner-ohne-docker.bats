@@ -18,6 +18,10 @@
 #     Workflows), färbt der Fall "daemonfrei" rot.
 #   - Fällt "eine Quelle" (ein Soll-Wert literal im Workflow oder Skript), färbt
 #     der Fall "einequelle" rot.
+#   - Fällt der bats-Fassungs-Zug im Skript (die Fassungs-Stelle BATS_CORE_VER
+#     verliert sich oder der brew-Zug kehrt für bats zurück — er schweigt bei
+#     Fehlschlag und trägt die Fassung nicht), färbt der Fall "bats-fassungszug"
+#     rot · seit slice-mutations-vorlauf-split-v1.
 #   - Fällt die Umstellung des Tag-Workflows am Host-Bau (release.yml verliert
 #     seinen release-artifacts-host-Aufruf oder sein ci-runner-setup), färbt der
 #     Fall "releasegrenze" rot (ADR-0115 Festlegung 1).
@@ -142,6 +146,23 @@ soll_anker() {
 	_kein_soll_literal "$WF/ci.yml" "$WF/mutate.yml" "$WF/mutate-branch.yml"
 }
 
+# _bats_fassungszug — drei Anker, je grep -c an der Zielzahl gelesen:
+# die Fassungs-Stelle trägt den Skript einmal (drei-Teil-Form), der
+# install.sh-Tarball-Zug trägt ihn einmal, und keine brew-Zeile trägt bats
+# mehr (der brew-Zug schweigt bei Fehlschlag — die Meldungs-Ablage der alten
+# Form). Gelesen wird der kommentar-bereinigte Text: ein Kommentar nennt die
+# Fassungs-Stelle, ohne sie zu fahren.
+_bats_fassungszug() {
+	local skript treffer
+	skript="$REPO/harness/tools/ci-runner-setup.sh"
+	treffer="$(sed 's/#.*//' "$skript" | grep -cE '^BATS_CORE_VER=[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+	[ "$treffer" = "1" ] || { echo "die Fassungs-Stelle BATS_CORE_VER (einmal, drei-Teil-Form) — $treffer" >&2; return 1; }
+	treffer="$(sed 's/#.*//' "$skript" | grep -cE 'install\.sh' || true)"
+	[ "$treffer" = "1" ] || { echo "der install.sh-Tarball-Zug — $treffer" >&2; return 1; }
+	treffer="$(sed 's/#.*//' "$skript" | grep -cE 'brew[^b]*bats|bats[^b]*brew' || true)"
+	[ "$treffer" = "0" ] || { echo "brew trägt bats wieder — $treffer" >&2; return 1; }
+}
+
 @test "das Setup-Skript liest das Inventar und trägt kein Inventar-Soll-Wert literal" {
 	grep -q 'environment-inventory.txt' "$REPO/harness/tools/ci-runner-setup.sh" \
 		|| { echo "Skript liest das Inventar nicht" >&2; return 1; }
@@ -153,4 +174,8 @@ soll_anker() {
 		|| { echo "release.yml verliert den release-artifacts-host-Aufruf" >&2; return 1; }
 	treffer="$(sed 's/#.*//' "$WF/release.yml" | grep -c 'ci-runner-setup' || true)"
 	[ "$treffer" -ge 1 ] || { echo "release.yml faehrt kein ci-runner-setup" >&2; return 1; }
+}
+
+@test "das Setup-Skript trägt den bats-Fassungs-Zug (Tarball nach BATS_CORE_VER, brew schweigt nicht) · slice-mutations-vorlauf-split-v1" {
+	_bats_fassungszug
 }
