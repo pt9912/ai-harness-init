@@ -595,6 +595,17 @@ der Grenze); `test/mutate-auswahl.bats` hält diese Verdrahtung über der Workfl
 nicht die Wirkung gegen ein später veröffentlichtes Release — ein Tag-Push nach Ablauf der Grenze
 fällt im Grün-Vorlauf weiter mit 404 (Zeilen dazu: `docs/user/releasing.md`, Schritt 6).
 
+**Grenze — Range-Deckung eines rekonstruktiven Nachzugs:** Fall-Anlagen, die dem
+Claim-Commit vorangehen, erreicht die Range `<Claim-Commit>..HEAD` nicht — die
+Auswahl läuft über der leeren Menge laut (Exit 0, „0 Fall/Faelle"), und der
+automatisierte Teillauf-Rot-Zug je
+[`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md)
+Festlegung 3 läuft nicht; fehlt der Claim-Commit (Slice ohne Plan-Datei in
+`in-progress/`), bricht der Aufruf fail-closed (Exit 2). Kein Wächter hält die
+Range-Deckung; Träger ist der Lauf, der die je-Fall-Rot-Züge handfahrt
+(`AGENTS.md` §3.6-Form: Review-Report und Verifikations-Bericht).
+· seit slice-stamp-keys-parser-nachzug (Paarung (a) je §7 des Slices).
+
 **Die Basis ist der Claim-Commit, nicht der Slice.** `git diff <Claim-Commit> HEAD` umfasst jeden
 Commit nach dem Claim, auch die anderer Rollen und Slices auf `main`. Die Fallmenge kann dadurch
 nur wachsen — kein Fall des Slice fällt heraus, fremde kommen hinzu und können die Schwelle

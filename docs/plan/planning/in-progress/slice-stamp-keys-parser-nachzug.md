@@ -56,7 +56,7 @@ vor, das Feld wird retroaktiv vermerkt.
 liest nur die **Fall-Urteil-Zeilen** des Vollauf-Logs. Kopf-, Fortschritts-
 und Summen-Zeilen der `^mutate:`-Form, die eingerückten Worker-Exzert-Zeilen
 und die Treiber-BEFUND-Zeilen mit ihren Namen-Klassen (`worker-<N>`,
-`vollstaendigkeit`, `zeitschraenke`, `host-baum`, `zeit-bilanz`) skippen **je
+`vollstaendigkeit`, `zeitschranke`, `host-baum`, `zeit-bilanz`) skippen **je
 Form** statt den Zug zu brechen; eine Zeile keiner bekannten Form des Vorgangs
 und eine Urteils-Zeile mit unresolvierbarem Fall-Namen bleiben **laut**
 ([`MR-059`](../../../../harness/conventions/MR-059-kennungs-erkennung-traegt-die-zugelassenen-formen.md),
@@ -92,8 +92,11 @@ einem **realen** Host-Vollauf-Log rot sah.
       eingerückte Worker-Exzert-Zeilen, Treiber-BEFUND-Zeilen der fünf
       Namen-Klassen); laut bleibende Zeilen keiner bekannten Form und
       unresolvierbarer Fall-Namen; der Bruch `fall: unbound variable` ist weg
-      — Beleg: Commit `ae0350f1`, Wächter-Fälle je LP2.
-- [ ] **LP2** — drei Fall-Anlagen nach
+      — Beleg: Commit `ae0350f1`, Wächter-Fälle je LP2; je Verifikation: der
+      originale Befund ist am Vorher-Stand reproduziert rot (`fall: unbound
+      variable`, Exit 1, über dem realen Host-Vollauf-Log), die laut-Abbruch-Form
+      ist je Fall gemessen.
+- [x] **LP2** — drei Fall-Anlagen nach
       [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)
       — `test/mutations/877-stamp-keys-kopf-zeilen-skippen.sh`,
       `test/mutations/878-stamp-keys-exzert-zeile-skippt.sh`,
@@ -102,22 +105,27 @@ einem **realen** Host-Vollauf-Log rot sah.
       ([`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md)
       Festlegung 3); Anlage 879 nach shellcheck-SC2016-Umformungs-Fix erneut
       rot belegt; je Fall ein Wächter-Fall in `test/mutate-keys.bats`
-      (29 Tests grün).
-- [ ] **LP3** — Doku-Nachzug in
+      (29 Tests grün); je Fall-Anlage rot probiert am benannten
+      Wächter-Einzellauf (877/878/879), exakt zurückgesetzt; der automatisierte
+      Teillauf-Rot-Zug läuft für diesen Slice nicht — Grenze F-5 benannt,
+      Rot-Beleg handgefahren (Review-Bruchprobe + Verifikations-Bericht).
+- [x] **LP3** — Doku-Nachzug in
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       §stamp-keys-Konsum: Fall-Liste ergänzt, Grenze benannt (Fall-Datei mit
-      Treiber-Stamm liest der Stempel nicht).
-- [ ] `make gates` grün (je-Check-Keys committet,
+      Treiber-Stamm liest der Stempel nicht) — Nachzug F-1 (`7115e4fc`): die
+      Grenze steht im Sensor je §3.7-Form, am Datenträger; das Kontrafakt ist
+      je gemessener Bruchform berichtigt (F-2).
+- [x] `make gates` grün (je-Check-Keys committet,
       [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md);
       Beleg: `376d10dd`, `db2a946f` — 864/864 `mutate-greift`,
-      comment-claims 0 Befunde, Stempel `db2a946f`).
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      comment-claims 0 Befunde; Endlauf-Stempel `41a88d70`).
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag (§Planner-Fehlstand).
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag (§Planner-Fehlstand).
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder
       „keine Beobachtung angefallen" in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
       Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von
@@ -184,16 +192,68 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
 
 ## 7. Closure-Notiz
 
-*(Platzhalter — die Closure füllt diese Sektion vor dem `git mv` nach
-`done/`, hier steht sie leer.)*
-
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <…>
-- **Beobachtungs-Register (`../observations/`):** <…>
-- **Folge-Slices:** <…>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <Anker · Folge-Slice · Register, Ergebnis>
+- **Was hat funktioniert:** der Skip je Zeilen-Form statt einer Stummschaltung —
+  drei Klassen (Kopf-, Fortschritts- und Summen-Zeilen der `^mutate:`-Form,
+  eingerückte Worker-Exzert-Zeilen, Treiber-BEFUND-Zeilen der Namen-Klassen
+  `worker-<N>`, `vollstaendigkeit`, `zeitschranke`, `host-baum`, `zeit-bilanz`);
+  laut bleibend: eine Zeile keiner bekannten Form und ein unresolvierbarer
+  Fall-Name — je Messung im Wächter. Je Fall-Anlage rot am benannten
+  Wächter-Einzellauf (877/878/879, exakt zurückgesetzt), Suite 29/29 frisch,
+  `mutate-greift` 864/864 frisch.
+- **Was ging anders als geplant:** der Plan steht der Implementation nach (der
+  Kopf benennt den Planner-Fehlstand) — daraus folgt F-5: die Fall-Anlagen
+  liegen im Commit `ae0350f1` vor dem Claim-Commit, die automatisierte Range
+  sieht sie nie, und der Teillauf-Rot-Zug je
+  [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 3
+  läuft für diesen Slice nicht; der Rot-Beleg je Fall ist handgefahren, Träger
+  sind Review-Report (Bruchprobe 1) und der
+  [Verifikations-Bericht](../../../reviews/2026-11-30-slice-stamp-keys-parser-nachzug-verify.md)
+  — kein automatisierter Wächter. Die zwei MEDIUM des Review sind je nachgezogen
+  (`7115e4fc`): F-1 trägt die Stamm-Grenze im Sensor je §3.7-Form, F-2
+  berichtigt das Kontrafakt auf die gemessene Bruchform (unlesbare
+  Result-File-Zeile) an den drei Stellen (Treiber-Kommentar,
+  Fall-878-Kommentar, Wächter-Kopfliste); F-3 (Namen-Klasse `zeitschranke`) ist
+  in diesem Plan berichtigt. F-4 (Wächter-Testname „eine BEFUND-Zeile, die
+  keinen Fall loest, bricht", `test/mutate-keys.bats:276`, misst nach der
+  Fixture-Umnutzung den ohne-Urteil-Bruch statt der Auflösung ohne Skip) ist
+  kein Verhaltens-Zug: die Umbenennung gehorcht dem Implementer-Kanal bei der
+  nächsten Berührung der Datei — sie ist hier benannt, nicht geführt
+  (`AGENTS.md` §3.10: der Closure-Commit trägt keinen Produktions-Test).
+- **Steering-Loop-Eintrag** — geschärfte Regel: Ein rekonstruktiver Nachzug,
+  dessen Fall-Anlagen dem Claim-Commit vorangehen, bleibt der automatisierten
+  Mutations-Range `<Claim-Commit>..HEAD` unsichtbar — die Auswahl läuft über
+  der leeren Menge **laut** (Exit 0, „0 Fall/Faelle"); fehlt der Claim-Commit
+  (Slice ohne Plan-Datei), bricht der Aufruf fail-closed (Exit 2). Kein Wächter
+  hält die Range-Deckung eines Nachzugs; Träger ist der Lauf, der die
+  je-Fall-Rot-Züge handfahrt (`AGENTS.md` §3.6-Form: Review-Report +
+  Verifikations-Bericht). **liegt in**
+  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+  §CI-Branch — Grenze „Range-Deckung eines rekonstruktiven Nachzugs", Anker je
+  Überschrift.
+- **Beobachtungs-Register (`../observations/`):**
+  [`BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter`](../observations/BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter/state.md)
+  auf **2** Belege fortgeschrieben (Erst-Beleg `slice-mutate-rot-stempel-v1`);
+  neu angelegt
+  [`BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`](../observations/BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie/state.md)
+  und
+  [`BEO-ALL/fall-stamm-treiber-gleich-liest-der-stempel-nicht`](../observations/BEO-ALL/fall-stamm-treiber-gleich-liest-der-stempel-nicht/state.md)
+  (je 1 Beleg). Kein Eintrag über der 3×-Schwelle; die beleglosen Verzeichnisse
+  nennt die Paarungs-Zeile unten.
+- **Folge-Slices:** keiner — die Treiber-Stamm-Grenze (§6 Risiko 1) ist als
+  Grenze getragen (Sensor-Grenze + §1 Abgrenzung) und läuft als
+  Register-Eintrag; die F-4-Umbenennung ist kein eigenes Slice.
+- **Risiken aus §6:** weiter offen → Register
+  (`BEO-ALL/fall-stamm-treiber-gleich-liest-der-stempel-nicht`; Belege:
+  Sensor-Grenze + §1 Abgrenzung — die Stamm-Form bleibt unentscheidbar);
+  entfallen — die laut-Formen sind die getragene Richtung je Messung
+  (unbekannte Zeile → „unlesbare Result-File-Zeile", unresolvierbarer
+  Fall-Name → „loest nicht gegen test/mutations/ auf"); ein erneuter Bruch
+  einer neuen Klasse ist ein neuer Vorgang mit je eigener Anlage, kein Risiko
+  dieses Slices; weiter offen → Register
+  (`BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`; Träger:
+  Verifikations-Bericht, F-5).
+- **Drei Paarungen:** — *(geprüft nach dem Move; Ergebnis im Commit nach dem
+  `git mv`)*
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
