@@ -971,7 +971,7 @@ run_case() {
   if [ -n "$narrow_target" ]; then
     sensor_lauf "$WORK" "$narrow_sensor_name" "$narrow_flt" >"$out" 2>&1 || rc=$?
   else
-    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$verify" ) >"$out" 2>&1 || rc=$?
+    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS MAKEFLAGS= make "$verify" ) >"$out" 2>&1 || rc=$?
   fi
 
   if [ "$rc" -eq 0 ]; then
@@ -1525,13 +1525,12 @@ green_prerun() {
     # `timeout` legt sich in eine eigene Prozessgruppe, worauf der Docker-Build dem Ctrl-C
     # des Aufrufers entkam (bei 6020941 lag `make` in der Treiber-PGID und starb).
     #
-    # OFFEN BLEIBT DAMIT: ein Haenger im VORWAERMLAUF vor dem Fork. Dort gibt es keine
-    # Worker: await_workers bewacht ihn nicht, und der Lauf endet nur durch Zutun von
-    # aussen — gemessen Exit 137 nach 50,01 s, ohne Bericht. Das ist eine benannte Grenze
-    # mit eigenem Traeger, keine stille: wer sie schliesst, braucht eine Schranke, die
-    # Fortschritt misst statt Wanduhr, und das ist ein eigener Schnitt.
+    # MAKEFLAGS= im Auszug ist dieselbe Zusage wie die -u-Liste: make exportiert
+    # Kommandozeilen-Variablen (MUTATE_CASES beim Teillauf) ueber MAKEFLAGS an JEDES
+    # Sub-make, und env -u entzieht allein die Umgebungs-Variable — ohne das Leeren
+    # des MAKEFLAGS liest der Suite-Zug die Auswahl dennoch.
     local rc=0
-    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS make "$m" ) >"$log" 2>&1 || rc=$?
+    ( cd "$WORK" && DCHECK_CARRIER="$REPO/.harness/state/bin/d-check" A_CHECK_CARRIER="$REPO/.harness/state/bin/a-check" env -u MUTATE_CASES -u MUTATE_FORCE -u MUTATE_JOBS -u MUTATE_STALL_SECONDS MAKEFLAGS= make "$m" ) >"$log" 2>&1 || rc=$?
     if [ "$rc" -ne 0 ]; then
       # Gemessen ist dieser eine Lauf: dieser Modus, diese Kopie, keine Mutation,
       # Exit != 0. Woran er lag, steht in den Zeilen darunter — die Meldung nennt es
