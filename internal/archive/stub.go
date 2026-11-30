@@ -502,7 +502,8 @@ func Hervorgegangen(root, inhalt, welleID string) string {
 // Mark-Zeile. Die Gruppe endet an der naechsten nicht-eingerueckten,
 // nicht-leeren Zeile; eine Leerzeile schliesst sie ebenso (der Kopf von
 // istFolgezeile). Die zwei Klassen tragen dieselbe Lesung — derselbe
-// Zeilen-Gruppen-Satz, nicht eine Fassung je Klasse.
+// Zeilen-Gruppen-Satz, nicht eine Fassung je Klasse. Ganzpunkt-Lesung und
+// Fortsetzungs-Form: seit slice-stub-umbruch-kennungen-und-zeilenlaenge.
 // Gedeckt von TestHervorgegangenLiestDenGanzenListenpunkt (Umbruch),
 // TestHervorgegangenUmbruchLiestWieDieEinzeiligeFassung (byte-identisch mit
 // der einzeiligen Fassung) und

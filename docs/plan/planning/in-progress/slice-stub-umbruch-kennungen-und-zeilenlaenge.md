@@ -65,32 +65,32 @@ Zeilen-Gate steht nach dem Lauf nicht mehr rot.
 
 ## 2. Definition of Done
 
-- [ ] **LP 1 — Die Lesung hält den ganzen Listenpunkt:** `ausgangsZeilen` liefert den
+- [x] **LP 1 — Die Lesung hält den ganzen Listenpunkt:** `ausgangsZeilen` liefert den
       eingerückten Punkt samt Folgezeilen der zwei Mark-Klassen (`- **Beobachtungs-Register`,
       `- **Folge-Slices`); Kennungen aus Umbruch-Zeilen stehen im `Hervorgegangen:`-Feld —
       belegt je Test mit mehrzeiligem Punkt; die Eins-Zeilen-Fassung (kein Umbruch) liefert
       byte-identisches Feld: beide Richtungen geprüft, die rot färbende Mutation liegt über der
       Lesung am echten Pfad (nicht über der Quellen-Regex allein).
-- [ ] **LP 2 — Erzeugte Stub-Zeilen halten je ≤ 120 Zeichen** — auch `Hervorgegangen:` mit
+- [x] **LP 2 — Erzeugte Stub-Zeilen halten je ≤ 120 Zeichen** — auch `Hervorgegangen:` mit
       Kennungs-Kette und die Zeiger-Zeile `unzip -p …` mit langem Pfad; der Umbruch folgt einer
       festgelegten Fortsetzungs-Form, die der Trägerkopf dokumentiert, und der Test hält die
       Grenze über den längsten generierten Fall je Stub-Art (Slice, Welle, Report, Umzug — je
       Vorlage mit Real-Werten).
-- [ ] **LP 3 — Doku trägt die Form:** der Trägerkopf dokumentiert die Fortsetzungs-Form und
+- [x] **LP 3 — Doku trägt die Form:** der Trägerkopf dokumentiert die Fortsetzungs-Form und
       die Lesung; die `Hervorgegangen:`-GRENZE (Zeile 348) nennt die neue Lesung und ihre
       Grenze; die Stub-Vorlage-Hinweise (falls die Fortsetzungs-Form am Adopter
       nachzulesen ist) nennt sie bei der Quelle.
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des Minimal Agent
       Workflow (AGENTS.md §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update für das `archive-welle`-Unterkommando falls öffentlicher Vertrag berührt —
+- [x] Doku-Update für das `archive-welle`-Unterkommando falls öffentlicher Vertrag berührt —
       hier: keine Spec-Stelle betroffen, entfällt im Bericht aufgelistet.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
       angefallen" in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — hier geprüft, da
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — hier geprüft, da
       ohne Welle.
 
 ## 3. Plan (vor Code)
@@ -135,21 +135,68 @@ Fortsetzungs-Form — Feld `liegt in` am Träger) oder die benannte Spec-Lücke.
 ## 6. Risiken und offene Punkte
 
 - Die Fortsetzungs-Form der Felder trifft an den Stub-Vorlagen-Form-Kanten (`FormOK`, Mutations
-  239/825) auf zwei andere Wächter — **Ausgang:** offen; die Implementation mißt die bestehenden
-  Wächter zuerst und trägt die Kante an den Plan zurück, falls sie nicht verträglich ist.
+  239/825) auf zwei andere Wächter — **Ausgang:** entfallen — die Kanten vertragen sich: die
+  FormOK-Verträge der Stub-Arten blieben ohne Befund, die zwei neuen Fall-Anlagen färben an den
+  benannten Wächtern (strukturelles Mitfärben je gemeinsamer Quelle, kein Redundanz-Befund);
+  je Einzelfall trägt der nächtliche Mutations-Vollsweep (`make mutate`, Fall-Liste 239/825
+  eingeschlossen) die Messung wiederholt.
 - Der 120-Wert trägt am Adopter, nicht im Dogfood — der Nachweis bleibt über den eigenen Test
   (längster generierter Fall) geführt, nicht über ein Adopter-Gate; **Ausgang:** entfallen —
   die Grenze macht den Stub unabhängig vom Vorhandensein eines Adopter-Gates tragbar (Begründung
   im Issue verankert).
 - Einzeilige Kennungs-Kette mit vielen Links im `Hervorgegangen:`-Feld kann unter Umbruch der
   Lesung die Link-Ziele brechen, wenn die Fortsetzungs-Form die Link-Zeilen zerlegt —
-  **Ausgang:** weiter offen → Register, falls der Test die Form nicht vollständig über die
-  Kennungs-Kette misst.
+  **Ausgang:** eingetreten — die harte Token-Teilung zerfällt in das Link-Ziel des emittierten
+  Stubs (Review F-1, MEDIUM, am echten Emit-Pfad deterministisch); Folge-Slice
+  `slice-stub-linktoken-ueber-der-grenze` trägt die Link-Token-Form der Feld-Zeilen.
 
 ## 7. Closure-Notiz
 
-*(wird beim Übergang nach `done/` gefüllt — §6 je Risiko ein Ausgang, §7 trägt den
-Steering-Loop-Eintrag der drei Formen.)*
+**Closure-Kriterien (beobachtbar, je Beleg):**
+
+- `make gates` grün je Stempel auf `main` (`65c67931` — Merge von `stub-umbruch`; Arbeitszug
+  `21c2f763`, Ablagezug `ae4d5ef0`, F-2-Fassung `add77a9d`).
+- Die zwei Fall-Anlagen färben an ihren benannten Wächtern rot: 892 an
+  `TestHervorgegangenUmbruchLiestWieDieEinzeiligeFassung`, 893 an
+  `TestStubZeilenFortsetzungsFormBrichtDeterministisch` samt den zwei FormOK-Wächtern
+  (strukturelles Mitfärben je gemeinsamer Quelle) — Beleg Negativbefunde im Review-Report
+  (`../../../reviews/2026-11-30-slice-stub-umbruch-kennungen-und-zeilenlaenge.md`),
+  `make mutate-greift` grün.
+
+- **DoD-Beleg:** LP 1–3 je Verifikations-Lauf bestätigt (`21c2f763` Lesung, `add77a9d`
+  Runen-Messung); die Byte-Mutante der Runen-Messung ließ genau die zwei Wächter fallen
+  (rot gesehen) — kuratiert ist sie nicht. `make gates` grün. Doku-Update: entfällt — der
+  Kopf nennt keine berührte Spec-Stelle (`—`), der berührte Vertrag ist ADR-0033 Festlegung 3.
+- **Was hat funktioniert:** Die Zeilen-Gruppe (§3 Ansatz) trägt beide Mark-Klassen über
+  dieselbe Lesung; keine zweite Fassung je Klasse.
+- **Was ging anders als geplant:** Der Plan §3 nennt keine Fall-Nummern — 892/893 sind
+  Koordinator-Vergabe der Emission, keine Plan-Behauptung. Die Link-Teilung (F-1) liegt außer-
+  halb der §3-Sicht: der Test hielt die Bruch-Form als benannte Grenze am Träger fest, der
+  Trägerkopf nennt nur „ein Token wie ein Pfad" — die Link-Konsequenz stand an keiner Quelle.
+- **Steering-Loop-Eintrag:** Träger-Regel geschärft: Die Lesung der Ausgangs-Listenpunkte liest
+  den ganzen Punkt (Mark-Zeile samt eingerückter Folgezeilen, Ende an der nicht-eingerückten
+  oder leeren Zeile), und erzeugte Stub-Zeilen halten die Grenze über die Fortsetzungs-Form
+  (Leit-Prefix + Einrückung, Bruch am letzten Leerzeichen vor der Grenze, Messung in Runen) —
+  liegt in `internal/archive/stub.go`. Der Träger trägt den Anker
+  `seit slice-stub-umbruch-kennungen-und-zeilenlaenge`.
+- **Runen-gegen-Bytes (F-2) — Ausgang als Register-Eintrag statt kuratiertem Fall:** Die
+  Bindung der Runen-Messung trägt über die zwei am echten Emit-Pfad gebundenen Wächter
+  (`add77a9d`, Byte-Mutante ließ genau diese zwei Wächter fallen); ein kuratierter Fall würde
+  dasselbe Messmaß an denselben zwei Wächtern spiegeln und seine Köpfe an deren strukturelles
+  Mitfärben binden. Die offene Klasse ist die Periodizität — kein periodischer Sensor fährt
+  die Byte-Mutation —; sie zählt im Register, nicht als Fall.
+- **Beobachtungs-Register (`../observations/`):** `BEO-ALL/runen-grenze-ohne-kuratieren-
+  mutations-fall/` neu angelegt, Beleg `evidence/slice-stub-umbruch-kennungen-und-
+  zeilenlaenge.md` — Zähler steht damit bei 1x. Die im §8 gesichteten Bestands-Einträge
+  bekommen keine Belege von diesem Slice (keine Treffer); die einzige neue Beobachtung ist
+  die Runen-Kante oben.
+- **Folge-Slices:** `slice-stub-linktoken-ueber-der-grenze` (Umbruch teilt kein Link-Token
+  über der Grenze) — ist eine Datei in `open/`.
+- **Risiken aus §6:** jedes trägt in §6 seinen Ausgang (eingetreten 1x → Folge-Slice;
+  entfallen 2x, je Begründung am Ort).
+- **Drei Paarungen:** Anker — `liegt in` am Träger, Paarung deckt; Folge-Slice — Kennung in
+  `open/`, dessen §1 nimmt die Sendung an; Register — neuer Eintrag mit Beleg von diesem
+  Slice.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
