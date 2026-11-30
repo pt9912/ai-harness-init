@@ -21,23 +21,24 @@ nicht hier.
 
 **In Arbeit:** die wellenlosen Slices
 [slice-mutations-befund-attribution-konkurrenz](slice-mutations-befund-attribution-konkurrenz.md)
-(Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs),
+(Zweig attribution, Befund-Attribution liest die Konkurrenz-Klasse in drei LPs) und
+[slice-mutations-full-smoke-faerbe-lauf](slice-mutations-full-smoke-faerbe-lauf.md)
+(Zweig faerbelauf, Vollsweep je Anlauf 6 fuhr: 855 ok / 20 Befund, je-Fall-Stempel
+je Erstbestand je Commit `36097273`);
+geschlossen je Closure:
+[slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md),
+[slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md),
 [slice-mutations-vorlauf-je-faehrenden-modi](../done/slice-mutations-vorlauf-je-faehrenden-modi.md)
 (Zweig vorlauf-rest, Wache je Basis-Zug-Meldung nur über fahrenden Fällen),
 [slice-report-stub-adopter-abweichung](../done/slice-report-stub-adopter-abweichung.md)
-(Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage)
-und
+(Zweig report-stub, GitHub-Issue #1, Sperre je fehlender Report-Stub-Vorlage) und
 [slice-stub-umbruch-kennungen-und-zeilenlaenge](../done/slice-stub-umbruch-kennungen-und-zeilenlaenge.md)
 (Zweig stub-umbruch, GitHub-Issue #2, Lesung liest ganze Listenpunkte, 120-Zeichen-Halt);
-geschlossen je Closure:
-[slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md),
-[slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md);
 die offene Adresse der 3x-Lücke
 ([slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md))
-liegt in `open/`, die
-[Färbungs-Übergabe](../open/slice-mutations-full-smoke-faerbe-lauf.md) ebenso —
-Anlauf 6 fährt sie; ihr Anspruchs-Move nach `in-progress/` ist je
-faerbelauf-Zweig angemeldet und nicht auf diesem Stand.
+liegt in `open/`, ebenso
+[der Treiber-Heal je Shard-Vorlauf](../open/slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.md)
+(je Konsum je Kotlin-Gradle-Spur je Shard-Job, Report-Stub-Closure).
 
 ## Nächste Wellen
 
