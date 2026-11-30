@@ -70,14 +70,14 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Die je-Fall-Stempel-Leseseite im Lauf (skippt deckende Fälle) — übernimmt
-  [`slice-mutate-lauf-stempel-skip`](slice-mutate-lauf-stempel-skip.md) (in
+  [`slice-mutate-lauf-stempel-skip`](../open/slice-mutate-lauf-stempel-skip.md) (in
   Schnitt, eigener Zug); dieser Slice berührt die Stempel-Semantik nicht.
 - Der stamp-fields-Parser-Zug — anderer Werkzeug-Gegenstand (Parser über
   Stempel-Feldern, nicht Kopien-Isolation); er läuft als eigener Nachzug
   parallel.
 - Der Färbungs-Nachweis der 65 `full-smoke`-Fälle **am erwarteten Grund** —
   übernimmt
-  [`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md)
+  [`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](../open/slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md)
   (`open/`); dieser Slice legt der Färbung die Träger-Vorbedingung, nicht die
   Erwartungs-Prüfung.
 - Die KLASSE-Auswahl und die `mutate-auswahl`-/`mutate-konsum`-Semantik —
@@ -106,7 +106,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
       Grenze, am selben Ort benannt: der bats-Ort fährt keinen vollständigen
       `full-smoke` je Kopie — der Nachweis der 65 Fälle am erwarteten Grund
       kommt mit
-      [`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md).
+      [`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](../open/slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md).
 - [ ] **LP3 — Doku je [`AGENTS.md`](../../../../AGENTS.md) §3.7:**
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       nennt im Isolation-Abschnitt: was je Kopie liegt (die zwei
@@ -158,7 +158,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
 `ISOLATION_EXCLUDES=(./.harness/state)`) blockiert die Färbung der
 `full-smoke`-Fälle (Claim `slice-mutations-full-smoke-faerbe-lauf`, dessen
 Zweig/Arbeitsbaum noch nicht auf `main` gemergt ist, und
-[`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md)
+[`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](../open/slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md)
 in `open/`). Kein Datum.
 
 **Rückführungen — vorab benennen, nicht erst im Nachhinein begründen:**
