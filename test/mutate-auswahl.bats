@@ -317,3 +317,75 @@ WORKFLOW_MB=".github/workflows/mutate-branch.yml"
   [ -n "$warten" ]
   [ "$(sed -n "$((warten - 1))p" "$w")" = "      - if: steps.lauf.outputs.laufen == 'true'" ]
 }
+
+# DIE GLEICH-WACHE (slice-mutations-vorlauf-split-v1): eine diff-geleitete Auswahl, die
+# still zu breit oder zu eng liest, waere eine zweite Quelle fuer dieselbe Fallmenge-
+# Zusage. Diese Wache faehrt DIESELBE Fallmenge wie die fruehere Einlese-Form — hier
+# als Referenz daneben — an einem Pfad-Satz der Groesse des Vorgangs-Befunds (99
+# geaenderte Pfade; drei haengende Laeufe der Einlese-Form je ueber 400 s, Exit 124 je
+# Wache). Gemessen wird die Menge, nicht die Wanduhr. Grenze: die Referenz ist ein
+# NACHBAU der Einlese-Form (ref.sh unten), kein Lesen des realen Vorgaenger-Stands
+# (Pin `git show e0d0216d:harness/tools/mutate-auswahl.sh`) — das bats-Image fuehrt
+# weder git noch make, die Kopie am Pin ist dort nicht lesbar. Driftet der Nachbau
+# gegen den Pin, bleibt die Wache gruen — ein Waeachter der Byte-Gleichheit gegen
+# den Pin existiert nicht.
+@test "auswahl: die diff-geleitete Menge ist die der Einlese-Form ueber 99 geaenderten Pfaden" {
+  local i
+  for i in $(seq 1 40); do
+    fall "faell-$i" "src/a.sh src/m$i.sh test/mutations/faell-$i.sh" test-bats
+  done
+  local -a pfade=()
+  for i in $(seq 1 90); do pfade+=("src/n$i.sh"); done
+  for i in $(seq 1 5); do pfade+=("src/m$i.sh"); done
+  pfade+=("src/nichts-trifft.sh" "test/mutations/faell-3.sh" "test/mutations/faell-41.sh" "test/mutations/fehlt.sh")
+  [ "${#pfade[@]}" -eq 99 ]
+  printf '%s\n' "${pfade[@]}" >"$BATS_TEST_TMPDIR/pfade"
+  cat >"$BATS_TEST_TMPDIR/ref.sh" <<'REF'
+#!/usr/bin/env bash
+# Die Einlese-Form der frueheren Fassung von faelle_ueber — Referenz dieser Wache.
+# NACHBAU, kein Lesen am Pin (bats-Image ohne git); Grenze steht am Test-Kopf oben.
+source "$TOOL" 2>/dev/null || true
+mapfile -t geaendert
+ref_einlese() {
+  local f case_file name spec
+  for case_file in "$FAELLE_DIR"/*.sh; do
+    name="$(basename "$case_file" .sh)"
+    for f in "${geaendert[@]}"; do
+      if [ "$f" = "test/mutations/$name.sh" ]; then printf '%s\n' "$name"; continue 2; fi
+      while IFS= read -r spec; do
+        [ -n "$spec" ] || continue
+        if [[ "$f" =~ $(muster_zu_regex "$spec") ]]; then printf '%s\n' "$name"; continue 3; fi
+      done < <(sed -n 's/^# files: //p' "$case_file" | tr ' ' '\n')
+    done
+  done | LC_ALL=C sort -u
+}
+neu_out="$(printf '%s\n' "${geaendert[@]}" | faelle_ueber)"
+ref_out="$(ref_einlese)"
+if [ "$neu_out" != "$ref_out" ]; then
+  echo 'die diff-geleitete Menge weicht von der Einlese-Form ab:' >&2
+  diff <(printf '%s\n' "$neu_out") <(printf '%s\n' "$ref_out") | head -10 >&2 || true
+  exit 1
+fi
+REF
+  run env TOOL="$TOOL" FAELLE_DIR="$FAELLE_DIR" bash "$BATS_TEST_TMPDIR/ref.sh" <"$BATS_TEST_TMPDIR/pfade"
+  if [ "$status" -ne 0 ]; then    echo "$output" >&3
+    false
+  fi
+}
+
+# Der Shard-Job des Mutations-Branch trägt BEIDE Carrier vor dem Fall-Lauf — die
+# Bats-Suite am Basis-Vorlauf liest den a-check-Carrier aus derselben Umgebung wie
+# den d-check-Carrier (Form der ci.yml); fehlt die Zeile, bricht der Basis-Zug
+# vor der ersten Fall-Mutation ab, und das Urteil liest `kein Ergebnis im Log`
+# je Fall statt der je-Fall-Zeilen.
+@test "mutate-branch.yml: der shard-Job ablegt und env-trägt den a-check-Carrier je Form des d-check-Carriers" {
+  local workflow="$REPO/.github/workflows/mutate-branch.yml"
+  grep -q 'name: a-check-Carrier ablegen' "$workflow" \
+    || { echo 'kein a-check-Carrier-Ablage-Schritt' >&2; return 1; }
+  grep -q 'run: make acheck-fetch' "$workflow" \
+    || { echo 'kein make acheck-fetch am Ablage-Schritt' >&2; return 1; }
+  grep -q 'A_CHECK_CARRIER:' "$workflow" \
+    || { echo 'kein A_CHECK_CARRIER je env-Form' >&2; return 1; }
+  grep -q 'DCHECK_CARRIER:' "$workflow" \
+    || { echo 'kein DCHECK_CARRIER je env-Form (Form-Verweis)' >&2; return 1; }
+}

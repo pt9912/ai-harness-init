@@ -23,10 +23,12 @@
 # im Baum lag sie unter .harness-ci/ und der Doku-Scan las die Go-Doku im
 # Toolchain-Baum mit (Go verteilt doc/*.md) · seit slice-ci-runner-ohne-docker.
 # Anwesenheits-Werkzeuge, die am
-# PATH fehlen, tragen ihre Besorgung je Werkzeug: bats/shellcheck über apt
-# (Runner-Sudo), actionlint über brew — das Ubuntu-Repo trägt das Paket nicht, der
-# homebrew-core schon, und die gepinnten GitHub-Runner tragen Linuxbrew
-# voreinstalliert am PATH.
+# PATH fehlen, tragen ihre Besorgung je Werkzeug: bats über den gefassten
+# Tarball-Zug nach dem exakt-Werkzeug-Bild (Fassungs-Stelle BATS_CORE_VER,
+# siehe unten), shellcheck/cmake/clang-tidy über apt (Runner-Sudo), actionlint
+# über brew — das Ubuntu-Repo trägt die beiden erstgenannten apt-Pakete, der
+# homebrew-core die actionlint-Form, und die gepinnten GitHub-Runner tragen
+# Linuxbrew voreinstalliert am PATH.
 # Der d-check-Carrier ist hier nicht: der Transport trägt `make dcheck-fetch`
 # (dcheck-fetch.sh — OCI-Digest-Kette, abgelegter Carrier-Pfad der Inventar-Zeile).
 # Idempotent: ein Lauf meldet je Werkzeug Soll · Ist · Entscheidung.
@@ -173,11 +175,50 @@ else
 	fi
 fi
 
-# Anwesenheit: bats, shellcheck — fehlt eins am PATH, kommt es über apt
-# (Runner-Sudo). Die Version trägt keine Pin-Stelle (Prüfform Anwesenheit,
-# Inventar-Zeile); `make environment-check` belegt die Anwesenheit.
+# bats: Tarball-Zug nach dem exakt-Werkzeug-Bild — BATS_CORE_VER nennt eine
+# Fassung: ihr Träger ist die Suite (die Basis-Vorlauf-Schale der shards lädt
+# das leack.bats-Fixture unter 1.10.0 nicht und läuft ohne je-Fall-Satz leer;
+# 1.14.0 läuft am lokalen Bestand grün); kein Inventar-Soll — die
+# Inventar-Zeile bats ist Anwesenheits-Form, die Fassungs-Stelle trägt dieser
+# Manifest-Teil hier (MR-098). Der apt-Deb-Zug trägt 1.10.0 und der brew-Zug
+# schweigt bei Fehlschlag (2>/dev/null) — der Tarball-Zug bricht laut an jedem
+# Download-Bruch (curl -f unter set -e) und an jedem Fassungs-Bruch (die
+# Versions-Probe an PATH und PREFIX gegen BATS_CORE_VER). Der Install ist die
+# install.sh-Form der Entpackung nach $HARNESS_CI_DIR: install.sh <P> legt
+# bin/bats an <P>/bin/bats — $PREFIX ist $HARNESS_CI_DIR/bin, das Binary landet
+# darum direkt an $PREFIX ohne Symlink (bats löst seine lib-Ablage über seinen
+# eigenen Ort auf, ein Symlink verzöge sie). apt bleibt im fehlen-Zug darunter
+# der dokumentierte Fallback (shellcheck/cmake/clang-tidy), er ist vom
+# Tarball-Erfolg verdeckt und trägt die bats-Fassung nicht ·
+# seit slice-mutations-vorlauf-split-v1.
+BATS_CORE_VER=1.14.0
+bats_ist="$(bats --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)*' | head -n 1 || true)"
+if [ "$bats_ist" = "$BATS_CORE_VER" ]; then
+	meldung bats "$BATS_CORE_VER" "$bats_ist" "am PATH — OK"
+elif [ -n "$PLAN_MODE" ]; then
+	meldung bats "$BATS_CORE_VER" "${bats_ist:-fehlte}" "Install ausgesetzt (PLAN)"
+elif command -v bats >/dev/null 2>&1; then
+	echo "ci-runner-setup: bats am PATH trägt '$bats_ist', das Soll '$BATS_CORE_VER' trägt der Tarball-Zug — der Vorbestand geht am PREFIX nicht vor, der Lauf bricht an der Fassung" >&2
+	exit 2
+elif [ -x "$PREFIX/bats" ] \
+	&& [ "$("$PREFIX/bats" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)*' | head -n 1)" = "$BATS_CORE_VER" ]; then
+	meldung bats "$BATS_CORE_VER" "$BATS_CORE_VER" "im PREFIX — OK"
+else
+	# Volle Ablage unter $HARNESS_CI_DIR (bin/bats, libexec/bats-core, lib/bats-core),
+	# das Binary an $PREFIX/bats — gleiche Zielform wie der go-Zweig. Reste einer
+	# früheren Fassung räumt der rm -rf am Zweig ab (install.sh überschreibt kein
+	# lib/bats-core-Verzeichnis vollständig), der Install-Zweig allein erreicht
+	# $HARNESS_CI_DIR (PLAN verzweigt vorher ab).
+	tmp="$(mktemp -d)"
+	curl -fsSL "https://github.com/bats-core/bats-core/archive/refs/tags/v${BATS_CORE_VER}.tar.gz" -o "$tmp/bats.tgz"
+	tar -xzf "$tmp/bats.tgz" -C "$tmp"
+	rm -rf "$HARNESS_CI_DIR/libexec/bats-core" "$HARNESS_CI_DIR/lib/bats-core" "$PREFIX/bats"
+	(cd "$tmp/bats-core-$BATS_CORE_VER" && ./install.sh "$HARNESS_CI_DIR")
+	rm -rf "$tmp"
+	meldung bats "$BATS_CORE_VER" "${bats_ist:-fehlte}" "installiert nach $PREFIX"
+fi
 fehlen=()
-for werkzeug in bats shellcheck cmake clang-tidy; do
+for werkzeug in shellcheck cmake clang-tidy; do
 	if command -v "$werkzeug" >/dev/null 2>&1; then
 		meldung "$werkzeug" "anwesend" "anwesend" "am PATH — OK"
 	elif [ -n "$PLAN_MODE" ]; then

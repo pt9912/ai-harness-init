@@ -217,7 +217,10 @@ setup() {
   printf 'alt\n' >"$iso/kopie/ziel.txt"
   printf 'alt\n' >"$iso/baum/ziel.txt"
   # Der Fall trifft den BAUM (absoluter Pfad), nicht die Kopie: genau der Bruch.
-  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: egal\nsed -i s/alt/neu/ %s/ziel.txt\n' \
+  # `# verify: full-smoke` haelt den Fall unter den Stufen-Zug: der Narrow-Zug liefe
+  # VOR der Mutation, noch faelschlich gruen — der Bruch waere von der falschen Stelle
+  # gemessen. (full-smoke haengt hier an nichts: der Abbruch liegt vor dem Sensor-Zug.)
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: egal\n# verify: full-smoke\nsed -i s/alt/neu/ %s/ziel.txt\n' \
     "$iso/baum" >"$cases/01-fall.sh"
   run bash -c "source '$DRIVER' 2>/dev/null || true
     WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
@@ -886,6 +889,29 @@ STUB
 }
 
 # --- Der Signal-Zweig ---------------------------------------------------------
+# Die Disposition des Worker-Zugs ist die Vorbedingung fuer diesen ganzen Zweig: bash
+# weist jedem Asynchron-Kommando ohne Job-Control SIGINT und SIGQUIT SIG_IGN zu, und eine
+# bei Eintritt ignorierte Fassung faengt kein trap — die Signal-Zaehne unten mit
+# `kill -INT` praeten dann einen Treiber, der das Signal nie erhaelt. Der Zahn steht an
+# der Fork-Form selbst (set -m an spawn_worker), nicht an diesen Tests.
+# Gefahren wird die ECHTE spawn_worker-Form — worker_main ist bewusst ein Stub, weil der
+# Test die Fork-Form misst (Disposition des Subshells), nicht den Worker-Rumpf.
+@test "driver: der Worker-Zug kann SIGINT fangen (kein vererbtes SIG_IGN)" {
+  local root
+  root="$(mktemp -d)"
+  mkdir -p "$root/run"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    ISO_ROOT='$root'; RUN_DIR='$root/run'
+    worker_main() { bash -c 'trap \"echo INT-GRIFF\" INT; kill -INT \$\$; echo WEITERGELAUFEN; exit 130'; }
+    spawn_worker 1 x
+    wait \$! || true
+    cat '$root/run/worker.1.log'"
+  rm -rf "$root"
+  grep -qF 'INT-GRIFF' <<<"$output"
+  grep -qF 'WEITERGELAUFEN' <<<"$output"
+}
+
 # DoD (2): der Bericht eines abgebrochenen Laufs sagt nichts, was seine eigene Ausgabe
 # widerlegt. Frueher loeschte der gemeinsame Handler ISO_ROOT — RUN_DIR liegt darin —,
 # kehrte zurueck, und merge_report rechnete ueber ein geloeschtes Verzeichnis: „kein
@@ -1000,19 +1026,24 @@ STUB
   chmod +x "$stub/make"
   # `# files:` nennt eine Datei, die es im ECHTEN Repo gibt: run_case rechnet den
   # Host-Fingerabdruck ueber sie, bevor es den Sensor faehrt.
+  # `# verify: full-smoke` haelt den Fall unter den Stufen-Zug: ein Fall mit
+  # Narrow-Target wuerde den Stub nicht rufen (sensor_lauf faehrt bats/go direkt);
+  # `full-smoke` bleibt die Stufe ohne Narrow-Target. `seen` traegt den Modus vor,
+  # damit der faule Vorlauf hier nicht dazwischen liegt — der TERM trifft den
+  # SENSOR-Lauf des Falls, nicht seinen Vorlauf.
   cp "$REPO/Makefile" "$iso/w7/repo/Makefile"
   cat >"$iso/fall.sh" <<'FALL'
 #!/usr/bin/env bash
 # files: Makefile
-# verify: test-go
-# expect: TestNieErreicht
+# verify: full-smoke
+# expect: egal
 sed -i '1i # mutiert' Makefile
 FALL
   run timeout 25 env "PATH=$stub:$PATH" bash -c "source '$DRIVER' 2>/dev/null || true
     ISO_ROOT='$iso'; RUN_DIR='$iso/run'
-    printf '1\ttest-go\t$iso/fall.sh\n' | queue_new light
+    printf '1\tfull-smoke\t$iso/fall.sh\n' | queue_new light
     ( sleep 1; kill -TERM \$\$ ) </dev/null >/dev/null 2>&1 3>&- 4>&- &
-    rc=0; worker_main 7 'test-go' light || rc=\$?
+    rc=0; worker_main 7 'full-smoke' light || rc=\$?
     echo \"NACH-DEM-WORKER-WEITERGELAUFEN status=\$rc\"" 3>&2
   local status_da="nein"
   [ -f "$iso/run/status.1" ] && status_da="ja"
@@ -1728,4 +1759,288 @@ LEACK
   grep -qF -- '-> leack: die Datei ist unmutiert rot' <<<"$output"
   ! grep -qF 'nennt einen unbekannten Fall' <<<"$output"
   rm -rf "$root"
+}
+
+# --- Der Fall-Zug am benannten Wchter (ADR-0120 Festlegung 2) ------------------
+# Der Basis-Zug liefert den Vorbestand einmal je Lauf; der Fall-Zug traegt die
+# Ziel-Stelle: das `# expect:`-Target des Falls, vor der Mutation gruen, nach ihr
+# rot am selben Text. Diese Tests fahren die Zuege hermetisch an bats-/go-Stubs
+# auf dem PATH — der Treiber ruft beide direkt (sensor_lauf), nicht ueber make.
+
+narrow_stub_dir() {
+  local d="$1" ziel="$2"
+  mkdir -p "$d"
+  cat >"$d/bats" <<STUB
+#!/usr/bin/env bash
+filter=""
+prev=""
+for a in "\$@"; do
+  if [ "\$prev" = "-f" ]; then filter="\$a"; fi
+  prev="\$a"
+done
+if [ "\$filter" != "egal" ]; then printf 'FILTER-KEIN-WOERTLICH: %s\n' "\$filter" >&2; exit 3; fi
+if [ "\${MUTATE_CASES-}" ] || [ "\${MUTATE_FORCE-}" ]; then printf 'ENV-LEAK\n' >&2; exit 4; fi
+if grep -q mutiert "$ziel" 2>/dev/null; then printf 'not ok 1 egal\n'; exit 1; fi
+printf 'ok 1 egal\n'
+STUB
+  chmod +x "$d/bats"
+}
+
+narrow_case_fixture() {
+  local cases="$1"
+  cat >"$cases/01-narrow.sh" <<'CASE'
+#!/usr/bin/env bash
+# files: ziel.txt
+# expect: egal
+sed -i 's/alt/mutiert/' ziel.txt
+CASE
+}
+
+@test "driver: der Fall-Zug faehrt den benannten Wchter VOR der Mutation gruen und nach ihr rot am selben Text" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie" "$iso/baum"
+  printf 'alt\n' >"$iso/kopie/ziel.txt"
+  printf 'alt\n' >"$iso/baum/ziel.txt"
+  narrow_stub_dir "$stub" "$iso/kopie/ziel.txt"
+  narrow_case_fixture "$cases"
+  run env "PATH=$stub:/usr/bin:/bin" bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
+    run_case '$cases/01-narrow.sh'"
+  rm -rf "$iso"
+  grep -qE 'mutate: ok +01-narrow *' <<<"$output"
+  grep -qF -- '-> egal rot' <<<"$output"
+  if grep -q 'make' <<<"$output"; then
+    echo "der Fall-Zug rief make — er bleibt an Target-Tiefe gebunden; Ausgabe:" >&3
+    grep 'make' <<<"$output" >&3
+    false
+  fi
+}
+
+@test "driver: der Fall-Zug meldet LAUT, wenn der Wchter schon VOR der Mutation faellt" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie"
+  # Der Stub ist VOR wie NACH der Mutation rot: ohne den Wchter-Vorlauf wuerde der
+  # Lauf die Roethe der Fall-Mutation zuschreiben und 'ok' melden.
+  mkdir -p "$stub" "$cases" "$iso/kopie"
+  printf 'x\n' >"$iso/kopie/ziel.txt"
+  cat >"$stub/bats" <<STUB2
+#!/usr/bin/env bash
+printf 'not ok 1 egal\n'
+exit 1
+STUB2
+  chmod +x "$stub/bats"
+  narrow_case_fixture "$cases"
+  run env "PATH=$stub:/usr/bin:/bin" bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/kopie'; CASES_DIR='$cases'
+    run_case '$cases/01-narrow.sh'"
+  rm -rf "$iso"
+  grep -qF 'faellt schon VOR der Mutation' <<<"$output"
+  grep -qF 'not ok 1 egal' <<<"$output"
+  if grep -q '^mutate: ok' <<<"$output"; then
+    echo "der Fall stand ohne Vorlauf als ok — die Roethe waere der Mutation zugeschrieben" >&3
+    false
+  fi
+}
+
+@test "driver: der Narrow-Zug haelt den env-Auszug ein und den Carrier" {
+  local iso stub cases out
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie" "$iso/baum"
+  printf 'alt\n' >"$iso/kopie/ziel.txt"
+  printf 'alt\n' >"$iso/baum/ziel.txt"
+  cat >"$stub/bats" <<STUB3
+#!/usr/bin/env bash
+if [ "\${MUTATE_CASES+x}" ] || [ "\${MUTATE_FORCE+x}" ]; then printf 'LEAK: MUTATE_...\n'; exit 4; fi
+if [ -z "\${DCHECK_CARRIER-}" ] || [ -z "\${A_CHECK_CARRIER-}" ]; then printf 'KEIN CARRIER\n'; exit 4; fi
+if grep -q mutiert "$iso/kopie/ziel.txt" 2>/dev/null; then printf 'not ok 1 egal\n'; exit 1; fi
+printf 'ok 1 egal\n'
+STUB3
+  chmod +x "$stub/bats"
+  narrow_case_fixture "$cases"
+  run env "PATH=$stub:/usr/bin:/bin" MUTATE_CASES='01-narrow' MUTATE_FORCE=1 \
+    bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
+    run_case '$cases/01-narrow.sh'"
+  rm -rf "$iso"
+  # Der Vorlauf-Zug (vor der Mutation) selbst muss sauber stehen — er faehrt zwei Zuege.
+  grep -qE 'mutate: ok +01-narrow' <<<"$output"
+  ! grep -qF 'LEAK' <<<"$output"
+  ! grep -qF 'KEIN CARRIER' <<<"$output"
+}
+
+@test "driver: narrow_case leitet das bats-Target ab und entkoppelt ERE-Metazeichen" {
+  local cases
+  cases="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: form (a.b) * hier [x]\ntrue\n' >"$cases/01-muster.sh"
+  run bash -c "source '$DRIVER' 2>/dev/null || true; narrow_case '$cases/01-muster.sh'"
+  rm -rf "$cases"
+  [ "$status" -eq 0 ]
+  [ "$output" = "test-bats"$'\t'"form \(a\.b\) \* hier \[x\]" ]
+}
+
+@test "driver: narrow_case leitet das Go-Target bei Go-Test-Form ab" {
+  local cases
+  cases="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\n# files: ziel.go\n# expect: TestNarrowSensorFaehrtDenZug\ntrue\n' >"$cases/02-go.sh"
+  run bash -c "source '$DRIVER' 2>/dev/null || true; narrow_case '$cases/02-go.sh'"
+  rm -rf "$cases"
+  [ "$status" -eq 0 ]
+  [ "$output" = "test-go"$'\t'"TestNarrowSensorFaehrtDenZug" ]
+}
+
+@test "driver: narrow_case faellt bei mehrzeiliger oder leerer Erwartung auf die Stufe zurueck (kein Target)" {
+  local cases
+  cases="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: erstere\n# expect: zweite\ntrue\n' >"$cases/03-mehrzeilig.sh"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\ntrue\n' >"$cases/04-leer.sh"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    r1=0; narrow_case '$cases/03-mehrzeilig.sh' >/dev/null 2>&1 || r1=\$?
+    r2=0; narrow_case '$cases/04-leer.sh' >/dev/null 2>&1 || r2=\$?
+    printf 'r1=%s r2=%s\n' \$r1 \$r2"
+  rm -rf "$cases"
+  [ "$output" = "r1=1 r2=1" ]
+}
+
+@test "driver: narrow_case verlangt die Go-Test-Form bei ausdruecklicher Go-Stufe und verweigert das bats-Target dort" {
+  local cases
+  cases="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# verify: test-go\n# expect: bats-titel\ntrue\n' >"$cases/05-gegenschlag.sh"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# verify: test\n# expect: bats-titel\ntrue\n' >"$cases/06-voll.sh"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    r1=0; narrow_case '$cases/05-gegenschlag.sh' >/dev/null 2>&1 || r1=\$?
+    r2=0; narrow_case '$cases/06-voll.sh' >/dev/null 2>&1 || r2=\$?
+    printf 'r1=%s r2=%s\n' \$r1 \$r2"
+  rm -rf "$cases"
+  [ "$output" = "r1=1 r2=1" ]
+}
+
+@test "driver: ein Fall ohne Narrow-Target faehrt den Check der Stufe wie bisher (make, nicht Narrow-Zug)" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie"
+  printf 'alt\n' >"$iso/kopie/ziel.txt"
+  cat >"$stub/make" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "MAKE-ZUG: $*" >>"$MAKE_ZUG_LOG"
+printf 'not ok 1 egal\n'
+exit 1
+STUB
+  chmod +x "$stub/make" 2>/dev/null || chmod +x "$stub/make"
+  cat >"$cases/07-fallback.sh" <<'CASE'
+#!/usr/bin/env bash
+# files: ziel.txt
+# expect: egal
+# verify: test
+sed -i 's/alt/mutiert/' ziel.txt
+CASE
+  mkdir -p "$iso/baum"; printf 'alt\n' >"$iso/baum/ziel.txt"
+  run env "PATH=$stub:/usr/bin:/bin" MAKE_ZUG_LOG="$iso/make.log" bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
+    run_case '$cases/07-fallback.sh'"
+  local make_zug
+  make_zug="$(cat "$iso/make.log" 2>/dev/null)"
+  rm -rf "$iso"
+  grep -qE '^mutate: ok +07-fallback' <<<"$output"
+  grep -qF -- '-> egal rot' <<<"$output"
+  # Der Stufen-Zug ging ueber make, nicht ueber bats/go: der Lauf-Zug-Name im Log.
+  grep -qF "MAKE-ZUG: test" <<<"$make_zug"
+}
+
+# DER BASIS-ZUG: einmal je Lauf, beide Stufen, fail-closed vor der ersten Mutation
+# (ADR-0120 Festlegung 1). Der Stub faerbt NUR test-bats rot — der Lauf bricht an ihm,
+# bevor ein Fall faehrt; der Zahn: ohne den Basis-Zug im main-Zug stuende der rote
+# Baum erst am faulen Stufen-Vorlauf des Workers, und die Faelle wuerden ihm
+# zugerechnet statt dem Vorbestand.
+@test "driver: der Basis-Zug bricht einen roten test-bats-Baum VOR der ersten Mutation ab" {
+  teillauf_fake
+  cat >"$TL_ROOT/bin/make" <<'STUB'
+#!/usr/bin/env bash
+for a in "$@"; do
+  if [ "$a" = "-n" ]; then echo "docker build ."; exit 0; fi
+done
+for a in "$@"; do
+  if [ "$a" = "environment-check" ]; then exit 0; fi
+done
+if grep -q mutiert datei.txt 2>/dev/null; then echo "not ok 1 erwartet-x"; exit 1; fi
+printf 'not ok 1 BASIS-ROT\n'
+exit 1
+STUB
+  chmod +x "$TL_ROOT/bin/make"
+  teillauf '01-ok'
+  [ "$status" -eq 1 ]
+  grep -qF 'Basis-Zug einmal vor dem Fork (Kopie 1) — test-bats test-go, keine Mutation' <<<"$output"
+  grep -qF 'ABBRUCH — make test-bats ist in der isolierten Kopie ohne Mutation rot' <<<"$output"
+  grep -qF 'BASIS-ROT' <<<"$output"
+  if grep -qE '^mutate: ok +01-ok' <<<"$output"; then
+    echo "der Fall lief trotz rotem Basis-Baum — der Abbruch faellt still weg" >&3
+    false
+  fi
+  rm -rf "$TL_ROOT"
+}
+
+# DER EINZELTOKEN-MIX: ein Lauf, dessen Faelle test-go und test-bats als EINZELMODUS
+# tragen, faehrt im Basis-Zug JEDE vorkommende Stufe. Ein `case` ueber `used_modes` waere
+# ein Zweig-Eins: der Faecher folgt JEDEM Token. Der Stump macht make test-go IMMER rot:
+# post-Fix bricht der Lauf AM BASIS-ZUG ab, bevor ein Fall faehrt; ohne den Faecher stuende
+# derselbe rote Baum erst am faulen Stufen-Vorlauf, und die Faelle wuerden ihm zugerechnet.
+
+@test "driver: der Basis-Zug faehrt im Einzeltoken-Mix JEDE vorkommende Stufe (test-go neben test-bats)" {
+  teillauf_fake
+  printf '%s\n' '#!/usr/bin/env bash' '# files: datei.txt' '# expect: erwartet-x' '# verify: test-go' \
+    'set -euo pipefail' "sed -i 's/inhalt/mutiert/' datei.txt" >"$TL_FAKE/test/mutations/04-go.sh"
+  printf '%s\n' '#!/usr/bin/env bash' '# files: andere.txt' '# expect: erwartet-y' '# verify: test-bats' \
+    'set -euo pipefail' "sed -i 's/inhalt/mutiert/' andere.txt" >"$TL_FAKE/test/mutations/05-bats.sh"
+  cat >"$TL_ROOT/bin/make" <<'STUB'
+#!/usr/bin/env bash
+for a in "$@"; do
+  if [ "$a" = "environment-check" ]; then exit 0; fi
+done
+if [ "$1" = "test-go" ]; then printf '%s\n' '--- FAIL: TESTGO-IMMER-ROT'; exit 1; fi
+if grep -q mutiert datei.txt 2>/dev/null; then printf '%s\n' 'not ok 1 erwartet-x'; exit 1; fi
+exit 0
+STUB
+  chmod +x "$TL_ROOT/bin/make"
+  teillauf '04-go 05-bats'
+  [ "$status" -eq 1 ]
+  grep -qF 'Basis-Zug einmal vor dem Fork (Kopie 1) — test-go test-bats, keine Mutation' <<<"$output"
+  grep -qF 'ABBRUCH — make test-go ist in der isolierten Kopie ohne Mutation rot' <<<"$output"
+  if grep -qE '^mutate: ok' <<<"$output"; then
+    echo "die Faelle liefen am roten test-go-Baum — der Basis-Zug liess die Stufe fallen" >&3
+    false
+  fi
+  rm -rf "$TL_ROOT"
+}
+
+# DER LEERE TREFFER-SET (narrow_leer): ein `# expect:`-Filter, der keinen Testnamen trifft,
+# endet bei bats mit Exit 0 ueber NULL Tests — der Vorlauf stunde vakuumgruen. Der Stump
+# gibt KEINE TAP-Zeile aus: der Fall-Zug muss das laut am Fall melden, nicht ok stehen
+# lassen ("kein Test je Filter — kein Beweis"). Positiv-Sonde ist die Wache darueber, dass
+# ein Filter mit Treffern den Fall-Zug normal durchlaesst (die Wache VOR/nach rot).
+
+@test "driver: ein Narrow-Filter, der NULL Tests faehrt, bricht laut statt vakuumgruen" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/kopie" "$iso/baum"
+  printf 'alt\n' >"$iso/kopie/ziel.txt"
+  printf 'alt\n' >"$iso/baum/ziel.txt"
+  cat >"$stub/bats" <<'STUB'
+#!/usr/bin/env bash
+# Der Stump fuert NULL Tests: Exit 0 ohne eine ok/not-ok-Zeile — genau die
+# Vakuum-Form, die ein `# expect:`-Filter ohne jeden Treffer faehrt.
+exit 0
+STUB
+  chmod +x "$stub/bats"
+  narrow_case_fixture "$cases"
+  run env "PATH=$stub:/usr/bin:/bin" bash -c "source '$DRIVER' 2>/dev/null || true
+    WORK='$iso/kopie'; REPO='$iso/baum'; CASES_DIR='$cases'
+    run_case '$cases/01-narrow.sh'"
+  echo "$output" >&3
+  rm -rf "$iso"
+  grep -qF 'fuhr NULL Tests' <<<"$output"
+  if grep -qE '^mutate: ok' <<<"$output"; then
+    echo "der Fall stand ueber NULL Tests als ok — der Vorlauf war vakuumgruen" >&3
+    false
+  fi
 }

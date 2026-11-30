@@ -16,4 +16,4 @@
 # gegen den heutigen Quell-Bestand: jede `env -u MUTATE_*`-Folge vor `make`
 # wird zurueckgenommen, je Zeile einmal.
 set -euo pipefail
-sed -i -E 's/env( -u MUTATE_[A-Z_]+)+ make/make/' harness/tools/mutate.sh
+sed -i -E 's/env( -u MUTATE_[A-Z_]+)+( MAKEFLAGS=)? make/make/' harness/tools/mutate.sh

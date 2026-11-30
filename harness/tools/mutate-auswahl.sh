@@ -79,24 +79,34 @@ muster_zu_regex() {
 }
 
 # faelle_ueber liest geaenderte Pfade von stdin und gibt die getroffenen Fall-Namen sortiert aus.
+#
+# DIFF-GELEITET: eine Einleserunde ueber den Bestand baut den Muster-Index (je Fall
+# seine `# files:`-Muster, vorkompiliert), dann geht jeder geaenderte Pfad gegen diesen
+# Index — O(Faelle + geaenderte x Muster), ohne Prozess je Paarung. Die fruehere Form
+# liest JEDES Anlagen-File je geaendertem Pfad neu (O(geaenderte x Faelle) Sed-Laeufe);
+# gemessen drei Laeufe ueber 99 geaenderte Pfade haengten je ueber 400 s in Pipe-Wait
+# und endeten an der Zeitschranke (Exit 124 je Wache). Die Ausgabe bleibt byte-gleich:
+# dieselben Fall-Namen, LC_ALL=C sort -u — die Gleich-Wache darueber haelt
+# test/mutate-auswahl.bats. · seit slice-mutations-vorlauf-split-v1
 faelle_ueber() {
-  local -a geaendert=()
-  local f case_file name spec
+  local -a geaendert=() muster=() namen=()
+  local f case_file name spec i base
   mapfile -t geaendert
   for case_file in "$FAELLE_DIR"/*.sh; do
     name="$(basename "$case_file" .sh)"
-    for f in "${geaendert[@]}"; do
-      if [ "$f" = "test/mutations/$name.sh" ]; then
-        printf '%s\n' "$name"
-        continue 2
-      fi
-      while IFS= read -r spec; do
-        [ -n "$spec" ] || continue
-        if [[ "$f" =~ $(muster_zu_regex "$spec") ]]; then
-          printf '%s\n' "$name"
-          continue 3
-        fi
-      done < <(sed -n 's/^# files: //p' "$case_file" | tr ' ' '\n')
+    while IFS= read -r spec; do
+      [ -n "$spec" ] || continue
+      muster+=("$(muster_zu_regex "$spec")")
+      namen+=("$name")
+    done < <(sed -n 's/^# files: //p' "$case_file" | tr ' ' '\n')
+  done
+  for f in "${geaendert[@]}"; do
+    base="${f#test/mutations/}"
+    if [[ "$base" == *.sh && "$base" != */* && -f "$FAELLE_DIR/$base" ]]; then
+      printf '%s\n' "${base%.sh}"
+    fi
+    for i in "${!muster[@]}"; do
+      if [[ "$f" =~ ${muster[$i]} ]]; then printf '%s\n' "${namen[$i]}"; fi
     done
   done | LC_ALL=C sort -u
 }
