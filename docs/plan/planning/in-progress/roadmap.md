@@ -19,15 +19,13 @@ nicht hier.
 - [welle-09 — Modul-15-Konformität](../welle-09-modul-15-konformitaet.md)
 - [welle-ohne-docker — Gates und Lab-Läufer docker-los](../done/welle-ohne-docker.md)
 
-**In Arbeit:** wellenlos —
-[slice-stamp-keys-parser-nachzug](../in-progress/slice-stamp-keys-parser-nachzug.md)
-(Zweig slice-stamp-keys-parser-nachzug, Arbeitsbaum
-`/Development/ai-harness-init-stampkeyfix`). Die wellenlose Lieferung
-[slice-sprach-gates-host-wege-v1](../done/slice-sprach-gates-host-wege-v1.md)
-ist geschlossen — das Closing-Log steht je
-[Abgeschlossene Wellen](#abgeschlossene-wellen); die wellenlose Vorlauf-Züge
-vor ihr (`doku-nachzug-ohne-docker`, die welle-ohne-docker-Slices) liegen in
-`done/`; die geplante
+**In Arbeit:** Nichts in Arbeit. — die wellenlosen Slices
+[slice-stamp-keys-parser-nachzug](../done/slice-stamp-keys-parser-nachzug.md)
+und
+[slice-mutate-isolation-traeger](../done/slice-mutate-isolation-traeger.md)
+sind je Closure geschlossen; die offene Adresse der 3x-Lücke
+([slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md))
+liegt in `open/`, die
 [Färbungs-Übergabe](../open/slice-mutations-full-smoke-faerbe-lauf.md) liegt
 in `next/`.
 
