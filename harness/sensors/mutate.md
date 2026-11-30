@@ -495,8 +495,6 @@ Sie ist darum nur im Anspruchs-Kontext zu nennen (ein Slice, dessen Gegenstand
 die Klasse ist), und die Fall-Records je Fall bleiben der Beleg der gelaufenen
 Läufe ([`ADR-0107`](../../docs/plan/adr/0107-die-mutations-record-granularitaet-ist-je-fall.md)).
 
-**Der Lauf.**
-
 **Ergebnisform.** `mutate-ergebnis.txt` an der Branch-Wurzel: Kennung, geprüfter Commit, Basis,
 je Shard Exit, Sekunden und Fälle, je Fall `ok` oder `BEFUND` mit Shard, je Fall der Fallmenge des
 Slice ohne Beleg `FEHLT`, je gelaufener Fall außerhalb von ihr `UNERWARTET`, Fallmenge, Wanduhr
@@ -634,11 +632,20 @@ Fall-Anlagen) und die Mutations-Fälle `853-mutate-keys-menge-stempelausschluss`
 `851-mutate-konsum-narrow-sensor-skip`, `852-mutate-rot-key-gitignore-ausnahme` (Anlage nach
 [`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md));
 die Lesung des Result-Files liest nur Fall-Urteil-Zeilen — die Kopf-, Fortschritts-,
-Summen- und eingerückten Worker-Exzert-Zeilen und die Treiber-BEFUND-Zeilen mit ihren
+Summen- und eingerückten Worker-Exzert-Zeilen, die Treiber-BEFUND-Zeilen mit ihren
 Namen-Klassen (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`, `host-baum`,
-`zeit-bilanz`) skippen, ein Result-File ohne Fall-Urteil-Zeile bricht vor dem ersten Zug
-(Fälle `877-stamp-keys-kopf-zeilen-skippen`, `878-stamp-keys-exzert-zeile-skippt`,
-`879-stamp-keys-treiber-befund-skippt`). **Grenze:** der Treiber-Skip hält nur die Form
+`zeit-bilanz`), die zweispacigen Ausgabe-Zeilen des echten Host-Laufs (die Zeit-Tabelle
+des Lauf-Endes: je Sensor mit `n=… summe=…`, je Fall mit Dauer und die Gruen-Vorlauf-Bilanz —
+Fall `880-stamp-keys-zeit-tabelle-skippt`; die `  Betroffen:`-Fortsetzung des
+Host-Baum-Abbruchs — Fall `881-stamp-keys-betroffen-fortsetzung-skippt`; die
+`  Der Vorabzug `-Fortsetzung des Carrier-Befunds — Fall
+`882-stamp-keys-vorabzug-fortsetzung-skippt`) skippen, ein Result-File ohne
+Fall-Urteil-Zeile bricht vor dem ersten Zug (Fälle `877-stamp-keys-kopf-zeilen-skippen`,
+`878-stamp-keys-exzert-zeile-skippt`, `879-stamp-keys-treiber-befund-skippt`).
+**Grenze:** die Skip-Formen sind benannt, nicht der zweispacige Rest — jede weitere
+eingerückte Ausgabe-Zeile, die keines der genannten Muster trifft, bricht an der unlesbaren
+Zeile laut; und ein Result-File aus TEILLAUF-Ausgabe trägt die Summen-Klassen in der
+`mutate:`-Form, die der Kopf-Zweig liest. **Grenze:** der Treiber-Skip hält nur die Form
 der Zeile, nicht den Vorgang dahinter — eine Fall-Urteils-Zeile, deren Fall-Stamm einer
 der Treiber-Namen-Klassen gleicht (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`,
 `host-baum`, `zeit-bilanz`), liest der Stempel mit derselben Regel und schreibt für sie
