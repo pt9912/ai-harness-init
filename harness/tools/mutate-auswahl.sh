@@ -11,9 +11,17 @@
 #                                       <Claim-Commit>..HEAD, leerzeichengetrennt auf stdout.
 #   shard --alle <shards> <index>       naechtlicher Vollsweep: dieselbe Zuteilung ueber alle Faelle.
 # Daneben `basis <kennung>` (Claim-Commit) und `faelle <kennung>` (Fallmenge, eine je Zeile).
-# Exit 2 heisst Abbruch: kein Claim-Commit, unbekannter Aufruf, nicht auswertbarer Fall.
+# Exit 2 heisst Abbruch: kein Claim-Commit, unbekannter Aufruf, nicht auswertbarer Fall, unbekannte
+# Klassen-Stufe, leere Ergebnis-Menge.
 #
-# BASIS ist der Claim-Commit: der Commit, der docs/plan/planning/in-progress/<kennung>.md
+# KLASSEN-FORM (seit slice-mutations-auswahl-verify-klasse): mit `KLASSE=<stufe>` in der
+# Umgebung waehlt `urteil` alle Faelle der `# verify:`-Stufe aus dem Bestand —
+# diff-unabhaengig —, und der Push-Ref traegt sie als `<kennung>--klasse-<stufe>-<sha8>`;
+# die `mutate-branch`-Schritte (lauf, shard, ergebnis) loesen den Klassen-Anteil der
+# Adresse auf und fahren denselben Satz, den die lokale Urteils-Form nennt. Die Stufen
+# teilt der Treiber: bekannt ist eine Stufe nur, fuer die `case_mode`/`failure_form` in
+# mutate.sh ein Fehlschlag-Muster fuehren — ein unbekannter Wert und eine leere Ergebnis-Menge
+# brechen laut ab (MR-017); ohne `KLASSE=` bleibt die Diff-Form voreingestellt.: der Commit, der docs/plan/planning/in-progress/<kennung>.md
 # anlegt. Fehlt er, bricht der Lauf ab (fail-closed) — ein Diff gegen `main` saehe nichts,
 # sobald `main` waehrend der Arbeit gepusht wurde.
 #
@@ -111,9 +119,57 @@ faelle_ueber() {
   done | LC_ALL=C sort -u
 }
 
+# adresse_lesen zerlegt eine Auswahl-Adresse <1> — `<kennung>` oder
+# `<kennung>--klasse-<stufe>` — und setzt ADRESSE_KENNUNG und ADRESSE_STUFE
+# (`-`, wenn keine Klasse reist). Der Klassen-Zweig gilt nur, wenn die Stufe
+# dem Treiber bekannt ist (failure_form): eine Kennung, die zufaellig
+# `--klasse-` enthaelt, liest weiter als Kennung. Die Adresse reist am
+# Push-Ref und von dort als Kennung der `mutate-branch`-Schritte — das ist
+# der Träger der Klasse über die CI-Grenze (MR-014: die Workflow-Datei ruft
+# nur make-Targets, sie trägt keine zweite Kanal-Definition).
+adresse_lesen() {
+  ADRESSE_KENNUNG="$1"
+  ADRESSE_STUFE="-"
+  if [[ "$ADRESSE_KENNUNG" =~ ^(.+)--klasse-([a-z0-9-]+)$ ]]; then
+    if failure_form "${BASH_REMATCH[2]}" >/dev/null 2>&1; then
+      ADRESSE_KENNUNG="${BASH_REMATCH[1]}"
+      ADRESSE_STUFE="${BASH_REMATCH[2]}"
+    fi
+  fi
+  [ -n "$ADRESSE_KENNUNG" ] || abbruch "leere Auswahl-Adresse — keine Kennung, keine Klasse"
+}
+
+# klasse_faelle waehlt je benannter `# verify:`-Stufe alle Anlagen dieser Stufe
+# aus dem Bestand — diff-unabhaengig. Bekannt ist eine Stufe nur, fuer die der
+# Treiber ein Fehlschlag-Muster fuehrt (failure_form in mutate.sh): die
+# Klassen-Form teilt die Stufenliste des Treibers, sie haelt keine zweite.
+# Ein unbekannter Wert und eine leere Ergebnis-Menge brechen laut ab — der
+# Filter verkleinert den Lauf nie still (MR-017); ein gruenes Urteil steht
+# fuer genau die angefragte Stufe.
+klasse_faelle() {
+  local stufe="$1" case_file name v menge=""
+  if ! failure_form "$stufe" >/dev/null 2>&1; then
+    abbruch "KLASSE='$stufe' ist keine bekannte '# verify:'-Stufe des Treibers (fail-closed, MR-017)"
+  fi
+  for case_file in "$FAELLE_DIR"/*.sh; do
+    [ -f "$case_file" ] || continue
+    name="$(basename "$case_file" .sh)"
+    v="$(case_mode "$case_file")"
+    [ "$v" = "$stufe" ] && menge+="$name"$'\n'
+  done
+  menge="${menge%$'\n'}"
+  [ -n "$menge" ] || abbruch "KLASSE='$stufe': keine Fall-Anlage dieser Stufe im Bestand — leere Ergebnis-Menge faehrt nicht vakuum-gruen (fail-closed, MR-017)"
+  printf '%s\n' "$menge" | LC_ALL=C sort
+}
+
 faelle_fuer() {
   local basis
-  basis="$(basis_commit "$1")" || exit 2
+  adresse_lesen "$1"
+  if [ "$ADRESSE_STUFE" != "-" ]; then
+    klasse_faelle "$ADRESSE_STUFE"
+    return
+  fi
+  basis="$(basis_commit "$ADRESSE_KENNUNG")" || exit 2
   git -C "$REPO" diff --name-only "$basis" HEAD | faelle_ueber
 }
 
@@ -169,17 +225,41 @@ shard_faelle() {
   local shards="$2" index="$3" menge
   [[ "$shards" =~ ^[1-9][0-9]*$ ]] || abbruch "Shard-Zahl '$shards' ist keine ganze Zahl >= 1"
   [[ "$index" =~ ^[0-9]+$ ]] && [ "$index" -lt "$shards" ] || abbruch "Shard-Index '$index' liegt nicht in 0..$((shards - 1))"
-  if [ "$1" = "--alle" ]; then menge="$(alle_faelle)"; else menge="$(faelle_fuer "$1")" || exit 2; fi
+  if [ "$1" = "--alle" ]; then
+    menge="$(alle_faelle)"
+  else
+    adresse_lesen "$1"
+    if [ "$ADRESSE_STUFE" = "-" ]; then
+      menge="$(faelle_fuer "$1")" || exit 2
+    else
+      menge="$(klasse_faelle "$ADRESSE_STUFE")"
+    fi
+  fi
   zuteilen "$shards" <<<"$menge" | awk -F'\t' -v i="$index" '$2 == i { printf "%s ", $1 }' | sed 's/ $//'
   echo
 }
 
 urteil() {
-  local kennung="$1" menge n
-  menge="$(faelle_fuer "$kennung")" || exit 2
+  local adresse="$1" kennung stufe menge n ref
+  adresse_lesen "$adresse"
+  kennung="$ADRESSE_KENNUNG"
+  stufe="$ADRESSE_STUFE"
+  if [ -n "${KLASSE:-}" ]; then
+    [ "$stufe" = "-" ] || abbruch "KLASSE='$KLASSE' und Klassen-Anteil '--klasse-$stufe' der Adresse '$adresse' — zweifache Bestimmung (fail-closed, MR-017)"
+    stufe="$KLASSE"
+  fi
+  if [ "$stufe" = "-" ]; then
+    menge="$(faelle_fuer "$adresse")" || exit 2
+  else
+    menge="$(klasse_faelle "$stufe")"
+  fi
   n=0
   if [ -n "$menge" ]; then n="$(printf '%s\n' "$menge" | wc -l)"; fi
-  echo "mutate-auswahl: $n Fall/Faelle ueber $(basis_commit "$kennung" | cut -c1-12)..HEAD (Schwelle $SCHWELLE lokal)"
+  if [ "$stufe" = "-" ]; then
+    echo "mutate-auswahl: $n Fall/Faelle ueber $(basis_commit "$kennung" | cut -c1-12)..HEAD (Schwelle $SCHWELLE lokal)"
+  else
+    echo "mutate-auswahl: $n Fall/Faelle je KLASSE='$stufe' (Schwelle $SCHWELLE lokal)"
+  fi
   if [ "$n" -eq 0 ]; then
     echo "mutate-auswahl: kein Fall beruehrt — kein Lauf noetig."
     return 0
@@ -188,8 +268,11 @@ urteil() {
   mapfile -t liste <<<"$menge"
   printf '  %s\n' "${liste[@]}"
   if [ "$n" -gt "$SCHWELLE" ]; then
-    local ref
-    ref="mutate/$kennung-$(git -C "$REPO" rev-parse HEAD | cut -c1-8)"
+    if [ "$stufe" = "-" ]; then
+      ref="mutate/$kennung-$(git -C "$REPO" rev-parse HEAD | cut -c1-8)"
+    else
+      ref="mutate/$kennung--klasse-$stufe-$(git -C "$REPO" rev-parse HEAD | cut -c1-8)"
+    fi
     echo "mutate-auswahl: CI-Branch — git push origin HEAD:refs/heads/$ref"
     echo "mutate-auswahl: Ergebnis danach: git fetch origin $ref && git show FETCH_HEAD:mutate-ergebnis.txt"
     return 10
@@ -263,16 +346,23 @@ shard_lauf() {
 # dem Push, wenn ein Shard keinen Beleg oder einen Exit ungleich 0 traegt, ein Fall einen Befund
 # oder kein Ergebnis, oder die gelaufene Fallmenge von faelle_fuer abweicht (FEHLT/UNERWARTET).
 ergebnis_schreiben() {
-  local ref="$1" shards="$2" dir="$3" kennung basis commit erwartet i d f st rc n=0 befund=0
+  local ref="$1" shards="$2" dir="$3" kennung adresse kennung_clean basis commit erwartet i d f st rc n=0 befund=0
   local -a liste=() gelaufen=()
   local start_min="" ende_max=""
   kennung="$(kennung_aus_ref "$ref")" || exit 2
+  # Die Adresse reist am ref-Name (KLASSEN-FORM seit slice-mutations-auswahl-verify-klasse):
+  # `faelle_fuer` liest sie und waehlt je Klassen-Anteil die Stufe, je fehlendem Anteil den
+  # Diff; das Ergebnis-File nennt die schlichte Kennung — das Header-Feld wird vom Konsum
+  # gelesen, nicht der ref.
+  adresse="$kennung"
+  adresse_lesen "$adresse"
+  kennung_clean="$ADRESSE_KENNUNG"
   [[ "$shards" =~ ^[1-9][0-9]*$ ]] || abbruch "Shard-Zahl '$shards' ist keine ganze Zahl >= 1"
-  basis="$(basis_commit "$kennung")" || exit 2
-  erwartet="$(faelle_fuer "$kennung")" || exit 2
+  basis="$(basis_commit "$kennung_clean")" || exit 2
+  erwartet="$(faelle_fuer "$adresse")" || exit 2
   commit="$(git -C "$REPO" rev-parse HEAD)"
   {
-    echo "mutate-ergebnis: $kennung"
+    echo "mutate-ergebnis: $kennung_clean"
     echo "gepruefter Commit: $commit"
     echo "Basis (Claim-Commit): $basis"
     for ((i = 0; i < shards; i++)); do
@@ -324,7 +414,7 @@ ergebnis_schreiben() {
   git -C "$REPO" add -- "$ERGEBNIS"
   git -C "$REPO" -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -q -m "mutate-ergebnis: $kennung @ ${commit:0:12} (MR-014)" -- "$ERGEBNIS"
+    commit -q -m "mutate-ergebnis: $kennung_clean @ ${commit:0:12} (MR-014)" -- "$ERGEBNIS"
   git -C "$REPO" push origin "HEAD:refs/heads/$ref"
   [ "$befund" -eq 0 ]
 }
