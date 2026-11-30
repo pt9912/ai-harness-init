@@ -97,7 +97,7 @@ func VorlagenVerzeichnis(root string) (string, error) {
 // Klasse ganz, ohne Vorlagen zu nennen — der Lauf haette am selben Ausgang
 // abgebrochen. Gedeckt von TestVorschauSperrtOhneFehlendeStubVorlageNamentlich
 // und TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz; der Fall
-// test/mutations/892-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
+// test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
 // Verdrahtung in vorschau.go.
 func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
 	vorlagen, err := VorlagenVerzeichnis(root)

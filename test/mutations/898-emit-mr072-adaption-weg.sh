@@ -15,7 +15,7 @@
 # im Ziel keine Datei mehr — der Vorab-Zug (TemplateTargets) verbleibt
 # deckungsgleich mit dem Schreibzug, es ist die Bestands-Menge, die rot zeigt.
 # Grenze: der Fall misst die Mitlieferung des Eintrags, nicht die Zitat-Seite
-# der Vorlage (die trägt test/mutations/893).
+# der Vorlage (die trägt test/mutations/897).
 # MR-071: der sed-Anker steht im Quell-Bestand.
 # · seit slice-report-stub-adopter-abweichung.
 set -euo pipefail
