@@ -623,3 +623,27 @@ func TestVorschauLiestDieSliceVorlageNurMitUmzug(t *testing.T) {
 		t.Fatalf("Lauf mit Umzug sperrt ohne die fehlende Slice-Vorlage nicht: %v", kennungen(b2))
 	}
 }
+
+// TestVorschauLiestDieSliceVorlageNurAmEigenenSlice haelt die Lesens-Bedingung
+// am NICHT-Plan-Umzug: sliceStub fuellt je Nicht-Plan-Umzug — ein Lauf, der
+// allein den Welle-Plan umzieht (0 Slices), liest die Slice-Vorlage nicht und
+// sperrt an deren Fehlen nicht, auch wenn der Welle-Plan die Umzugs-Menge
+// traegt.
+func TestVorschauLiestDieSliceVorlageNurAmEigenenSlice(t *testing.T) {
+	planOhneSlice := t.TempDir()
+	vorlagenBaum(t, planOhneSlice)
+	done := filepath.Join(planOhneSlice, "docs", "plan", "planning", "done")
+	schreibe(t, filepath.Join(done, "wave-11-eine-welle.md"), "# Welle wave-11: Der Plan\n")
+	schreibe(t, filepath.Join(done, "wave-11-results.md"), "# Ergebnis\n\n**Abschluss:** 2026-11-01\n")
+	if err := os.Remove(filepath.Join(planOhneSlice, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-slice.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, planOhneSlice, "wave-11", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Welle-Plan ohne eigenen Slice sperrt an der Slice-Vorlage falsch: %v", kennungen(b))
+	}
+	if !hatSperre(b, "kein-slice") {
+		t.Fatalf("der Baum traegt keinen Slice — die kein-slice-Sperre fehlt, der Vorlagen-Fall misst dann nichts: %v", kennungen(b))
+	}
+}

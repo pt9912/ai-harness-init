@@ -90,7 +90,8 @@ func VorlagenVerzeichnis(root string) (string, error) {
 // VorlagenVerzeichnis, die zwei repo-eigenen Vorlagen ueber
 // planningVorlagePfad. Nur eine Vorlage, die der Lauf WIRKLICH liest, sperrt
 // einzeln — je nach der Bedingung ihres eigenen Lesens: die Slice-Vorlage liest
-// schreibeStubs je Umzug (traegtSliceVorlage), die Welle-Vorlage nur der Lauf
+// schreibeStubs je eigenem Slice, nicht am Welle-Plan allein (traegtSliceVorlage),
+// die Welle-Vorlage nur der Lauf
 // mit Welle-Plan (traegtWelleVorlage — der Schluessel AltbestandSchluessel hat
 // keinen und liest sie nicht), die Report-Vorlage sobald Reviews eingesammelt
 // sind, die Umzugs-Vorlage, wenn ein Umzugs-Stub geschrieben wuerde — die

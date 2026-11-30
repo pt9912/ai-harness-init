@@ -276,10 +276,11 @@ func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, u
 func traegtWelleVorlage(b Bestand) bool { return len(b.Plaene) > 0 }
 
 // traegtSliceVorlage sagt, ob der Lauf die Slice-Vorlage liest: schreibeStubs
-// ruft sliceStub je Umzug, und der Umzugs-Satz ist Slices samt Welle-Plan —
-// ein Lauf ohne Umzug liest keine. Dieselbe Ableitung wie der Stub-Satz selbst;
-// die Sperre leitet daraus ab statt die Bedingung ein zweites Mal zu fassen.
-func traegtSliceVorlage(b Bestand) bool { return len(Umzuege(b)) > 0 }
+// ruft sliceStub je NICHT-Plan-Umzug — der Welle-Plan allein liest die
+// Welle-Vorlage, und ein Lauf, der nur ihn umzieht, liest die Slice-Vorlage
+// nicht. Schreiben (schreibeStubs, der else-Zweig je Umzug) und Vorlagen-Sperre
+// (vorlagenSperren) ableiten dieselbe Bedingung aus dieser einen Quelle.
+func traegtSliceVorlage(b Bestand) bool { return len(b.Slices()) > 0 }
 
 // schreibeStubs ersetzt jede bewegte Datei durch ihren Stub. Der Welle-Plan
 // bekommt die Welle-Vorlage, jeder Slice die Slice-Vorlage. Die Review-Reports
