@@ -35,9 +35,10 @@
 #   - die fail-closed-Kante der zwei Klassen-Skripte schweigt →
 #     861-mutate-keys-klassen-fail-closed;
 #   - der Paar-Bruch an der verify-Hälfte fällt still weg → 862-mutate-keys-verify-paar-bruch;
-#   - die Kopf-, Fortschritts- und Summen-Zeile schreibt statt zu skippen →
-#     877-stamp-keys-kopf-zeilen-skippen;
-#   - die Worker-Exzert-Zeile schreibt statt zu skippen → 878-stamp-keys-exzert-zeile-skippt;
+#   - die Kopf-, Fortschritts- und Summen-Zeile bricht an der unlesbaren Zeile laut,
+#     statt zu skippen → 877-stamp-keys-kopf-zeilen-skippen;
+#   - die Worker-Exzert-Zeile bricht an der unlesbaren Zeile laut, statt zu skippen →
+#     878-stamp-keys-exzert-zeile-skippt;
 #   - die Treiber-BEFUND-Zeile liest als Fall-Urteil → 879-stamp-keys-treiber-befund-skippt.
 
 setup() {
@@ -286,8 +287,9 @@ stamp_run() {
 	stamp_fixture
 	fall_anlegen "$FIXTUR" 8-mehr 'internal/quell.go' 'e' 'test-bats'
 	# die Formen des echten Host-Vollaufs: Fortschritt, serielle Spur, Summen und die
-	# CI-Kopf-Zeilen zwischen den Fall-Urteil-Zeilen — gelesen waere die Kopf-Zeile
-	# zwischen zwei Urteilen eine falsche doppelte Bestimmung
+	# CI-Kopf-Zeilen zwischen den Fall-Urteil-Zeilen — keine liest als Fall-Urteil,
+	# alle faellen ohne den Kopf-Zweig in den else-Zweig und brechen dort laut
+	# ('unlesbare Result-File-Zeile: mutate: …')
 	printf 'mutate: serielle Spur fuer: test-go test-bats — ihr Plan besteht nicht nur aus docker-Aufrufen.\nmutate: 2 isolierte Kopie(n) — der Host-Baum wird NICHT veraendert.\nmutate: Basis-Zug einmal vor dem Fork (Kopie 1) — test-go test-bats, keine Mutation.\nmutate: Gruen-Vorlauf make test-bats (muss VOR der ersten Mutation gruen sein)\nmutate: 2 Faelle auf 4 Worker, dynamisch aus einer gemeinsamen Warteschlange.\nmutate-ergebnis: Fall-Urteil-Zeilen je Shard\ngepruefter Commit: 0e558f80\nmutate: ok      %-42s -> test-bats rot\nmutate-ergebnis: Zwischen-Kopf je Shard\nmutate: ok      %-42s -> test-bats rot\nmutate: 2 ok, 0 Befund(e)\nmutate: Pruefgegenstand 8858f4f3dedc59c3a326fc34d0af7d921b7fea4d2a3bfb30c759a8160a72ad6d\nmutate: TEILLAUF 2 von 861 — kein Beleg.\nmutate: ok-Faelle: 7-ziel 8-mehr\n' '7-ziel' '8-mehr' >"$FIXTUR/result.txt"
 	stamp_run "$FIXTUR"
 	[ "$status" -eq 0 ]
@@ -299,8 +301,9 @@ stamp_run() {
 @test "stamp-keys: die eingerueckte Worker-Exzert-Zeile skippt — sie traegt ihr Urteil nur im Protokoll" {
 	stamp_fixture
 	# die Exzert-Form des echten Vollaufs (sed -e 's/^/    | /' ueber dem
-	# Worker-Protokoll): dieselbe Urteil-Zeile EINGERUECKT — gelesen waere sie eine
-	# doppelte Bestimmung desselben Falls
+	# Worker-Protokoll): dieselbe Urteil-Zeile EINGERUECKT — die eingerueckte Form
+	# liest als Fall-Urteil nicht (${re_host} ist an '^' verankert); ohne den
+	# Exzert-Zweig bricht der Zug an der unlesbaren Zeile laut
 	printf 'mutate: --- Worker 1 ---\n    | mutate: ABBRUCH — make test-bats ist in der isolierten Kopie ohne Mutation rot.\n    | mutate: ok      %-42s -> test-bats rot\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' '7-ziel' >"$FIXTUR/result.txt"
 	stamp_run "$FIXTUR"
 	[ "$status" -eq 0 ]

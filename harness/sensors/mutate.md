@@ -568,7 +568,13 @@ Summen- und eingerückten Worker-Exzert-Zeilen und die Treiber-BEFUND-Zeilen mit
 Namen-Klassen (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`, `host-baum`,
 `zeit-bilanz`) skippen, ein Result-File ohne Fall-Urteil-Zeile bricht vor dem ersten Zug
 (Fälle `877-stamp-keys-kopf-zeilen-skippen`, `878-stamp-keys-exzert-zeile-skippt`,
-`879-stamp-keys-treiber-befund-skippt`).
+`879-stamp-keys-treiber-befund-skippt`). **Grenze:** der Treiber-Skip hält nur die Form
+der Zeile, nicht den Vorgang dahinter — eine Fall-Urteils-Zeile, deren Fall-Stamm einer
+der Treiber-Namen-Klassen gleicht (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`,
+`host-baum`, `zeit-bilanz`), liest der Stempel mit derselben Regel und schreibt für sie
+keinen roten Key; ein Fall mit solchem Stamm ist am Datenträger nicht von der
+Treiber-Befund-Zeile unterscheidbar, und der Konsum stempelt nichts, was er nicht
+unterscheidet.
 Die Nacht-Verdrahtung belegt der reale Nacht-Lauf, nicht ein lokaler Wächter;
 [`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function
 „Was hier nicht behauptet wird". **Grenze (ungenannt wäre die Zusage zu viel):** kein Wächter

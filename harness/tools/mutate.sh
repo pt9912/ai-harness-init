@@ -1425,8 +1425,10 @@ stamp_keys_main() {
     elif [[ "$line" == "    | "* ]]; then
       # die Worker-Exzert-Zeile (show_tail, die Worker-Protokolle am Abbruch —
       # sed -e 's/^/    | /') traegt Urteil-Zeilen nur EINGERUECKT im Protokoll; sie
-      # ist kein Fall-Urteil und wuerde eine doppelte Bestimmung aus dem Protokoll
-      # des Treibers erzeugen — skip
+      # liest als Fall-Urteil nicht — ${re_host} ist an '^' verankert, die Form faellt
+      # ohne diesen Zweig durch alle Lesungen in den else-Zweig und bricht dort laut
+      # ('unlesbare Result-File-Zeile'). Der Skip haelt den Konsum ueber echten
+      # Exzerpt-Zeilen lautlos — skip
       continue
     elif [[ "$line" =~ ${kopf_re[0]} || "$line" =~ ${kopf_re[1]} || "$line" =~ ${kopf_re[2]} || "$line" =~ ${kopf_re[3]} || "$line" =~ ${kopf_re[4]} || "$line" =~ ${kopf_re[5]} || "$line" =~ ${kopf_re[6]} ]] \
       || [[ "$line" =~ ^mutate: ]]; then
