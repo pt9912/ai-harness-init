@@ -15,7 +15,7 @@ Baseline-Regelwerk `modul-05-planning-harness.md` §Lifecycle als State Machine.
 
 **Berührte Spec-Stellen:** —
 
-**Verantwortlich:** —
+**Verantwortlich:** Coordinator-Planner (Zweig vorlauf-rest)
 
 **Autor:** Planner. **Datum:** 2026-11-30.
 
