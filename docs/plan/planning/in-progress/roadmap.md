@@ -31,9 +31,9 @@ geschlossen je Closure:
 die offene Adresse der 3x-Lücke
 ([slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md))
 liegt in `open/`, die
-[Färbungs-Übergabe](../open/slice-mutations-full-smoke-faerbe-lauf.md) liegt
-in `next/`, der Claim ist
-[commit-angemeldet](../next/slice-mutations-full-smoke-faerbe-lauf.md).
+[Färbungs-Übergabe](../open/slice-mutations-full-smoke-faerbe-lauf.md) ebenso —
+Anlauf 6 fährt sie; ihr Anspruchs-Move nach `in-progress/` ist je
+faerbelauf-Zweig angemeldet und nicht auf diesem Stand.
 
 ## Nächste Wellen
 

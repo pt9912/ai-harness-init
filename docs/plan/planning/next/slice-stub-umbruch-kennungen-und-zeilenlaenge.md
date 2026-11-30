@@ -14,7 +14,7 @@ Grenze — der Fix ist am Träger, nicht an der Ablage)*.
 (`grep -rn -i archiv spec/` → 0 Treffer); Träger ist `internal/archive/stub.go` gegen
 [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3.
 
-**Verantwortlich:** —
+**Verantwortlich:** Coordinator-Planner (Zweig stub-umbruch)
 
 **Autor:** Planner (Lauf `ai-harness-init-w1`). **Datum:** 2026-11-30.
 

@@ -14,7 +14,7 @@
 [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) Festlegungen 1/2
 gegen [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3.
 
-**Verantwortlich:** —
+**Verantwortlich:** Coordinator-Planner (Zweig report-stub)
 
 **Autor:** Planner (Lauf `ai-harness-init-w1`). **Datum:** 2026-11-30.
 
