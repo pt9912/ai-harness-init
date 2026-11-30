@@ -6,17 +6,13 @@
 Stub-Form aus der Vorlage, Träger)*,
 [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) *(Grenze — nur der
 Zustands-Feld-Ort, nicht die Report-Stub-Abweichung)*,
-[MR-057](../../../harness/conventions/MR-057-die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer.md),
-[LH-FA-02](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3) *(Vorlagen-Fassung,
+[MR-057](../../../../harness/conventions/MR-057-kennungs-form-fuer-neue-slices-und-wellen-ist-der-name.md),
+[LH-FA-02](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3) *(Vorlagen-Fassung,
 Grenze — der Fix ist am Träger, nicht an der Ablage)*.
 
-Pfadangaben lösen vom Schreibort auf; nach dem `git mv` nach `done/<wave-id>/` gilt die
-Ruheort-Regel (`../../` für `docs/plan/adr/`, `../../../` für `spec/` und `harness/` — die
-Formen oben lösen bereits vom Ruheort `done/` auf — kein Nachzugs-Commit nötig).
-
 **Berührte Spec-Stellen:** `—` — die Spec trägt keine Archivierungs-Stelle
-(`grep -rn -i archiv spec/` → 0 Treffer); Träger ist `internal/archive/stub.go` gegen ADR-0033
-Festlegung 3.
+(`grep -rn -i archiv spec/` → 0 Treffer); Träger ist `internal/archive/stub.go` gegen
+[ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3.
 
 **Verantwortlich:** —
 
@@ -48,9 +44,9 @@ Zeilen-Gate steht nach dem Lauf nicht mehr rot.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- **Ein Folge-Slice übernimmt es** — die Report-Stub-Abweichung am Adopter (fehlender Vorlage-
+- **Ein Folge-Slice übernimmt es** — die Report-Stub-Abweichung am Adopter (fehlende Vorlagen-
   Sperre, ADR-Verweis, MR-Mitlieferung): `slice-report-stub-adopter-abweichung`, der Slice
-  nimmt die Klasse in §1 unter den berührten Stellen an (Kennung dort genannt) — Issue #1.
+  nimmt die Klasse an (Kennung an zwei Stellen in seinem §2 genannt) — Issue #1.
 - **Bestand bleibt bewusst stehen** — die dokumentierte GRENZE im Funktionskopf
   `Hervorgegangen` (Zeile 348): ein Fließtext-Token `slice-<x>` bleibt von einer echten
   benannten Kennung ohne aufgelöste Datei ununterscheidbar (Test bestätigt sie). Ein
@@ -63,8 +59,9 @@ Zeilen-Gate steht nach dem Lauf nicht mehr rot.
   einzuführen: das Dogfood trägt keines, eine solche Schwellen-Setzung ist eine
   Schwelle-Änderung mit eigenem ADR (§3.5), nicht Teil des Defekt-Fixes.
 - **Schicht-Abgrenzung** — die Stub-Form selbst behält ihre Merkmale (Archiv-/Umzugs-Zeiger,
-  Zustand, keine Abschnitts-Überschriften — ADR-0033 Festlegung 3, `FormOK`/`FormOKUmzug`):
-  der Umbruch löst sich in der Generierung, nicht am Form-Merkmal.
+  Zustand, keine Abschnitts-Überschriften — [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md)
+  Festlegung 3, `FormOK`/`FormOKUmzug`): der Umbruch löst sich in der Generierung, nicht am
+  Form-Merkmal.
 
 ## 2. Definition of Done
 
@@ -73,15 +70,15 @@ Zeilen-Gate steht nach dem Lauf nicht mehr rot.
       `- **Folge-Slices`); Kennungen aus Umbruch-Zeilen stehen im `Hervorgegangen:`-Feld —
       belegt je Test mit mehrzeiligem Punkt; die Eins-Zeilen-Fassung (kein Umbruch) liefert
       byte-identisches Feld: beide Richtungen geprüft, die rot färbende Mutation liegt über der
-      Lesung am echten Pfad (nicht über der Quelle-Regex allein).
+      Lesung am echten Pfad (nicht über der Quellen-Regex allein).
 - [ ] **LP 2 — Erzeugte Stub-Zeilen halten je ≤ 120 Zeichen** — auch `Hervorgegangen:` mit
       Kennungs-Kette und die Zeiger-Zeile `unzip -p …` mit langem Pfad; der Umbruch folgt einer
       festgelegten Fortsetzungs-Form, die der Trägerkopf dokumentiert, und der Test hält die
       Grenze über den längsten generierten Fall je Stub-Art (Slice, Welle, Report, Umzug — je
       Vorlage mit Real-Werten).
 - [ ] **LP 3 — Doku trägt die Form:** der Trägerkopf dokumentiert die Fortsetzungs-Form und
-      die Lesung; die `Hervorgegangen:`-GRENZE (Zeile 348) zitiert die neue Lesungs-Grenze und
-      ihre Grenze; die Stub-Vorlage-Hinweise (falls die Fortsetzungs-Form am Adopter
+      die Lesung; die `Hervorgegangen:`-GRENZE (Zeile 348) nennt die neue Lesung und ihre
+      Grenze; die Stub-Vorlage-Hinweise (falls die Fortsetzungs-Form am Adopter
       nachzulesen ist) nennt sie bei der Quelle.
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
@@ -113,7 +110,7 @@ Zeilen-Gate steht nach dem Lauf nicht mehr rot.
   Trägerkopf und ist am Test festgelegt, nicht an der Implementierung.
 - Die Lesung baut auf den Mark-Zeilen auf und sammelt die Folgezeilen bis zur nächsten
   Nicht-Einrückung — dieselbe Zeilen-Gruppe trägt die zwei Klassen; eine zweite Fassung der
-  Lesung je Klasse hätte gedrifft.
+  Lesung je Klasse hätte gedrift.
 
 ## 4. Trigger
 
@@ -137,7 +134,7 @@ Fortsetzungs-Form — Feld `liegt in` am Träger) oder die benannte Spec-Lücke.
 
 ## 6. Risiken und offene Punkte
 
-- Die Fortsetzungs-Form der Felder trifft an den Stub-Vorlagen-Form-Kanten (FormOK, Mutations
+- Die Fortsetzungs-Form der Felder trifft an den Stub-Vorlagen-Form-Kanten (`FormOK`, Mutations
   239/825) auf zwei andere Wächter — **Ausgang:** offen; die Implementation mißt die bestehenden
   Wächter zuerst und trägt die Kante an den Plan zurück, falls sie nicht verträglich ist.
 - Der 120-Wert trägt am Adopter, nicht im Dogfood — der Nachweis bleibt über den eigenen Test
@@ -145,9 +142,9 @@ Fortsetzungs-Form — Feld `liegt in` am Träger) oder die benannte Spec-Lücke.
   die Grenze macht den Stub unabhängig vom Vorhandensein eines Adopter-Gates tragbar (Begründung
   im Issue verankert).
 - Einzeilige Kennungs-Kette mit vielen Links im `Hervorgegangen:`-Feld kann unter Umbruch der
-  Lesung den Link-Konventionen (`../observations/…`) brechen, wenn die Fortsetzungs-Form den
-  Link-Zeilen-Slice zerlegt — **Ausgang:** weiter offen → Register, falls der Test die Form nicht
-  vollständig über die Kennungs-Kette misst.
+  Lesung die Link-Ziele brechen, wenn die Fortsetzungs-Form die Link-Zeilen zerlegt —
+  **Ausgang:** weiter offen → Register, falls der Test die Form nicht vollständig über die
+  Kennungs-Kette misst.
 
 ## 7. Closure-Notiz
 
@@ -158,13 +155,21 @@ Steering-Loop-Eintrag der drei Formen.)*
 
 **Vorgelagert — Sub-Area-Wahl prüfen:** die berührte Sub-Area — *Archivierungs-Träger*
 (`internal/archive`) — erfüllt die Schwelle ≥ 2 (eigene Datei-Basis, eigene Konventionen-
-Schnitt in MR-072-Gruppe, Form-Kanten als Wächter am Bestand).
+Schnitt in [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Gruppe,
+Form-Kanten als Wächter am Bestand).
 
 **Vorgelagert — offene Beobachtungen sichten:** Register `../observations/` durchgegangen —
 kein Eintrag trifft die Sub-Area (BEO-ALL trägt `amend-committet-fremde-…`, nicht
 Archivierung). **Keine Treffer** — notiert.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF — der Träger ist Doc-führend und
-phasenreif (Phase 4–5): Konventionen-Dichte hoch (Trägerkopf trägt die GRENZE am Ort, MR-072
-am Gegenstand), Evidenz-Risiko niedrig — der Code-Bestand ist die Quelle, das
-Defekt-Bild ist dieses Slice selbst.
+phasenreif (Phase 4–5): Konventionen-Dichte hoch (Trägerkopf trägt die GRENZE am Ort,
+[MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+am Gegenstand), Evidenz-Risiko niedrig — der Code-Bestand ist die Quelle, das Defekt-Bild ist
+dieses Slice selbst.
+
+---
+
+*Pfadangaben der Bezüge und Link-Ziele lösen vier Ebenen über `docs/plan/planning/open/` auf
+(`../../../../` für `spec/` und `harness/`, zwei Ebenen für `docs/plan/adr/`) und lösen vom
+Ruheort `done/` in derselben Tiefe auf — kein Nachzugs-Commit nach dem `git mv` nötig.*

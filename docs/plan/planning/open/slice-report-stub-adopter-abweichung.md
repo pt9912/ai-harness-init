@@ -4,18 +4,15 @@
 
 **Bezug:** [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md),
 [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md),
-[ADR-0112](../../adr/0112-arbeitsbaum-umzug-stub-adr.md) *(Umzugs-Stub, Grenze — nicht Gegenstand)*,
-[MR-072](../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
-[LH-FA-01](../../../spec/lastenheft.md#lh-fa-01--repo-bootstrappen),
-[LH-FA-02](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3).
-
-Pfadangaben der Bezüge lösen vom Schreibort auf; nach dem `git mv` nach `done/<wave-id>/` gilt
-die Ruheort-Regel (`../../` für `docs/plan/adr/`, `../../../` für `spec/` und `harness/` —
-die Formen oben lösen bereits vom Ruheort `done/` auf) — kein eigener Nachzugs-Commit nötig.
+[ADR-0112](../../adr/0112-umzugs-stub-traegt-die-referenzen-die-der-nachzug-nicht-erreicht.md) *(Umzugs-Stub, Grenze — nicht Gegenstand)*,
+[MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
+[LH-FA-01](../../../../spec/lastenheft.md#lh-fa-01--repo-bootstrappen),
+[LH-FA-02](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3).
 
 **Berührte Spec-Stellen:** `—` — die Spec trägt keine Archivierungs-Stelle
-(`grep -rn -i archiv spec/` → 0 Treffer); Träger des Verhaltens ist ADR-0061 Festlegungen 1/2
-gegen ADR-0033 Festlegung 3.
+(`grep -rn -i archiv spec/` → 0 Treffer); Träger des Verhaltens ist
+[ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) Festlegungen 1/2
+gegen [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3.
 
 **Verantwortlich:** —
 
@@ -23,11 +20,13 @@ gegen ADR-0033 Festlegung 3.
 
 **Ausgang (Issue pt9912/ai-harness-init#1, Version v0.11.0, verifiziert):**
 Baseline Modul 6 Schritt 4: „Review-Reports bekommen keinen Stub"
-(`.harness/baseline/v7.0.0/regelwerk/modul-06-roadmap.md` Zeile 306); ADR-0061 dieses Repos
-entscheidet gleichwohl einen Report-Stub (MR-072 trägt die Abweichung — **in diesem Repo**).
+(`.harness/baseline/v7.0.0/regelwerk/modul-06-roadmap.md` Zeile 306);
+[ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) dieses Repos
+entscheidet gleichwohl einen Report-Stub ([MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+trägt die Abweichung — **in diesem Repo**).
 Am Adopter: die Vorlage `archive-stub-report.template.md` wird als Singleton emittiert
 (`internal/emit/templates.go`, `reportStubVorlageTarget`), trägt in der Ziel-Fassung den Verweis
-`ADR-0061` (gezählt in `cmd/ai-harness-init/kennungen_test.go`, Zeile 136) — eine Kennung, die im
+[ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) (gezählt in `cmd/ai-harness-init/kennungen_test.go`, Zeile 136) — eine Kennung, die im
 Ziel nichts trägt; ein Ziel, das den Emit **vor** dieser Vorlage erhielt, bricht im schreibenden
 Lauf erst nach Commit 1 mit „Vorlage fehlt" (`internal/archive/anwenden.go:517` →
 `stub.go:102`), und `--vorschau` meldet vorher „Sperren: keine"
@@ -47,21 +46,25 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- **Bestand bleibt bewusst stehen** — MR-072 als Abweichung von der Baseline bleibt bestehen;
-  der Slice macht sie am Adopter sichtbar und tragbar, er baut sie nicht zurück. Begründung:
-  ADR-0061 trägt sie als bewusste Entscheidung dieses Repos; ihr Rückbau wäre die
-  Upstream-Alternative.
+- **Bestand bleibt bewusst stehen** — [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+  als Abweichung von der Baseline bleibt bestehen; der Slice macht sie am Adopter sichtbar und
+  tragbar, er baut sie nicht zurück. Begründung:
+  [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) trägt sie als
+  bewusste Entscheidung dieses Repos; ihr Rückbau wäre die Upstream-Alternative.
 - **Es wäre ein anderer Vorgang** — die Baseline (Kurs) um die Report-Stub-Form zu ergänzen
   (= Issue-Alternative „Upstream-Änderung"). Vermerkt aus dem Issue, aber außerhalb dieses
-  Repos: ein Upstream-Lauf am Kurs trägt sie, nicht dieser Slice; eine Annahme würde MR-072
-  zur Konformität (entfällt als Abweichung), nicht zu dieser Plan-Änderung.
+  Repos: ein Upstream-Lauf am Kurs trägt sie, nicht dieser Slice; eine Annahme würde
+  [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+  zur Konformität machen (Abweichung entfiele), nicht diese Plan-Änderung.
 - **Schicht-Abgrenzung** — der Zeilenlängen-/Umbruch-Defekt der generierten Stubs bleibt
   außen: er ist eine andere Defekt-Klasse desselben Vorgangs und hat einen eigenen Slice
   (Kennung im Folge-Slice-Verweis). Keine Änderung an den zwei vendored Stub-Vorlagen und an
-  der Stub-Form selbst (ADR-0033 Festlegung 3 unberührt), keine Änderung an den Gates.
-- **Schicht-Abgrenzung** — der Umzugs-Stub (ADR-0112) und die Altbestand-Archivierung
-  (ADR-0041) werden nicht umgebaut; der Slice berührt höchstens den Pfad, auf dem ihre Vorlagen
-  den Report-Vorlagen-Fehlweg teilen, und nur dort, wo die `--vorschau`-Sperre alle drei
+  der Stub-Form selbst ([ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md)
+  Festlegung 3 unberührt), keine Änderung an den Gates.
+- **Schicht-Abgrenzung** — der Umzugs-Stub ([ADR-0112](../../adr/0112-umzugs-stub-traegt-die-referenzen-die-der-nachzug-nicht-erreicht.md))
+  und die Altbestand-Archivierung ([ADR-0041](../../adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md))
+  werden nicht umgebaut; der Slice berührt höchstens den Pfad, auf dem ihre Vorlagen den
+  Report-Vorlagen-Fehlweg teilen, und nur dort, wo die `--vorschau`-Sperre alle drei
   repo-eigenen Stub-Vorlagen gemeinsam misst.
 
 ## 2. Definition of Done
@@ -72,24 +75,26 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
       sie der Bericht namentlich; liegt sie, bleibt die Sperre still — beide Richtungen
       geprüft, die rot färbende Mutation benannt.
 - [ ] **LP 2 — Die emittierte Report-Stub-Vorlage trägt ihren Adopter-Verweis, nicht den
-      ADR-Verweis:** die `ADR-0061`-Stelle in der Vorlagen-Fassung ist ersetzt durch einen
+      ADR-Verweis:** die [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)-Stelle in der Vorlagen-Fassung ist ersetzt durch einen
       Verweis auf den Adaptions-Eintrag, der mit dem Bootstrap ins Ziel reist;
       `cmd/ai-harness-init/kennungen_test.go` hält die neue Kennungs-Menge der Vorlagen — der
-      Bestands-Satz `{"ADR-0061"}` wird geändert und als rot gesehen belegt, kein Test
+      Bestands-Satz [`{"ADR-0061"}`](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) wird geändert und als rot gesehen belegt, kein Test
       behauptet die neue Form über die Quelle, während das Ziel die alte trägt.
 - [ ] **LP 3 — Die Abweichung ist am Adopter dokumentiert tragbar:** der Bootstrap liefert den
-      Adaptions-Eintrag (MR-Form, Adopter-Fassung des MR-072) in die emittierte
-      `harness/conventions/` mit, und der Träger fährt die Wahl — kein Report-Stub (Baseline-Konformität)
-      oder Report-Stub (ADR-0061-Fassung) — mit einem dokumentierten Default; die Wahl ist als
-      Träger-Entscheidung dem Architect zur Folge-ADR übergaben (Übergabe-Artefakt aus der
-      Sequenz), nicht in diesem Slice still entschieden.
+      Adaptions-Eintrag (MR-Form, Adopter-Fassung des
+      [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
+      in die emittierte `harness/conventions/` mit, und der Träger fährt die Wahl —
+      kein Report-Stub (Baseline-Konformität) oder Report-Stub ([ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)-Fassung) — mit einem
+      dokumentierten Default; die Wahl ist als Träger-Entscheidung dem Architect zur
+      Folge-ADR übergeben (Übergabe-Artefakt aus der Sequenz), nicht in diesem Slice still
+      entschieden.
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des Minimal Agent
       Workflow (AGENTS.md §6), kein Self-Review (Modul 8).
 - [ ] Doku-Update, falls ein öffentlicher Vertrag berührt: die Wahl fließt in die
-      `implementation-slice`-Command-Doku des Ziels ein, wenn LP 3 sie dort trägt; sonst nennt
-      der Review-Report die Lücke.
+      Command-Doku des Ziels ein, wenn LP 3 sie dort trägt; sonst nennt der Review-Report die
+      Lücke.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
       angefallen" in §7 notiert.
@@ -101,12 +106,12 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `internal/archive/grenze.go` | update | Sperren-Klasse der Vorlage-Sucht: fehlende repo-eigene Stub-Vorlage bei der Vorschau melden (je `VorlagenVerzeichnis`/`planningVorlagePfad` geprüft); die Schreibe-Pflicht von `AusVorlage` bleibt |
+| `internal/archive/grenze.go` | update | Sperren-Klasse der Vorlagen-Suche: fehlende repo-eigene Stub-Vorlage bei der Vorschau melden (je `VorlagenVerzeichnis`/`planningVorlagePfad` geprüft); die Fehl-Setzung von `AusVorlage` bleibt |
 | `internal/archive/stub_test.go` | update | Happy (Vorlage da → keine Sperre) und Negativ (fehlend → Sperre namentlich, Exit 3) über echten Pfad nach <Akzeptanzkriterien-ID LP 1> |
-| `internal/emit/templates/planning/archive-stub-report.template.md` | update | ADR-Verweis raus, Adopter-Verweis (Adaptions-Eintrag) rein — Form bleibt Stub-Form (ADR-0033 Festlegung 3) |
+| `internal/emit/templates/planning/archive-stub-report.template.md` | update | ADR-Verweis raus, Adopter-Verweis (Adaptions-Eintrag) rein — Form bleibt Stub-Form ([ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3) |
 | `cmd/ai-harness-init/kennungen_test.go` | update | Kennungs-Menge der Vorlagen auf die neue Form (LP 2), rot-gesehen-Beleg |
-| `internal/emit/` (conventions-Zweig) | update | Adaptions-Eintrag (MR-Adopter-Fassung) in die emittierte `harness/conventions/` legen; ADR-0037-Bedingungen einhalten |
-| `internal/archive/anwenden.go` | update | Wahl am Träger: kein Report-Stub (Baseline) vs. Report-Stub (ADR-0061-Fassung), Default dokumentiert |
+| `internal/emit/` (conventions-Zweig) | update | Adaptions-Eintrag (MR-Adopter-Fassung) in die emittierte `harness/conventions/` legen; [ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md)-Bedingungen einhalten |
+| `internal/archive/anwenden.go` | update | Wahl am Träger: kein Report-Stub (Baseline) vs. Report-Stub ([ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)-Fassung), Default dokumentiert |
 | `test/mutations/` | neu | je neuem Wächter ein Fall (Vorlage-Sperre weg → Test rot; Wahl-Verdrahtung) |
 
 **Ansatz als Liste:**
@@ -115,7 +120,8 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
   die später `Anwenden` liest — keine zweite Quellen-Fassung des Vorlagen-Pfads, sonst driftet
   die Meldung gegen den Fehlschlag-Ort.
 - Die Wahl wird als Träger-Schalter (Flag/Konfig) entworfen, nicht als Emit-Parameter bei
-  Bootstrap: der Adopter entscheidet je Lauf, der Emit bleibt zweiklassig (LH-FA-02).
+  Bootstrap: der Adopter entscheidet je Lauf, der Emit bleibt zweiklassig
+  ([LH-FA-02](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3)).
 
 ## 4. Trigger
 
@@ -129,9 +135,9 @@ WIP-Slot frei.
   Träger ohne eigene Folge-ADR-Verhandlung bis zur Review-Sitzung abschließen, zerlegt der
   Slice — LP 1/2 bleiben, LP 3 geht als eigener Slice zurück in `next/`.
 - `in-progress` → `open` (blockiert — Carveout?): Der MR-Emissions-Weg der emittierten
-  `harness/conventions/` verlangt eine Architect-Entscheidung, die nicht fällt (ADR-0037
-  kumulative Bedingungen im Konflikt mit LP 3), und kein Carveout trägt die Lücke zeitlich
-  befristet.
+  `harness/conventions/` verlangt eine Architect-Entscheidung, die nicht fällt
+  ([ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md) kumulative Bedingungen
+  im Konflikt mit LP 3), und kein Carveout trägt die Lücke zeitlich befristet.
 
 ## 5. Closure-Trigger
 
@@ -144,13 +150,15 @@ Befund landet im Register).
 
 - Die Wahl (LP 3) ändert Träger-Verhalten und braucht eine Folge-ADR — **Ausgang:** Übergabe an
   den Architect in der Sequenz (Übergabe-Artefakt aus dem Planning); lehnt er ab, trägt der
-  Bestand unverändert (MR-072 dokumentiert weiter) und LP 3 fällt auf die MR-Mitlieferung zurück.
-- Der emittierte conventions-Weg trägt drei kumulative Bedingungen (ADR-0037), die der
-  MR-Eintrag erweisen muss — **Ausgang:** offen; fällt der Weg, geht LP 3 in eine
-  Architektur-Übergabe statt in die Lieferung.
-- Die Bestands-Kennung `ADR-0061` bleibt in der *Repo-eigenen* Vorlagen-Quelle des Dogfoods
-  tragbar (`docs/plan/planning/archive-stub-report.template.md` dieses Repos bleibt unter
-  MR-072) — nur die *emittierte* Fassung wechselt; ein Verständnis-Fehler in der
+  Bestand unverändert ([MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+  dokumentiert weiter) und LP 3 fällt auf die MR-Mitlieferung zurück.
+- Der emittierte conventions-Weg trägt drei kumulative Bedingungen
+  ([ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md)), die der MR-Eintrag
+  erweisen muss — **Ausgang:** offen; fällt der Weg, geht LP 3 in eine Architektur-Übergabe
+  statt in die Lieferung.
+- Die Bestands-Kennung [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) bleibt in der *Repo-eigenen* Vorlagen-Quelle des Dogfoods
+  tragbar (`docs/plan/planning/archive-stub-report.template.md` dieses Repos bleibt unter [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
+  — nur die *emittierte* Fassung wechselt; ein Verständnis-Fehler in der
   Kennungs-Test-Logik würde den Bestand fälschlich melden — **Ausgang:** entfallen, wenn
   der geänderte `kennungen_test`-Satz die zwei Fassungen getrennt hält (Implementer prüft,
   Reviewer kontrolliert).
@@ -173,5 +181,13 @@ nicht Archivierung, nicht Emit). **Keine Treffer** — notiert.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF — der Emit-Layer und der
 Archivierungs-Träger sind Doc-führende, phasenreife Sektionen (Phase 4–5): Konventionen-Dichte
-hoch (MR-072 am Gegenstand, ADR-0061/0033 am Verhalten), Evidenz-Risiko niedrig — der
-Code-Bestand ist die Quelle, die Doku-Differenz ist dieses Slice selbst.
+hoch ([MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+am Gegenstand, [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
+am Verhalten), Evidenz-Risiko niedrig — der Code-Bestand ist die Quelle, die Doku-Differenz ist
+dieses Slice selbst.
+
+---
+
+*Pfadangaben der Bezüge und Link-Ziele lösen vier Ebenen über `docs/plan/planning/open/` auf
+(`../../../../` für `spec/` und `harness/`, zwei Ebenen für `docs/plan/adr/`) und lösen vom
+Ruheort `done/` in derselben Tiefe auf — kein Nachzugs-Commit nach dem `git mv` nötig.*
