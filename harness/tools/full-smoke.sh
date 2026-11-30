@@ -628,10 +628,6 @@ acheck_carrier="${A_CHECK_CARRIER:-}"
 if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
 	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
 fi
-acheck_carrier="${A_CHECK_CARRIER:-}"
-if [ -z "$acheck_carrier" ] && [ -x "$HIER/../../.harness/state/bin/a-check" ]; then
-	acheck_carrier="$HIER/../../.harness/state/bin/a-check"
-fi
 export A_CHECK_CARRIER="$acheck_carrier"
 
 echo "full-smoke: 1/3 Produkt-Binary fuer den HOST bauen (make $ARTIFACT_TARGET) ..."
