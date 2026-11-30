@@ -1908,6 +1908,15 @@ worker_done() {
 spawn_worker() {
   local id="$1" seen="$2"
   shift 2
+  # set -m steht VOR dem Async-Zug, weil die Disposition dort vergeben wird: ohne
+  # Job-Control weist bash jedem Asynchron-Kommando SIGINT und SIGQUIT SIG_IGN zu, und
+  # eine bei Eintritt ignorierte Fassung faengt kein trap — der Worker erbe die
+  # wirkungslose Disposition und alles unter ihm mit (make, bats, go, die
+  # Signal-Zaehne, die ein `kill -INT`/`kill -TERM` gegen den gesourcten Treiber
+  # fahren). Mit Job-Control bleibt die Fassung fangbar. Ein `set +m` folgt nicht:
+  # der Zustand gilt fuer den Rest des Laufs, und der Treiber forkt danach nichts
+  # Asynchrones.
+  set -m
   ( worker_main "$id" "$seen" "$@" ) >"$RUN_DIR/worker.$id.log" 2>&1 &
 }
 

@@ -889,6 +889,29 @@ STUB
 }
 
 # --- Der Signal-Zweig ---------------------------------------------------------
+# Die Disposition des Worker-Zugs ist die Vorbedingung fuer diesen ganzen Zweig: bash
+# weist jedem Asynchron-Kommando ohne Job-Control SIGINT und SIGQUIT SIG_IGN zu, und eine
+# bei Eintritt ignorierte Fassung faengt kein trap — die Signal-Zaehne unten mit
+# `kill -INT` praeten dann einen Treiber, der das Signal nie erhaelt. Der Zahn steht an
+# der Fork-Form selbst (set -m an spawn_worker), nicht an diesen Tests.
+# Gefahren wird die ECHTE spawn_worker-Form — worker_main ist bewusst ein Stub, weil der
+# Test die Fork-Form misst (Disposition des Subshells), nicht den Worker-Rumpf.
+@test "driver: der Worker-Zug kann SIGINT fangen (kein vererbtes SIG_IGN)" {
+  local root
+  root="$(mktemp -d)"
+  mkdir -p "$root/run"
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    ISO_ROOT='$root'; RUN_DIR='$root/run'
+    worker_main() { bash -c 'trap \"echo INT-GRIFF\" INT; kill -INT \$\$; echo WEITERGELAUFEN; exit 130'; }
+    spawn_worker 1 x
+    wait \$! || true
+    cat '$root/run/worker.1.log'"
+  rm -rf "$root"
+  grep -qF 'INT-GRIFF' <<<"$output"
+  grep -qF 'WEITERGELAUFEN' <<<"$output"
+}
+
 # DoD (2): der Bericht eines abgebrochenen Laufs sagt nichts, was seine eigene Ausgabe
 # widerlegt. Frueher loeschte der gemeinsame Handler ISO_ROOT — RUN_DIR liegt darin —,
 # kehrte zurueck, und merge_report rechnete ueber ein geloeschtes Verzeichnis: „kein
