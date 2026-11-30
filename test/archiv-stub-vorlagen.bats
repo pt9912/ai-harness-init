@@ -140,13 +140,32 @@ platzhalter() {
   [ -f "$PLANNING/archive-stub-umzug.template.md" ]
 }
 
-# Die Kopplung der beiden Faesser derselben Form: der Bootstrap traegt die
-# Report-Stub-Vorlage in das Ziel-Repo (internal/emit/templates/planning/),
-# der Träger liest sie dort am selben Pfad — byte-gleich zur repo-eigenen
-# Vorlage dieses Repos. Treibt eine Seite die Form auseinander, faellt der Fall.
-@test "die Report-Stub-Vorlage ist byte-gleich zur mitgetragenen des Bootstraps" {
-  cmp "$PLANNING/archive-stub-report.template.md" \
-      "$REPO/internal/emit/templates/planning/archive-stub-report.template.md"
+# Die Kopplung der beiden Faesser derselben Form, seit die emittierte Fassung
+# ihren Adopter-Verweis statt der ADR-Kennung traegt (slice-report-stub-adopter-
+# abweichung): die repo-eigene Vorlage bleibt bei der Bestands-Kennung — sie ist
+# kein Emit und der Träger liest sie an derselben Stelle weiter —, die
+# mitgetragene traegt den Verweis auf den emittierten Adaptions-Eintrag. Die
+# FORM (H1, Archiv-Zeiger, Feld-Block) traegt die mitgetragene Fassung weiter;
+# nur die Kennung wechselt. Treibt eine Seite die Form auseinander, faellt der
+# Fall; tauscht jemand die zwei Faesser aus, faellt der Fall darunter.
+@test "die mitgetragene Report-Stub-Vorlage traegt die Stub-Form und den Adopter-Verweis" {
+  EMIT="$REPO/internal/emit/templates/planning/archive-stub-report.template.md"
+  head -n 1 "$EMIT" | grep -q '^# '
+  grep -q '^> \*\*ARCHIVIERT\*\*' "$EMIT"
+  tail -n 1 "$EMIT" | grep -q '^\*\*'
+  grep -q 'MR-072' "$EMIT"
+  if grep -q 'ADR-0061' "$EMIT"; then
+    echo "die mitgetragene Fassung traegt die Bestands-Kennung des Dogfoods — der Adopter-Verweis ist die emittierte Zusage" >&2
+    false
+  fi
+}
+
+@test "die repo-eigene Report-Stub-Vorlage traegt die Bestands-Kennung weiter" {
+  grep -q 'ADR-0061' "$PLANNING/archive-stub-report.template.md"
+  if grep -q 'MR-072' "$PLANNING/archive-stub-report.template.md"; then
+    echo "die repo-eigene Fassung traegt den Adopter-Verweis der Emission — die zwei Faesser sind vertauscht" >&2
+    false
+  fi
 }
 
 @test "die Umzugs-Stub-Vorlage ist byte-gleich zur mitgetragenen des Bootstraps" {

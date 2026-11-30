@@ -73,6 +73,9 @@ func Vorschau(root, welleID, porcelain string, dateien []string, a Abstammung) (
 		return Bericht{}, err
 	}
 	ber.Sperren = sperren(b, porcelain, haenger)
+	// Die Vorlagen-Klasse ausserhalb der altbestand-Aufhebung (wie grenzSperren):
+	// die zwei Betriebsarten lesen dieselben Stub-Vorlagen.
+	ber.Sperren = append(ber.Sperren, vorlagenSperren(root, b, ber.UmzugsStubs)...)
 	return ber, nil
 }
 
@@ -103,9 +106,10 @@ func UmzugsFunde(root string, dateien, verschwindend []string) ([]string, error)
 // setzt, die die laufende Regel danach braucht. An ihre Stelle tritt
 // altbestand-plan, wenn doch eine Datei `altbestand*.md` in done/ liegt.
 // unsauber, archiviert, kein-slice und haenger bleiben unveraendert: haenger
-// traegt ADR-0041 Festlegung 4 und darf nicht mit aufgehen. Die zwei Sperren der
-// Grenze (grenzSperren, ADR-0081 Festlegung 4) gelten fuer beide Betriebsarten.
-// Der schreibende Lauf
+// traegt ADR-0041 Festlegung 4 und darf nicht mit aufgehen. Die Sperren der
+// Grenze (grenzSperren, ADR-0081 Festlegung 4) und die des Vorlagen-Satzes
+// (vorlagenSperren, angehaengt unterhalb dieser Funktion) gelten fuer beide
+// Betriebsarten. Der schreibende Lauf
 // liest dieselbe Liste (archiveWelleLauf), eine Sperre beendet ihn vor dem ersten
 // Schreibzugriff.
 func sperren(b Bestand, porcelain string, haenger []string) []Sperre {

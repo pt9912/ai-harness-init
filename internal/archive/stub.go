@@ -80,6 +80,82 @@ func VorlagenVerzeichnis(root string) (string, error) {
 	return filepath.Join(basis, tags[0], filepath.FromSlash(templatesUnter)), nil
 }
 
+// vorlagenSperren traegt die Sperren-Klasse des Vorlagen-Satzes an der
+// Vorschau-Kante: fehlt eine Stub-Vorlage, die der schreibende Lauf liest, steht
+// eine Sperre mit den Pfaden ihrer fehlenden Kandidaten — der Lauf braeche statt
+// dessen erst NACH Commit 1 am "Vorlage fehlt"-Ausgang (AusVorlage) und der
+// reine Move waere im Baum.
+//
+// Gelesen wird dieselbe Aufloesung, die der Lauf nutzt, keine zweite
+// Quellen-Fassung des Vorlagen-Pfads: das Verzeichnis kommt aus
+// VorlagenVerzeichnis, die zwei repo-eigenen Vorlagen ueber
+// planningVorlagePfad. Nur eine Vorlage, die der Lauf WIRKLICH liest, sperrt
+// einzeln — je nach der Bedingung ihres eigenen Lesens: die Slice-Vorlage liest
+// schreibeStubs je eigenem Slice, nicht am Welle-Plan allein (traegtSliceVorlage),
+// die Welle-Vorlage nur der Lauf
+// mit Welle-Plan (traegtWelleVorlage — der Schluessel AltbestandSchluessel hat
+// keinen und liest sie nicht), die Report-Vorlage sobald Reviews eingesammelt
+// sind, die Umzugs-Vorlage, wenn ein Umzugs-Stub geschrieben wuerde — die
+// Fund-Menge dafuer ist dieselbe, aus der der Lauf seine Stub-Menge zieht
+// (referenzierteUmzuege). Die zwei Lesens-Bedingungen der vendored Vorlagen
+// stehen als Ableitungen bei schreibeStubs; keine zweite Fassung des Kriteriums.
+// Schlaegt die Aufloesung fehl oder ein zweiter <tag> steht daneben, sperrt die
+// Klasse ganz, ohne Vorlagen zu nennen — der Lauf haette am selben Ausgang
+// abgebrochen. Gedeckt von TestVorschauSperrtOhneFehlendeStubVorlageNamentlich,
+// TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz,
+// TestVorschauLiestDieWelleVorlageNurMitPlan und
+// TestVorschauLiestDieSliceVorlageNurMitUmzug; der Fall
+// test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
+// Verdrahtung in vorschau.go.
+func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
+	vorlagen, err := VorlagenVerzeichnis(root)
+	if err != nil {
+		return []Sperre{{
+			Kennung: "vorlage",
+			Grund:   "der Stub-Vorlagen-Satz ist nicht aufloesbar: " + err.Error(),
+			Zeilen:  []string{"erst den Satz wiederherstellen — der schreibende Lauf liest jede Stub-Vorlage dort"},
+		}}
+	}
+	var kandidaten []string
+	if traegtSliceVorlage(b) {
+		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageSlice))
+	}
+	if traegtWelleVorlage(b) {
+		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageWelle))
+	}
+	if len(b.Reviews) > 0 {
+		kandidaten = append(kandidaten, planningVorlagePfad(root, stubVorlageReport))
+	}
+	if len(umzugsFunde) > 0 {
+		kandidaten = append(kandidaten, planningVorlagePfad(root, stubVorlageUmzug))
+	}
+	var fehlt []string
+	for _, p := range kandidaten {
+		if _, err := os.Stat(p); err != nil && errors.Is(err, os.ErrNotExist) {
+			fehlt = append(fehlt, pfadRelativZu(root, p))
+		}
+	}
+	if len(fehlt) == 0 {
+		return nil
+	}
+	return []Sperre{{
+		Kennung: "vorlage",
+		Grund: fmt.Sprintf("%d Stub-Vorlage(n) fehlen — der schreibende Lauf schriebe die Stubs erst nach Commit 1 und braeche am \"Vorlage fehlt\"-Ausgang",
+			len(fehlt)),
+		Zeilen: fehlt,
+	}}
+}
+
+// pfadRelativZu gibt einen absoluten Kandidaten-Pfad als Slash-Form zurueck;
+// schlaegt das fehl, steht der gegebene Pfad unverändert.
+func pfadRelativZu(root, pfad string) string {
+	rel, err := filepath.Rel(root, pfad)
+	if err != nil {
+		return pfad
+	}
+	return filepath.ToSlash(rel)
+}
+
 // AusVorlage liest die Vorlage, kuerzt sie auf die drei Teile, die die Ziel-Form
 // ausmachen, und ersetzt die Platzhalter der Reihe nach.
 //

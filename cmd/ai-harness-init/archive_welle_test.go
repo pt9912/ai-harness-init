@@ -117,6 +117,38 @@ func TestArchiveWelleSchreibendLaeuftAmSelbenBaum(t *testing.T) {
 	}
 }
 
+// TestArchiveWelleSperrtAmFehlendenReportStubVorlagePfad haelt die Vorlagen-Klasse
+// am Betriebs-Eingang (LP 1): fehlt eine Vorlage, die der schreibende Lauf liest,
+// endet er mit Exit 3, nennt die Sperre und ihren Pfad — und fasst keine git-
+// Operation an. Ohne die Vorpruefung braeche derselbe Lauf erst NACH Commit 1 am
+// "Vorlage fehlt"-Ausgang, und der reine Move laege im Baum.
+func TestArchiveWelleSperrtAmFehlendenReportStubVorlagePfad(t *testing.T) {
+	root := sperrenfreierBaum(t)
+	review := filepath.Join(root, "docs", "reviews", "slice-100-a-eine-runde.md")
+	if err := os.MkdirAll(filepath.Dir(review), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(review, []byte("# Review zu slice-100\n\n**Befund:** keiner\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	g := &gitStumm{}
+	var out, errb bytes.Buffer
+	code := archiveWelleLauf(root, einCommit(t, root), "wave-10", "", false, "", indexAttrappe(t, root), g, &out, &errb)
+	if code != 3 {
+		t.Fatalf("Exit %d, want 3 (Sperre): %s%s", code, out.String(), errb.String())
+	}
+	if len(g.rufe) != 0 {
+		t.Fatalf("git-Operationen trotz Vorlagen-Sperre: %v", g.rufe)
+	}
+	if !strings.Contains(out.String(), "[vorlage]") ||
+		!strings.Contains(out.String(), "docs/plan/planning/archive-stub-report.template.md") {
+		t.Errorf("die Vorlagen-Sperre steht nicht namentlich im Bericht: %q", out.String())
+	}
+}
+
 // sperrenfreierBaum legt den kleinsten Baum an, ueber dem KEINE der Sperren aus
 // archive.Vorschau steht: Ergebnisnotiz da, genau ein Welle-Plan, ein eingesammelter Slice, kein
 // done/wave-10/, kein wellenloser Slice (also keine Untergrenzen-Frage). Die

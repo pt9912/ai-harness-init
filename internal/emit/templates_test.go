@@ -322,6 +322,10 @@ func TestTemplates_EmittierterBestandVollstaendig(t *testing.T) {
 		"docs/plan/planning/archive-stub-report.template.md",
 		// Umzugs-Stub-Vorlage: tool-autoriert wie oben (ADR-0112 Festlegung 2)
 		"docs/plan/planning/archive-stub-umzug.template.md",
+		// Adaptions-Eintrag zum Report-Stub, Adopter-Fassung (MR-Form): die
+		// Report-Stub-Vorlage zitiert ihn, er reist mit dem Bootstrap mit und
+		// liegt im Ziel unter harness/conventions/
+		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md",
 	}
 	sort.Strings(want)
 	got := emittedTree(t, dir)
@@ -484,6 +488,7 @@ func TestTemplates_MinimalQuelle(t *testing.T) {
 		"docs/plan/planning/observations/README.md",
 		"docs/plan/planning/archive-stub-report.template.md",
 		"docs/plan/planning/archive-stub-umzug.template.md",
+		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md",
 	}
 	sort.Strings(want)
 	if got := emittedTree(t, dir); strings.Join(got, "\n") != strings.Join(want, "\n") {

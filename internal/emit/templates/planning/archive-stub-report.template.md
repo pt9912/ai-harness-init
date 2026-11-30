@@ -15,16 +15,18 @@
 > **Zitier-Form** *(bleibt stehen — Norm, kein Ausfüll-Hinweis).* Dieses
 > Artefakt friert ein; was es zitiert, bewegt sich weiter. Deshalb: **Kennung,
 > nicht Adresse** — `make <target>` statt eines Links auf die Sensor-Datei,
-> `ADR-0061` statt eines Links auf die ADR-Datei, eine Baseline-Stelle als
+> `MR-072` statt eines Links auf die Eintrags-Datei, eine Baseline-Stelle als
 > `v<X.Y.Z>` · `regelwerk/<datei>.md` §<Abschnitt> statt als Link
 > (Baseline-Regelwerk `grundlagen-harness-dateien.md` §harness/README.md als
 > Einstiegspunkt — beim Ausfüllen mit dem adoptierten Tag schreiben).
 
-Regeln dieses Artefakts: ADR-0061 Festlegungen 1 und 2 — der Stub liegt an
-derselben Adresse wie der Volltext, sein Inhalt ist Überschrift, Archiv-Zeiger
-und Zustand. Der Träger (`archive-welle`, `internal/archive`) liest diese
-Vorlage selbst; sie entsteht repo-eigen, weil die Klasse „Report-Stub“ im
-Kurs-Satz nicht geführt wird und kein Vorkommen zu referenzieren gibt.
+Regeln dieses Artefakts: der Adaptions-Eintrag `MR-072` — er liegt im Ziel
+unter `harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md`
+und reist mit dem Bootstrap. Der Stub liegt an derselben Adresse wie der
+Volltext, sein Inhalt ist Überschrift, Archiv-Zeiger und Zustand. Der Träger
+(`archive-welle`) liest diese Vorlage selbst; sie kommt mit dem Bootstrap,
+weil die Klasse „Report-Stub“ im Baseline-Satz nicht geführt wird und kein
+Vorkommen zu referenzieren gibt.
 
 > **ARCHIVIERT** — Volltext:
 > `unzip -p done/<wave-id>/archive.zip <pfad-im-archiv>`

@@ -627,3 +627,199 @@ func TestSlicePfadRelativLiefertDieAufsteigendeForm(t *testing.T) {
 		}
 	}
 }
+
+// TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz ist die Happy-Haelfte
+// der Vorlagen-Klasse: liegen alle Stub-Vorlagen an den Pfaden, die der
+// schreibende Lauf liest — die zwei vendored ueber VorlagenVerzeichnis und die
+// zwei repo-eigenen ueber planningVorlagePfad —, steht keine [vorlage]-Sperre,
+// auch dann, wenn der Lauf die Report- und die Umzugs-Vorlage dieses Mal nicht
+// liest (keine Reviews, kein Umzugs-Verweis).
+func TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz(t *testing.T) {
+	b := vorschauVon(t, vollstaendigerBaum(t), "wave-10", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Sperren = %v, want keine [vorlage]-Sperre am vollstaendigen Satz", kennungen(b))
+	}
+}
+
+// TestVorschauSperrtOhneFehlendeStubVorlageNamentlich ist die Negativ-Haelfte der
+// Vorlagen-Klasse: fehlt eine Vorlage, die der Lauf liest, steht die Sperre im
+// Bericht und nennt den Pfad, an dem der schreibende Lauf sonst erst NACH Commit 1
+// am "Vorlage fehlt"-Ausgang braeche. Die Pfad-Form kommt aus
+// planningVorlagePfad, der Quelle des Laufs — kein nachgebauter Vorlagen-Standort.
+// Die Umzugs-Vorlage bleibt liegen: sie liest der Lauf erst bei einem Umzugs-Verweis
+// (TestVorschauPrueftDieUmzugsVorlageNurBeiFund), und der Baum traegt keinen.
+func TestVorschauSperrtOhneFehlendeStubVorlageNamentlich(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(root, "docs", "reviews", "slice-100-a-eine-runde.md"),
+		"# Review zu slice-100\n\n**Befund:** keiner\n")
+	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	var s *archive.Sperre
+	for i := range b.Sperren {
+		if b.Sperren[i].Kennung == "vorlage" {
+			s = &b.Sperren[i]
+		}
+	}
+	if s == nil {
+		t.Fatalf("Sperren = %v, want [vorlage]", kennungen(b))
+	}
+	if !strings.Contains(s.Grund, "1 Stub-Vorlage(n) fehlen") {
+		t.Errorf("Grund = %q, want die Zahl der fehlenden Vorlagen", s.Grund)
+	}
+	zeilen := strings.Join(s.Zeilen, "\n")
+	if !strings.Contains(zeilen, "docs/plan/planning/archive-stub-report.template.md") {
+		t.Errorf("die Sperre nennt die fehlende Report-Vorlage nicht: %v", s.Zeilen)
+	}
+	if strings.Contains(zeilen, "archive-stub-umzug.template.md") {
+		t.Errorf("die Umzugs-Vorlage steht im Sperren-Block ohne Umzugs-Verweis: %v", s.Zeilen)
+	}
+}
+
+// TestVorschauPrueftDieUmzugsVorlageNurBeiFund haelt die Bedingung der
+// Vorlagen-Klasse: die Umzugs-Vorlage sperrt nur, wenn ein Verweis aus dem
+// Suchraum-Differenzial einen Umzugs-Stub ausloesen wuerde. Der Pfad des
+// geprueften Kandidaten ist derselbe, an dem der schreibende Lauf liest.
+func TestVorschauPrueftDieUmzugsVorlageNurBeiFund(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(root, "docs", "plan", "adr", "0099-titel.md"),
+		"# ADR-0099\n\nSiehe [slice-100](../planning/done/slice-100-a.md).\n")
+	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-umzug.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	if !hatSperre(b, "vorlage") {
+		t.Fatalf("Sperren = %v, want [vorlage] bei Umzugs-Fund", kennungen(b))
+	}
+	ohne := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(ohne, "docs", "plan", "adr", "0099-titel.md"),
+		"# ADR-0099\n\nSiehe [slice-100](../planning/done/slice-100-a.md).\n")
+	b2 := vorschauVon(t, ohne, "wave-10", "")
+	if hatSperre(b2, "vorlage") {
+		t.Fatalf("ohne Umzugs-Verweis steht eine Vorlagen-Sperre: %v", kennungen(b2))
+	}
+}
+
+// TestVorschauSperrtGanzBeiNichtAufloesbaremVorlagenSatz haelt den fail-closed-
+// Ausgang der tag-Aufloesung: der Lauf haette am selben Ausgang abgebrochen, die
+// Vorschau nennt ihn im Sperren-Block und ohne Vorlagen, weil sie den Satz nicht
+// aufloesen konnte.
+func TestVorschauSperrtGanzBeiNichtAufloesbaremVorlagenSatz(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	if err := os.MkdirAll(filepath.Join(root, ".harness", "baseline", "v9.99.1"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	var s *archive.Sperre
+	for i := range b.Sperren {
+		if b.Sperren[i].Kennung == "vorlage" {
+			s = &b.Sperren[i]
+		}
+	}
+	if s == nil {
+		t.Fatalf("Sperren = %v, want [vorlage] beim nicht aufloesbaren Satz", kennungen(b))
+	}
+	if !strings.Contains(s.Grund, "nicht aufloesbar") {
+		t.Errorf("Grund = %q, want die nicht aufloesbare Aufloesung", s.Grund)
+	}
+	abhilfe := strings.Join(s.Zeilen, "\n")
+	if !strings.Contains(abhilfe, "wiederherstellen") {
+		t.Errorf("Zeilen = %v, want die Abhilfe des satzweiten Ausgangs", s.Zeilen)
+	}
+}
+
+// TestVorschauLiestDieWelleVorlageNurMitPlan haelt die Lesens-Bedingung der
+// Welle-Vorlage: der Altbestand-Lauf hat keinen Welle-Plan und liest die
+// Vorlage nicht (schreibeStubs baut den Welle-Stub nur fuer den Plan) — eine
+// fehlende Welle-Vorlage sperrt ihn darum NICHT, wohl aber den Welle-Lauf,
+// dessen Plan die Vorlage verlangt.
+func TestVorschauLiestDieWelleVorlageNurMitPlan(t *testing.T) {
+	altbestand := t.TempDir()
+	vorlagenBaum(t, altbestand)
+	done := filepath.Join(altbestand, "docs", "plan", "planning", "done")
+	schreibe(t, filepath.Join(done, "slice-100-a.md"), "# Slice slice-100: A\n\n**Welle:** ohne Welle.\n")
+	if err := os.Remove(filepath.Join(altbestand, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-wave.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, altbestand, "altbestand", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Altbestand ohne Welle-Vorlage sperrt mit falschem Grund: %v", kennungen(b))
+	}
+	mitPlan := vollstaendigerBaum(t)
+	if err := os.Remove(filepath.Join(mitPlan, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-wave.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b2 := vorschauVon(t, mitPlan, "wave-10", "")
+	var s *archive.Sperre
+	for i := range b2.Sperren {
+		if b2.Sperren[i].Kennung == "vorlage" {
+			s = &b2.Sperren[i]
+		}
+	}
+	if s == nil {
+		t.Fatalf("Welle-Lauf ohne Welle-Vorlage sperrt nicht: %v", kennungen(b2))
+	}
+	if !strings.Contains(strings.Join(s.Zeilen, "\n"), "archive-stub-wave.template.md") {
+		t.Errorf("die Sperre nennt die Welle-Vorlage nicht: %v", s.Zeilen)
+	}
+}
+
+// TestVorschauLiestDieSliceVorlageNurMitUmzug haelt die Lesens-Bedingung der
+// Slice-Vorlage: schreibeStubs ruft sliceStub je eigenen Slice — ein Lauf
+// ohne eigenen Slice (auch mit Welle-Plan) liest sie nicht und sperrt nicht
+// an ihrer Fehlle, ein Lauf mit eigenem Slice schon. Den Zustand, in dem
+// allein der Welle-Plan umzieht, haelt
+// TestVorschauLiestDieSliceVorlageNurAmEigenenSlice.
+func TestVorschauLiestDieSliceVorlageNurMitUmzug(t *testing.T) {
+	ohneUmzug := t.TempDir()
+	vorlagenBaum(t, ohneUmzug)
+	done := filepath.Join(ohneUmzug, "docs", "plan", "planning", "done")
+	schreibe(t, filepath.Join(done, "slice-900-fremd.md"), "# Slice slice-900: Fremd\n\n**Welle:** wave-99.\n")
+	if err := os.Remove(filepath.Join(ohneUmzug, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-slice.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, ohneUmzug, "wave-10", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Lauf ohne Umzug sperrt wegen der Slice-Vorlage falsch: %v", kennungen(b))
+	}
+	if !hatSperre(b, "kein-slice") {
+		t.Fatalf("der Baum traegt keine Slices — die kein-slice-Sperre fehlt, der Vorlagen-Fall misst dann nichts: %v", kennungen(b))
+	}
+	mitUmzug := vollstaendigerBaum(t)
+	if err := os.Remove(filepath.Join(mitUmzug, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-slice.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b2 := vorschauVon(t, mitUmzug, "wave-10", "")
+	if !hatSperre(b2, "vorlage") {
+		t.Fatalf("Lauf mit Umzug sperrt ohne die fehlende Slice-Vorlage nicht: %v", kennungen(b2))
+	}
+}
+
+// TestVorschauLiestDieSliceVorlageNurAmEigenenSlice haelt die Lesens-Bedingung
+// am NICHT-Plan-Umzug: sliceStub fuellt je Nicht-Plan-Umzug — ein Lauf, der
+// allein den Welle-Plan umzieht (0 Slices), liest die Slice-Vorlage nicht und
+// sperrt an deren Fehlen nicht, auch wenn der Welle-Plan die Umzugs-Menge
+// traegt.
+func TestVorschauLiestDieSliceVorlageNurAmEigenenSlice(t *testing.T) {
+	planOhneSlice := t.TempDir()
+	vorlagenBaum(t, planOhneSlice)
+	done := filepath.Join(planOhneSlice, "docs", "plan", "planning", "done")
+	schreibe(t, filepath.Join(done, "wave-11-eine-welle.md"), "# Welle wave-11: Der Plan\n")
+	schreibe(t, filepath.Join(done, "wave-11-results.md"), "# Ergebnis\n\n**Abschluss:** 2026-11-01\n")
+	if err := os.Remove(filepath.Join(planOhneSlice, ".harness", "baseline", pruefTag,
+		"templates", "docs", "plan", "planning", "archive-stub-slice.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, planOhneSlice, "wave-11", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Welle-Plan ohne eigenen Slice sperrt an der Slice-Vorlage falsch: %v", kennungen(b))
+	}
+	if !hatSperre(b, "kein-slice") {
+		t.Fatalf("der Baum traegt keinen Slice — die kein-slice-Sperre fehlt, der Vorlagen-Fall misst dann nichts: %v", kennungen(b))
+	}
+}

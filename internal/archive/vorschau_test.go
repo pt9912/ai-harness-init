@@ -34,6 +34,7 @@ func hatSperre(b archive.Bericht, kennung string) bool {
 func vollstaendigerBaum(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
+	vorlagenBaum(t, root)
 	done := filepath.Join(root, "docs", "plan", "planning", "done")
 	schreibe(t, filepath.Join(done, "wave-10-re-baseline.md"), "# Welle wave-10: Re-Baseline\n")
 	schreibe(t, filepath.Join(done, "wave-10-results.md"), "# Ergebnis\n\n**Abschluss:** 2026-09-01\n")
@@ -230,6 +231,7 @@ func davon(s []archive.Sperre, kennung string) bool {
 // haelt TestAltbestandBehaeltHaengerSperre (test/mutations/310).
 func TestAltbestandTraegtKeineReportVerweisSperre(t *testing.T) {
 	root := t.TempDir()
+	vorlagenBaum(t, root)
 	done := filepath.Join(root, "docs", "plan", "planning", "done")
 	schreibe(t, filepath.Join(done, "slice-100-a.md"), "# Slice slice-100: A\n\n**Welle:** ohne Welle.\n")
 	schreibe(t, filepath.Join(root, "docs", "reviews", "2026-09-01-slice-100-r1.md"), "# Runde 1\n")
@@ -275,6 +277,7 @@ func TestAltbestandSperrtBeiKeinSlice(t *testing.T) {
 // 'kein-schreib-pfad' noch 'altbestand-plan' am sauberen Baum.
 func TestAltbestandOhnePlanDateiSperrtNicht(t *testing.T) {
 	root := t.TempDir()
+	vorlagenBaum(t, root)
 	done := filepath.Join(root, "docs", "plan", "planning", "done")
 	schreibe(t, filepath.Join(done, "slice-100-a.md"), "# Slice slice-100: A\n\n**Welle:** ohne Welle.\n")
 
