@@ -230,6 +230,13 @@ fahren in einem eigenen Commit nach dem Move. Quellen: der
   Grenz-Änderung, nicht einen stillen Wegfall. (4) F-1 (MEDIUM) wurde je
   Verifikation nachgezogen — Verhalten entlassen, Prosa fährt das alte Soll,
   drei Stellen nachgezogen.
+**Gegenstand:** die offene LP2-Hälfte (Färbung der 65 `full-smoke`-Fälle) —
+übernommen von
+[slice-mutations-full-smoke-faerbe-lauf](../next/slice-mutations-full-smoke-faerbe-lauf.md);
+LP1/LP3 bleiben hier geliefert, die DoD-Zeile LP2 steht bewusst offen je
+Beleg — diese Zeile trägt die Marken-Form je Struktur-Regel
+(open-tasks-require-marker), keine Stilllegung des Slices.
+
 - **Steering-Loop-Eintrag:** geschärfte Regel — **ein Färbungs-Beleg der
   Mutations-Anlage trägt nur aus einem Lauf, der die Vorabzüge passiert hat;
   fällt ein Mutations-Lauf an der Infrastruktur-Fallklasse, trägt kein Fall
