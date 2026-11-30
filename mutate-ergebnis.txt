@@ -1,0 +1,77 @@
+mutate-ergebnis: slice-mutations-vorlauf-split-v1
+gepruefter Commit: 28c1141e21e15783c60cf1fd628c8cc772218cb7
+Basis (Claim-Commit): 380b067d8bb057bad4f64351d10b32ac1c2d95d7
+Shard 0: Exit 0, 403 s, Faelle: 09-treiber-failure-form 200-mutate-signal-raeumt-vor-dem-bericht 453-mutate-teillauf-schreibt-den-beleg-slot 652-mutate-auswahl-schwelle-ge 663-mutate-auswahl-shard-exit-ignoriert 776-mutate-branch-warte-schritt-ohne-bedingung 97-mutate-sensorwahl
+Shard 1: Exit 0, 582 s, Faelle: 191-mutate-zeitbilanz-ohne-nenner 201-mutate-worker-trap-kehrt-zurueck 454-mutate-teillauf-entwertet-den-beleg-slot 653-mutate-auswahl-waehlt-alles 664-mutate-auswahl-fehlender-fall-gruen 810-stamp-records-konsum-bricht-mit-meldung
+Shard 2: Exit 0, 429 s, Faelle: 192-mutate-worker-vorlauf-ohne-abbruch 202-mutate-einsammeln-ohne-schranke 455-mutate-teillauf-sagt-beleg 654-mutate-auswahl-ohne-fall-datei 665-mutate-auswahl-ergebnis-tip-laeuft 814-mutate-umgebungsvorbedingung-faehrt-nicht
+Shard 3: Exit 0, 429 s, Faelle: 193-mutate-bericht-ohne-fehlenden-fall 203-mutate-zeitvorgabe-ungeprueft 456-mutate-teillauf-uebersprung-mit-filter 655-mutate-auswahl-ohne-claim-abbruch 72-mutate-isolation-im-repo 815-mutate-umgebungs-befund-kehrt-in-die-sperren-klasse-zurueck
+Shard 4: Exit 0, 571 s, Faelle: 194-mutate-serielle-spur-nicht-fail-closed 204-mutate-bericht-wird-wiederholt 457-mutate-filter-uebergeht-unbekannte-namen 656-mutate-auswahl-schwere-auf-einem-shard 73-mutate-fingerprint-leer 816-mutate-daemon-vorbedingung-verliert-die-modi
+Shard 5: Exit 0, 390 s, Faelle: 195-mutate-spur-haengt-am-aufrufer 205-mutate-zweites-signal-schweigt 458-mutate-voller-lauf-nennt-den-schluessel 657-mutate-auswahl-leichte-reihum 74-mutate-kopie-ohne-git 849-teillauf-selektor-erreicht-den-inneren-make-zug-nicht
+Shard 6: Exit 0, 462 s, Faelle: 196-mutate-statuszeile-ohne-inhalt 262-mutate-schluessel-ausnahme-nicht-deklariert 496-mutate-form-matched-live-pipe-verwirft-treffer 658-mutate-auswahl-ref-ohne-praefix 75-mutate-kopie-im-repo 854-stamp-keys-befund-entzug
+Shard 7: Exit 0, 488 s, Faelle: 197-mutate-worker-ohne-errexit 263-mutate-beleg-ueberlebt-abbruch 500-mutate-vollauf-sperre-entfernt 659-mutate-auswahl-force-push 76-mutate-mittenpruefung 858-stamp-keys-narrow-feld-literal
+Shard 8: Exit 0, 376 s, Faelle: 198-mutate-mutex-schranke-meldet-leer 264-mutate-uebersprung-ohne-schluesselvergleich 635-greift-modus-uebersieht-ungegriffenen-anker 660-mutate-auswahl-urteil-force-push 77-mutate-abbruch 871-basis-zug-einzeltoken-mix-verwirft-eine-stufe
+Shard 9: Exit 0, 523 s, Faelle: 199-mutate-zeitschranke-greift-nie 324-mutate-files-schranke-erlaubt-mehrfachtreffer 636-greift-einstieg-faehrt-den-modus-nicht 662-mutate-auswahl-ref-ohne-zeichenklasse 775-mutate-branch-worker-ohne-release-warten 872-narrow-filter-ohne-treffer-vakuumgruen
+ok       09-treiber-failure-form                                  Shard 0
+ok       200-mutate-signal-raeumt-vor-dem-bericht                 Shard 0
+ok       453-mutate-teillauf-schreibt-den-beleg-slot              Shard 0
+ok       652-mutate-auswahl-schwelle-ge                           Shard 0
+ok       663-mutate-auswahl-shard-exit-ignoriert                  Shard 0
+ok       776-mutate-branch-warte-schritt-ohne-bedingung           Shard 0
+ok       97-mutate-sensorwahl                                     Shard 0
+ok       191-mutate-zeitbilanz-ohne-nenner                        Shard 1
+ok       201-mutate-worker-trap-kehrt-zurueck                     Shard 1
+ok       454-mutate-teillauf-entwertet-den-beleg-slot             Shard 1
+ok       653-mutate-auswahl-waehlt-alles                          Shard 1
+ok       664-mutate-auswahl-fehlender-fall-gruen                  Shard 1
+ok       810-stamp-records-konsum-bricht-mit-meldung              Shard 1
+ok       192-mutate-worker-vorlauf-ohne-abbruch                   Shard 2
+ok       202-mutate-einsammeln-ohne-schranke                      Shard 2
+ok       455-mutate-teillauf-sagt-beleg                           Shard 2
+ok       654-mutate-auswahl-ohne-fall-datei                       Shard 2
+ok       665-mutate-auswahl-ergebnis-tip-laeuft                   Shard 2
+ok       814-mutate-umgebungsvorbedingung-faehrt-nicht            Shard 2
+ok       193-mutate-bericht-ohne-fehlenden-fall                   Shard 3
+ok       203-mutate-zeitvorgabe-ungeprueft                        Shard 3
+ok       456-mutate-teillauf-uebersprung-mit-filter               Shard 3
+ok       655-mutate-auswahl-ohne-claim-abbruch                    Shard 3
+ok       72-mutate-isolation-im-repo                              Shard 3
+ok       815-mutate-umgebungs-befund-kehrt-in-die-sperren-klasse-zurueck Shard 3
+ok       194-mutate-serielle-spur-nicht-fail-closed               Shard 4
+ok       204-mutate-bericht-wird-wiederholt                       Shard 4
+ok       457-mutate-filter-uebergeht-unbekannte-namen             Shard 4
+ok       656-mutate-auswahl-schwere-auf-einem-shard               Shard 4
+ok       73-mutate-fingerprint-leer                               Shard 4
+ok       816-mutate-daemon-vorbedingung-verliert-die-modi         Shard 4
+ok       195-mutate-spur-haengt-am-aufrufer                       Shard 5
+ok       205-mutate-zweites-signal-schweigt                       Shard 5
+ok       458-mutate-voller-lauf-nennt-den-schluessel              Shard 5
+ok       657-mutate-auswahl-leichte-reihum                        Shard 5
+ok       74-mutate-kopie-ohne-git                                 Shard 5
+ok       849-teillauf-selektor-erreicht-den-inneren-make-zug-nicht Shard 5
+ok       196-mutate-statuszeile-ohne-inhalt                       Shard 6
+ok       262-mutate-schluessel-ausnahme-nicht-deklariert          Shard 6
+ok       496-mutate-form-matched-live-pipe-verwirft-treffer       Shard 6
+ok       658-mutate-auswahl-ref-ohne-praefix                      Shard 6
+ok       75-mutate-kopie-im-repo                                  Shard 6
+ok       854-stamp-keys-befund-entzug                             Shard 6
+ok       197-mutate-worker-ohne-errexit                           Shard 7
+ok       263-mutate-beleg-ueberlebt-abbruch                       Shard 7
+ok       500-mutate-vollauf-sperre-entfernt                       Shard 7
+ok       659-mutate-auswahl-force-push                            Shard 7
+ok       76-mutate-mittenpruefung                                 Shard 7
+ok       858-stamp-keys-narrow-feld-literal                       Shard 7
+ok       198-mutate-mutex-schranke-meldet-leer                    Shard 8
+ok       264-mutate-uebersprung-ohne-schluesselvergleich          Shard 8
+ok       635-greift-modus-uebersieht-ungegriffenen-anker          Shard 8
+ok       660-mutate-auswahl-urteil-force-push                     Shard 8
+ok       77-mutate-abbruch                                        Shard 8
+ok       871-basis-zug-einzeltoken-mix-verwirft-eine-stufe        Shard 8
+ok       199-mutate-zeitschranke-greift-nie                       Shard 9
+ok       324-mutate-files-schranke-erlaubt-mehrfachtreffer        Shard 9
+ok       636-greift-einstieg-faehrt-den-modus-nicht               Shard 9
+ok       662-mutate-auswahl-ref-ohne-zeichenklasse                Shard 9
+ok       775-mutate-branch-worker-ohne-release-warten             Shard 9
+ok       872-narrow-filter-ohne-treffer-vakuumgruen               Shard 9
+Fallmenge: 61 (Slice: 61)
+Wanduhr gesamt (erster Shard-Start bis letztes Shard-Ende): 624 s
+Urteil: gruen
