@@ -26,7 +26,9 @@ die Klassen-Form hält die Fall-Ebene der Mutations-Prüfmethode
 Adresse gegeben, die kein diff-Anchor tragen muss. Die Spec nennt die
 Auswahl-Form nicht. Der Verweis zeigt **aufwärts**.
 
-**Verantwortlich:** —
+**Verantwortlich:** Implementer-Lauf (Rolle Implementation, Zweig
+`slice-mutations-auswahl-verify-klasse`, Arbeitsbaum
+`/Development/ai-harness-init-verifyklasse`)
 
 **Autor:** Planner (Rolle Planner, Rückführungs-Lauf
 slice-mutations-full-smoke-faerbe-lauf). **Datum:** 2026-11-30.
