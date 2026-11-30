@@ -127,6 +127,27 @@ dieser Prüfung raus: sein Rezept fährt host-native (Träger aus `make host-bin
 docs-check am d-check-Carrier) — der Abbruch, den sein Rezept selbst am Carrier-losen Host
 macht, liest sich dort als `smoke:`-Umgebungs-Befund, nicht als Fall-Ausgang.
 
+Dritte Vorbedingung derselben Klasse, schaltungs-gebunden: der **Carrier-Vorabzug** hält
+die zwei Carrier-Pfade der Treiber-Schaltung (`.harness/state/bin/d-check` und
+`.harness/state/bin/a-check` — dieselben Pfade, die `sensor_lauf` und der make-Zug an jedem
+ihrer Zuege setzen, [`ADR-0109`](../../docs/plan/adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md))
+an jedem Lauf: je Carrier Existenz · Ausführbarkeit · Probe-Instanz (`--help` — die Form, die
+die Binaries tragen; `--version` kennen sie nicht) · seit
+slice-mutations-vorabzug-carrier-30s. Je Form bricht er mit benannter Form ab — fehlt · nicht
+ausführbar · Probe schweigt, jeweils mit Carrier-Pfad bzw. Probe-Ausgang,
+`mutate: ABBRUCH — Umgebungs-Befund: Carrier '<name>' …` (Exit 4) — **vor** Beleg-Lesung,
+Beleg-Entwertung, Isolationskopie und Basis-Vorlauf; der Beleg-Slot bleibt unberührt (dieselbe
+Ortsregel wie der Inventar-Check oben, der die Carrier-Abwesenheit als seine eigene
+Befund-Klasse nennt). **Grenze:** die Probe misst, dass das Binary ein Zeugnis schreibt —
+nicht, welche Fassung es trägt: ein veraltetes Binary am richtigen Pfad geht durch; die
+Fassung trägt der Fetch mit seiner Digest-Kette
+([`harness/tools/dcheck-fetch.sh`](../../harness/tools/dcheck-fetch.sh)). Die drei Form-Fälle
+und der Ordnungs-Zug (bei totem Carrier ruft der Basis-Vorlauf kein `make`) stehen in der
+Block-Gruppe „Carrier-Vorabzug" von [`test/mutate-driver.bats`](../../test/mutate-driver.bats);
+der Mutations-Fall
+[`877-carrier-vorabzug-entzug-basis-vorlauf`](../../test/mutations/877-carrier-vorabzug-entzug-basis-vorlauf.sh)
+entzieht den Vorabzug-Zug und färbt sie rot.
+
 **Spur-Grenze:** die Seriell-Klassifikation (`plan_self_contained`) verlangt, dass jede Zeile
 des Trockenplans aus `docker build`/`docker run` besteht; das Kriterium ist die Delegation
 (fremde Skripte sind nicht gelesenes Urteil) — kein Modus trägt heute einen solche Plan
