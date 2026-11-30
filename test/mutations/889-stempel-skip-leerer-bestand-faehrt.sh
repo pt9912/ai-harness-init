@@ -13,4 +13,4 @@
 # gegen den Quell-Bestand (MR-071: die Form steht genau einmal); Anker am Commit
 # (MR-090).
 set -euo pipefail
-sed -i 's/verbleib+=("\$CASES_DIR\/\$n.sh")/skip_liste+=("\$n")/' harness/tools/mutate.sh
+sed -i "s,verbleib+=(\"\$CASES_DIR/\$n.sh\"),skip_liste+=(\"\$n\")," harness/tools/mutate.sh

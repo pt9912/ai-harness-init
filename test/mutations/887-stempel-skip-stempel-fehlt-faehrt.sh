@@ -11,4 +11,4 @@
 # fail-closed). Anlage misst den sed-Anker gegen den Quell-Bestand (MR-071:
 # die Form steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's/frisch_seen="\$frisch_seen\$fahrend_f "/frisch_seen=" "/' harness/tools/mutate.sh
+sed -i "s,frisch_seen=\"\$frisch_seen\$fahrend_f \",frisch_seen=\" \"," harness/tools/mutate.sh

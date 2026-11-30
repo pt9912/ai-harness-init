@@ -10,4 +10,4 @@
 # deckend skippt). Anlage misst den sed-Anker gegen den Quell-Bestand (MR-071:
 # die Form steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's/skip_liste+=("\$n")/verbleib+=("\$n")/' harness/tools/mutate.sh
+sed -i "s,skip_liste+=(\"\$n\"),verbleib+=(\"\$n\")," harness/tools/mutate.sh

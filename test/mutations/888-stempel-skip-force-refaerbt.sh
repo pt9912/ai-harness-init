@@ -11,4 +11,4 @@
 # sed-Anker gegen den Quell-Bestand (MR-071: die Form steht genau einmal);
 # Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's/if \[ -z "\${MUTATE_FORCE:-}" \]; then/if [ -n "${MUTATE_FORCE:-}" ]; then/' harness/tools/mutate.sh
+sed -i "s,if \[ -z \"\${MUTATE_FORCE:-}\" \]; then,if [ -n \"\${MUTATE_FORCE:-}\" ]; then," harness/tools/mutate.sh

@@ -11,4 +11,4 @@
 # Fall — fail-closed). Anlage misst den sed-Anker gegen den Quell-Bestand
 # (MR-071: die Form steht genau einmal); Anker am Commit (MR-090).
 set -euo pipefail
-sed -i 's/konsum "\$faelle"/konsum ""/' harness/tools/mutate.sh
+sed -i "s,konsum \"\$faelle\",konsum \"\"," harness/tools/mutate.sh
