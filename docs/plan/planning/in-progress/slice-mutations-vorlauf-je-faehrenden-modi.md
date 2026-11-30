@@ -53,7 +53,7 @@ wird — Rand-Formen FORCE und All-decken je Form benannt.
 
 ## 2. Definition of Done
 
-- [ ] **LP1** — `test/mutate-driver.bats` trägt den Wache-Block, der die Reihenfolge-Kopplung hält
+- [x] **LP1** — `test/mutate-driver.bats` trägt den Wache-Block, der die Reihenfolge-Kopplung hält
       (Skip-Lesung vor `used_modes`/Basis-Zug): über einer Selektion mit einem fahrenden
       `test-bats`-Fall und einem deckenden Fall eines zweiten Modi nennt die `Basis-Zug`-Meldung
       nur die Stufe des fahrenden Falls; `test/mutations/894-vorlauf-modi-nur-fahrende.sh` entzieht den Zug
@@ -63,24 +63,24 @@ wird — Rand-Formen FORCE und All-decken je Form benannt.
       `harness/tools/mutate.sh`), Rot-Beleg je [`AGENTS.md`](../../../../AGENTS.md) §3.6, Anlage
       unter neun Fällen je [`MR-091`](../../../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
       lokal am Treiber.
-- [ ] **LP2** — `harness/sensors/mutate.md` nennt die Kopplung je Form: der Vorlauf-Modus-Satz
+- [x] **LP2** — `harness/sensors/mutate.md` nennt die Kopplung je Form: der Vorlauf-Modus-Satz
       leitet sich je Skip-Lesung der Fall-Auswahl ab (nur die Modi der fahrenden Fälle); die
       Rand-Formen stehen am selben Ort — FORCE fährt die vollen Auswahl-Modi, decken alle Fälle
       endet der Lauf je Exit 0 ohne Vorlauf. Die Doku beschreibt den Bestand; wo die Wache (LP1)
       die Kopplung hält und wo nicht, steht als Grenze am selben Ort.
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: LP2 trägt die berührte Sensor-Doku; ein öffentlicher Vertrag darüber hinaus
+- [x] Doku-Update: LP2 trägt die berührte Sensor-Doku; ein öffentlicher Vertrag darüber hinaus
       wird nicht berührt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschritten — weiteres Verzeichnis
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschritten — weiteres Verzeichnis
       `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zähler wird
       gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine
       Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **mit**
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **mit**
       Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit;
       dieses Slice ist ohne Welle).
 
@@ -128,27 +128,72 @@ Beobachtungs-Registers und die Paarungs-Sicht selbst, nicht die nächste Welle).
 - Die Anlage trägt ihren Rot nicht durch den echten Treiber — der sed-Anker trifft die
   Reihenfolge-Stelle nicht (die [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)-Form
   bricht: die Anlage misst ihr Muster gegen den Quell-Bestand) oder der Entzug färbt einen anderen
-  Block als den behaupteten — **Ausgang:** erwartete Form: entfallen mit dem Rot-Beleg je Anlage am
-  echten Treiber (§3.6); eingetreten: Anlage-Nachzug je
-  [`MR-090`](../../../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md).
+  Block als den behaupteten — **Ausgang:** entfallen — Rot-Beleg je
+  Anlage `894-vorlauf-modi-nur-fahrende` am echten Treiber, eigener Verifier-Lauf; beide
+  Entzug-Formen (Filter-Entzug, Versetz) färben den Happy-Fall am selben `Basis-Zug`-Meldungs-Anker
+  rot (Beleg:
+  [../../../reviews/2026-11-30-slice-mutations-vorlauf-je-faehrenden-modi-verify.md](../../../reviews/2026-11-30-slice-mutations-vorlauf-je-faehrenden-modi-verify.md)
+  §2, LP1).
 - Die Wache hält die Kopplung nur über dem Stempel-Bestand ihrer Wurzel, nicht über den
   Konsum-Bestand der CI-Läufe (`mutate-keys.sh konsum` liest je Shard einen Stand, die
   Treiber-Lesung einen späteren — dieselbe zwei-Züge-Lage, die §Skip-Lesung von
   `harness/sensors/mutate.md` bereits als Grenze trägt) — die Zusage der Wache benennt am selben
   Ort, was sie hält; ob ein zweiter Träger über dem CI-Konsum nötig ist, urteilt die Closure gegen
-  die Vorlauf-/Konsum-Lage — **Ausgang:** erwartete Form: weiter offen → Register-Eintrag
-  `BEO-ALL/<slug>` mit Beleg-Datei; entfallen mit Grund, wenn die bestehende Grenz-Doku die
-  Lücke bereits trägt.
+  die Vorlauf-/Konsum-Lage — **Ausgang:** weiter offen — Register-Eintrag, Form wie erwartet
+  ([`../observations/BEO-ALL/wache-misst-kopplung-nicht-ueber-konsum-bestand-der-ci-zuege/observation.md`](../observations/BEO-ALL/wache-misst-kopplung-nicht-ueber-konsum-bestand-der-ci-zuege/observation.md),
+  1 Beleg unter `evidence/`, Stand offen); die Grenz-Doku des Sensors trägt die zwei-Züge-Lage am
+  Ort der Zusage, die Wache spannt den Konsum-Zug nicht (Beleg: Verifier-Bericht §5, Punkt 2).
 
 ## 7. Closure-Notiz
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <…>
-- **Beobachtungs-Register (`../observations/`):** <…>
-- **Folge-Slices:** <…>
-- **Risiken aus §6:** <…>
-- **Drei Paarungen:** <…>
+- **Was hat funktioniert:** Der Messpunkt — die `Basis-Zug`-Meldung — trug die Modus-Menge des
+  Vorlaufs an genau einer Stelle, und Wache (`test/mutate-driver.bats`, Blöcke „SKIP-Lesung“) und
+  Fall-Anlage `894-vorlauf-modi-nur-fahrende.sh` messen über dieselbe Meldung: der sed-Anker
+  (`cases=("${verbleib[@]}")`) greift einmalig am Quell-Bestand, und der Rot-Beweis läuft am
+  echten Treiber je eigener Verifier-Läufe — beide Entzug-Formen färben den Happy-Fall an
+  derselben Bindung rot (Beleg:
+  [../../../reviews/2026-11-30-slice-mutations-vorlauf-je-faehrenden-modi-verify.md](../../../reviews/2026-11-30-slice-mutations-vorlauf-je-faehrenden-modi-verify.md)
+  §2).
+- **Was ging anders als geplant:** Die Fall-Nummer. Der Plan trug `892-<slug>`, vergeben ist
+  `894-vorlauf-modi-nur-fahrende` (Kollision mit Parallel-Slice
+  `slice-stub-umbruch-kennungen-und-zeilenlaenge`, Nummern 892/893); die Zuweisung liegt am
+  Coordinator, der Plan-Kandidat trägt den Namen nur bis zur Vergabe — der Kandidatname war da
+  überholt. Umbenennung als reiner Move `bf5a6962`, Verweis-Nachzug `340ea9bd` §3.3 geteilt; die
+  Korrektur der Plan-Stellen §§2/3 ist der vorige Übergabe-Commit.
+- **Steering-Loop-Eintrag** (Form: geschärfte Regel · stabile Bezeichnung
+  `BEO-ALL/wache-misst-kopplung-nicht-ueber-konsum-bestand-der-ci-zuege`): Die Reihenfolge-Kopplung
+  des Grün-Vorlaufs — der Vorlauf-Modus-Satz leitet sich je Skip-Lesung der Fall-Auswahl ab,
+  vor der `used_modes`-Ableitung — ist Bestand-Zusage mit eigener Wache und Anlage, und ihre
+  Grenze steht am selben Ort wie die Zusage selbst: die Kopplung misst am Stempel-Bestand des
+  Treiber-Zugs; der Konsum-Schritt der CI liest je Shard einen eigenen Stand, und kein Wächter
+  hält die zwei make-Züge gegen denselben Commit. **Beobachtung** (Treffer 1, Beleg: Register
+  unten): die Wache spannt den Konsum-Zug der CI nicht; ein Fall, dessen Anlage zwischen den
+  beiden Zügen wechselt, liest jeder Zug je für sich, jeder fail-closed. **liegt in**
+  `harness/sensors/mutate.md` — der Zielort ist die Sensoren-Doku, nicht der Treiber: der
+  Regel-Genstand ist die Kopplungs-Zusage samt Grenze, die dort in §Skip-Lesung ihr Zuhause
+  trägt (Anker `· seit slice-mutations-vorlauf-je-faehrenden-modi` steht am Eintrags-Text);
+  `harness/tools/mutate.sh` änderte der Slice nicht, ein Code-Anker am Treiber wäre ein eigener
+  Zug ohne Regel-Genstand gewesen, und die Wache ist Messstelle, keine Regel-Ablage.
+- **Beobachtungs-Register (`../observations/`):** neu
+  [`../observations/BEO-ALL/wache-misst-kopplung-nicht-ueber-konsum-bestand-der-ci-zuege/observation.md`](../observations/BEO-ALL/wache-misst-kopplung-nicht-ueber-konsum-bestand-der-ci-zuege/observation.md)
+  — Risiko-2-Ausgang, 1 Beleg unter `evidence/`, Stand offen, Zähler unter der Schwelle. Die in
+  §8 gesichteten Einträge brauchen keine Belege: kein Eintrag wurde durch diesen Slice getroffen
+  (die Anlage 894 steht je MR-090 im Anker-Zweig des Commit und läuft lokal am Treiber, nicht
+  über `mutate-auswahl`; die vier Vorlauf-Einträge tragen Runner-Last- und
+  Docker-Aussetzer-Klassen) — das ist die notierte Antwort, kein Eintrag überschreitet die
+  Schwelle.
+- **Folge-Slices:** keine — kein Risiko-Ausgang der Form *eingetreten*; das weiter offene
+  Risiko 2 hängt am Register (dritter Ausgang), nicht an einem Slice. Die Grenzen aus der
+  Doku-Form (Stufen ohne Vorlauf-Anteil, Versetz-Form nur am Fixture-Fall, Meldungs-Bindung an
+  die Stufen-Zuordnung) sind am selben Ort benannt und brauchen keinen Folge-Slice.
+- **Risiken aus §6:** Risiko 1 **entfallen** — der Rot-Beleg läuft am echten Treiber
+  (§3.6-Form), die Anlage färbt den Wache-Block am echten Quell-Bestand; Risiko 2 **weiter
+  offen** → Register-Eintrag oben.
+- **Drei Paarungen:** Anker — steht in `harness/sensors/mutate.md` §Skip-Lesung
+  (`· seit slice-mutations-vorlauf-je-faehrenden-modi`), `liegt in` oben löst dort ab
+  Repo-Wurzel. Folge-Slice — keiner; diese Zeile trägt das. Register — Eintrag oben, Beleg-Datei
+  `evidence/slice-mutations-vorlauf-je-faehrenden-modi.md` gelegt; die Paarungen prüfen die
+  eben entstandenen Einträge (wellenlos: die Slice-Closure trägt den Lese-Schritt).
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
