@@ -458,6 +458,22 @@ func planTemplates(src fs.FS, name string) (map[string][]byte, error) {
 	// durch die Idempotenz-Klasse des Laufs, Inhalt byte-gleich zur repo-eigenen
 	// Vorlage — die Kopplung haelt test/archiv-stub-vorlagen.bats.
 	out[umzugStubVorlageTarget] = bytes.Clone(umzugStubVorlage)
+	// Der Adaptions-Eintrag des Report-Stubs in der Adopter-Fassung (MR-Form): die
+	// emittierte Report-Stub-Vorlage trägt den Verweis auf ihn, und er reist mit
+	// dem Bootstrap ins Ziel — im Ziel löst `MR-072` auf, wo die Report-Stub-
+	// Vorlage ihn zitiert. Die drei kumulativen Bedingungen aus ADR-0037
+	// Festlegung 1 trägt er je einzeln: (a) das mitemittierte Regelwerk und die
+	// gestempelte `harness/conventions.md` führen `harness/conventions/` unbedingt
+	// im Indikativ — der Eintrag füllt den geführten Ort, er öffnet keinen neuen;
+	// (b) ohne den Bootstrap entsteht das Verzeichnis unverändert über den
+	// .gitkeep-Block weiter unten, der davon nicht berührt wird; (c) der Eintrag
+	// trägt keinen Platzhalter-Link und keinen Inline-Code-Pfad, der im frischen
+	// Ziel ins Leere zeigt — die Baseline-Stelle steht in Zitier-Fassung, und die
+	// Pfad-Nennung der Report-Stub-Vorlage trifft den Zielpfad, den dieser Lauf
+	// nebenbei legt. skip-if-present gilt durch die Idempotenz-Klasse des Satzes:
+	// ein Ziel, das den Eintrag an sein Repo angepasst hat, überlebt einen
+	// Re-Lauf unberührt.
+	out[mr072AdaptionTarget] = bytes.Clone(mr072Adaption)
 	return out, nil
 }
 
@@ -550,9 +566,12 @@ var observationsReadme []byte
 // reportStubVorlage traegt die Report-Stub-Form tool-autoriert (dieselbe
 // Disposition wie observationsReadme: der Kurs-Satz fuehrt die Klasse nicht,
 // es gibt kein vendored Original — ADR-0061 Festlegung 2). Der Zielpfad ist
-// derselbe, an dem der Träger (archive-welle, internal/archive) sie liest;
-// der Inhalt ist byte-gleich zur repo-eigenen Vorlage dieses Repos — die
-// Kopplung haelt test/archiv-stub-vorlagen.bats.
+// derselbe, an dem der Träger (archive-welle, internal/archive) sie liest.
+// DIE ZWEI FASSENGEN STEHEN BEWUSST NICHT AUF EINER KENUNG: die emittierte
+// Fassung traegt den Verweis auf den Adaptions-Eintrag (MR-072), der mit dem
+// Bootstrap reist; die repo-eigene Vorlage des Dogfoods bleibt bei der
+// Bestands-Kennung. Die Kopplung der Form (H1, Archiv-Zeiger, Feld-Block) und
+// die Fassungs-Trennung haelt test/archiv-stub-vorlagen.bats.
 //
 //go:embed templates/planning/archive-stub-report.template.md
 var reportStubVorlage []byte
@@ -575,6 +594,24 @@ var umzugStubVorlage []byte
 // umzugStubVorlageTarget ist der Ziel-Relpfad der Umzugs-Stub-Vorlage im
 // gebootstrappten Ziel — planningVorlagePfad liest dort.
 const umzugStubVorlageTarget = "docs/plan/planning/archive-stub-umzug.template.md"
+
+// mr072Adaption traegt die Adopter-Fassung des Adaptions-Eintrags zum Report-
+// Stub (MR-072) als Datei unter harness/conventions/ — dieselbe Disposition wie
+// reportStubVorlage: tool-autoriert, der vendored Satz fuehrt keinen Eintrag von
+// sich aus. Der Stand im Ziel ist ein eigener: er gilt dort, wo die Report-Stub-
+// Vorlage ihn zitiert; er ist keine Kopie des Dogfood-Eintrags, dessen
+// Kennungsverweise dort nur hier aufloesen. Der Quell-Relpfad trägt die
+// .template.md-Form der mitgetragenen Kopien (dieselbe Klasse wie die zwei
+// Stub-Vorlagen: die Quelle dieses Laufs, nicht ein Artefakt dieses Repos),
+// der Zielpfad trägt den finalen Eintrags-Namen.
+//
+//go:embed templates/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.template.md
+var mr072Adaption []byte
+
+// mr072AdaptionTarget ist der Ziel-Relpfad des Adaptions-Eintrags — der Ort,
+// dessen Inline-Code-Nennung in der emittierten Report-Stub-Vorlage codepaths
+// im Ziel prueft: die Datei legt dieser Lauf nebenbei an.
+const mr072AdaptionTarget = "harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md"
 
 // observationsReadmeTarget ist der Ziel-Relpfad des Registers (ADR-0037 Festlegung 2,
 // ADR-0034 Festlegung 1).

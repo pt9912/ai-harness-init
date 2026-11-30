@@ -74,7 +74,9 @@ altbestand nimmt nur wellenlose Slices, deren Add-Commit Vorfahr des Add-Commits
 einer Ergebnisnotiz ist (oder gleich); ein Welle-Lauf nur die, deren frueheste
 Closure in der Abstammung diese Welle ist. Spaeter geschlossene bleiben flach
 liegen. Ein flacher Klon sperrt ([flacher-klon]), ebenso ein Pfad ohne
-Add-Commit ([add-commit]).
+Add-Commit ([add-commit]) und eine fehlende Stub-Vorlage der Operation
+([vorlage]); die Vorlage bricht den schreibenden Lauf sonst erst nach dem
+ersten Commit am Schreibzugriff.
 
   --vorschau   Nur sagen, was der Lauf taete, und nichts schreiben: die
                 Einsammel-Klassen (Mitglieder · wellenlos · bleibt liegen

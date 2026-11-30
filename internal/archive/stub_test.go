@@ -453,3 +453,104 @@ func TestSlicePfadRelativLiefertDieAufsteigendeForm(t *testing.T) {
 		}
 	}
 }
+
+// TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz ist die Happy-Haelfte
+// der Vorlagen-Klasse: liegen alle Stub-Vorlagen an den Pfaden, die der
+// schreibende Lauf liest — die zwei vendored ueber VorlagenVerzeichnis und die
+// zwei repo-eigenen ueber planningVorlagePfad —, steht keine [vorlage]-Sperre,
+// auch dann, wenn der Lauf die Report- und die Umzugs-Vorlage dieses Mal nicht
+// liest (keine Reviews, kein Umzugs-Verweis).
+func TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz(t *testing.T) {
+	b := vorschauVon(t, vollstaendigerBaum(t), "wave-10", "")
+	if hatSperre(b, "vorlage") {
+		t.Fatalf("Sperren = %v, want keine [vorlage]-Sperre am vollstaendigen Satz", kennungen(b))
+	}
+}
+
+// TestVorschauSperrtOhneFehlendeStubVorlageNamentlich ist die Negativ-Haelfte der
+// Vorlagen-Klasse: fehlt eine Vorlage, die der Lauf liest, steht die Sperre im
+// Bericht und nennt den Pfad, an dem der schreibende Lauf sonst erst NACH Commit 1
+// am "Vorlage fehlt"-Ausgang braeche. Die Pfad-Form kommt aus
+// planningVorlagePfad, der Quelle des Laufs — kein nachgebauter Vorlagen-Standort.
+// Die Umzugs-Vorlage bleibt liegen: sie liest der Lauf erst bei einem Umzugs-Verweis
+// (TestVorschauPrueftDieUmzugsVorlageNurBeiFund), und der Baum traegt keinen.
+func TestVorschauSperrtOhneFehlendeStubVorlageNamentlich(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(root, "docs", "reviews", "slice-100-a-eine-runde.md"),
+		"# Review zu slice-100\n\n**Befund:** keiner\n")
+	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	var s *archive.Sperre
+	for i := range b.Sperren {
+		if b.Sperren[i].Kennung == "vorlage" {
+			s = &b.Sperren[i]
+		}
+	}
+	if s == nil {
+		t.Fatalf("Sperren = %v, want [vorlage]", kennungen(b))
+	}
+	if !strings.Contains(s.Grund, "1 Stub-Vorlage(n) fehlen") {
+		t.Errorf("Grund = %q, want die Zahl der fehlenden Vorlagen", s.Grund)
+	}
+	zeilen := strings.Join(s.Zeilen, "\n")
+	if !strings.Contains(zeilen, "docs/plan/planning/archive-stub-report.template.md") {
+		t.Errorf("die Sperre nennt die fehlende Report-Vorlage nicht: %v", s.Zeilen)
+	}
+	if strings.Contains(zeilen, "archive-stub-umzug.template.md") {
+		t.Errorf("die Umzugs-Vorlage steht im Sperren-Block ohne Umzugs-Verweis: %v", s.Zeilen)
+	}
+}
+
+// TestVorschauPrueftDieUmzugsVorlageNurBeiFund haelt die Bedingung der
+// Vorlagen-Klasse: die Umzugs-Vorlage sperrt nur, wenn ein Verweis aus dem
+// Suchraum-Differenzial einen Umzugs-Stub ausloesen wuerde. Der Pfad des
+// geprueften Kandidaten ist derselbe, an dem der schreibende Lauf liest.
+func TestVorschauPrueftDieUmzugsVorlageNurBeiFund(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(root, "docs", "plan", "adr", "0099-titel.md"),
+		"# ADR-0099\n\nSiehe [slice-100](../planning/done/slice-100-a.md).\n")
+	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-umzug.template.md")); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	if !hatSperre(b, "vorlage") {
+		t.Fatalf("Sperren = %v, want [vorlage] bei Umzugs-Fund", kennungen(b))
+	}
+	ohne := vollstaendigerBaum(t)
+	schreibe(t, filepath.Join(ohne, "docs", "plan", "adr", "0099-titel.md"),
+		"# ADR-0099\n\nSiehe [slice-100](../planning/done/slice-100-a.md).\n")
+	b2 := vorschauVon(t, ohne, "wave-10", "")
+	if hatSperre(b2, "vorlage") {
+		t.Fatalf("ohne Umzugs-Verweis steht eine Vorlagen-Sperre: %v", kennungen(b2))
+	}
+}
+
+// TestVorschauSperrtGanzBeiNichtAufloesbaremVorlagenSatz haelt den fail-closed-
+// Ausgang der tag-Aufloesung: der Lauf haette am selben Ausgang abgebrochen, die
+// Vorschau nennt ihn im Sperren-Block und ohne Vorlagen, weil sie den Satz nicht
+// aufloesen konnte.
+func TestVorschauSperrtGanzBeiNichtAufloesbaremVorlagenSatz(t *testing.T) {
+	root := vollstaendigerBaum(t)
+	if err := os.MkdirAll(filepath.Join(root, ".harness", "baseline", "v9.99.1"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	b := vorschauVon(t, root, "wave-10", "")
+	var s *archive.Sperre
+	for i := range b.Sperren {
+		if b.Sperren[i].Kennung == "vorlage" {
+			s = &b.Sperren[i]
+		}
+	}
+	if s == nil {
+		t.Fatalf("Sperren = %v, want [vorlage] beim nicht aufloesbaren Satz", kennungen(b))
+	}
+	if !strings.Contains(s.Grund, "nicht aufloesbar") {
+		t.Errorf("Grund = %q, want die nicht aufloesbare Aufloesung", s.Grund)
+	}
+	abhilfe := strings.Join(s.Zeilen, "\n")
+	if !strings.Contains(abhilfe, "wiederherstellen") {
+		t.Errorf("Zeilen = %v, want die Abhilfe des satzweiten Ausgangs", s.Zeilen)
+	}
+}

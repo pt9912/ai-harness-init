@@ -129,11 +129,18 @@ func erlaubteKennungen() map[string][]string {
 		// last am Ort, keine zweite Norm-Fassung.
 		"tools/harness/dcheck-fetch.sh":      {"ADR-0059", "ADR-0109", "LH-QA-02"},
 		"tools/harness/environment-check.sh": {"ADR-0109", "LH-QA-03", "SPEC-099"},
-		// Die Report-Stub-Vorlage traegt die Kennung der Process-Norm, die ihre
-		// Klasse entscheidet — Zitier-Form, Kennung statt Adresse (ADR-0061
-		// Festlegung 2). Im Ziel loest sie nicht auf und braucht es nicht: die
-		// Norm traegt die Vorlage nicht, der Träger liest die Form aus der Datei.
-		"docs/plan/planning/archive-stub-report.template.md": {"ADR-0061"},
+		// Die Report-Stub-Vorlage traegt den Verweis auf den Adaptions-Eintrag,
+		// der mit dem Bootstrap ins Ziel reist — `MR-072` loest im Ziel auf: die
+		// emittierte Datei harness/conventions/MR-072-review-report-bekommt-beim-
+		// archivieren-einen-stub.md traegt die Adopter-Fassung der Adaption. Die
+		// ADR-Kennung des Dogfoods steht in keiner emittierten Vorlage mehr (LP 2,
+		// slice-report-stub-adopter-abweichung); die repo-eigene Vorlage dieses
+		// Repos ist von dem Wechsel nicht beruehrt, sie ist keine Emission.
+		"docs/plan/planning/archive-stub-report.template.md": {"MR-072"},
+		// Die Adopter-Fassung des Adaptions-Eintrags selbst: ihr Name traegt die
+		// Kennung, unter der die Vorlage sie zitiert — im Ziel ist der Eintrag da,
+		// wo er gelistet ist.
+		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md": {"MR-072"},
 		// Die Umzugs-Stub-Vorlage wie oben (ADR-0112 Festlegung 2): Kennung statt
 		// Adresse auf die Process-Norm der Klasse und ihr Gegenstueck ADR-0061.
 		"docs/plan/planning/archive-stub-umzug.template.md": {"ADR-0061", "ADR-0112"},
@@ -298,17 +305,23 @@ func TestEmittierteDateienTragenNurImZielAufloesendeKennungen(t *testing.T) {
 	}
 }
 
-// traegerAusnahmen ist die namentliche Ausnahme-Liste des Meldungs-Waechters: Datei →
-// Zeichenkette, deren Kennung funktionale Nutzlast ist. Sie ist leer: die Commit-Kennung
-// von archive-welle nennt der Aufrufer (ADR-0090), der Traeger bringt keine mit. Ein
-// Eintrag hier verlangt, dass die Kennung im Ziel aufloest.
 // traegerAusnahmen ist die Ausnahme-Liste des Meldungs-Wächters: Datei →
-// Kennungs-Menge, die der Traeger in seinen Meldungen tragen darf. Der Meldungs-Zug
-// liest cmd/ und internal/-Literale — die emittierte Spiegel-Datei trägt hier keine
-// Ausnahme (die Prosa-Kennung je Form löst der emitted-Wächter darunter je eigener
-// Liste: die Spiegel-Fassung trägt die Dogfood-Verweise je Text, nicht je Meldung).
+// Zeichenkette (das Literal-Value mit Anfuehrungszeichen — der Wächter gleicht
+// je Literal), deren Kennung funktionale Nutzlast ist. Sie führt einen Eintrag:
+// den Ziel-Relpfad des emittierten Adaptions-Eintrags MR-072 — der Träger gibt
+// ihn in keiner Meldung aus, der Lauf schreibt ihn als Zielpfad, und die Kennung
+// liegt im Dateinamen, wo sie im Ziel aufloest (die emittierte Datei selbst
+// trägt). Kein Eintrag verdeckt eine Meldung: die Commit-Kennung von
+// archive-welle nennt der Aufrufer (ADR-0090), der Traeger bringt keine mit; eine
+// Kennung oder ein Prosa-Verweis, der über zwei mit `+` verbundene Literale
+// laeuft, bleibt unter dem Wächter (GRENZE oben beim Test). Die emittierte
+// Spiegel-Datei ist von der Trennung nicht berührt: die Prosa-Kennung je Form
+// löst der emitted-Wächter je eigener Liste (die Spiegel-Fassung trägt die
+// Verweise je Text, nicht je Meldung).
 func traegerAusnahmen() map[string][]string {
-	return map[string][]string{}
+	return map[string][]string{
+		"internal/emit/templates.go": {`"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md"`},
+	}
 }
 
 // TestTraegerMeldungenTragenKeineKennung haelt, dass der Traeger in keiner Meldung eine
