@@ -275,7 +275,7 @@ der Fall (fail-closed,
 und das liest er je Fall aus demselben Satzerzeuger — der Satz eines Falls, dessen Anlage bricht
 oder einen Modus ohne baum-abgeleiteten Schlüssel trägt (`narrow_sensor`, `smoke`), fährt ebenso.
 Brach die Lesung selbst (der Satzerzeuger führt am Ort nicht), fahren **alle** genannten Fälle,
-laut: `mutate: Deckungs-Lesung brach — alle genannten Faelle fahren (fail-closed, MR-017).` —
+laut: `mutate: Deckungs-Lesung brach — alle genannten Faelle fahren (fail-closed, …)` —
 fail-closed je
 [`MR-017`](../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed).
 Die
