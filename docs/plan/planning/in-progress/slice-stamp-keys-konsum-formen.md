@@ -109,12 +109,12 @@ und ihren Wächter-Fall; je Fall ein Teillauf-Rot-Zug
 
 ## 2. Definition of Done
 
-- [ ] **LP1** — Konsum-Lesung in `harness/tools/mutate.sh`: Skip-Zweige je
+- [x] **LP1** — Konsum-Lesung in `harness/tools/mutate.sh`: Skip-Zweige je
       dreiköpfiger Formen-Klasse der zweispacigen Ausgabe (Zeit-Tabelle ·
       `  Betroffen: `-Fortsetzung · `  Der Vorabzug `-Fortsetzung); der
       zweispacige Rest bleibt laut — Beleg: Commit `43091a11`, Wächter-Fälle
       je LP2.
-- [ ] **LP2** — drei Fall-Anlagen nach
+- [x] **LP2** — drei Fall-Anlagen nach
       [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)
       — `test/mutations/880-stamp-keys-zeit-tabelle-skippt.sh`,
       `test/mutations/881-stamp-keys-betroffen-fortsetzung-skippt.sh`,
@@ -124,24 +124,24 @@ und ihren Wächter-Fall; je Fall ein Teillauf-Rot-Zug
       Festlegung 3; Belege: 3 ok, 0 Befunde — 880: 10,91 s, 881: 10,66 s,
       882: 10,76 s, Fall-Bestand 868); je Fall ein Wächter-Fall in
       `test/mutate-keys.bats` (32 Tests grün).
-- [ ] **LP3** — Doku je Grenze in
+- [x] **LP3** — Doku je Grenze in
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       §stamp-keys-Konsum: die drei zweispacigen Formen benannt samt Fall-Anlagen,
       die Grenze (zweispaciger Rest laut) benannt — und der hängende
       `**Der Lauf.**`-Lead-in geräumt (Naht-Review LOW).
-- [ ] `make gates` grün (je-Check-Keys committet,
+- [x] `make gates` grün (je-Check-Keys committet,
       [`ADR-0111`](../../adr/0111-ci-stempel-eingecheckt-committed-je-check-keys.md);
       Beleg: `980aa436` — 868/868 `mutate-greift`, 0 Befunde; comment-claims
       0 Befunde; Stempel `980aa436`).
-- [ ] Review durchgeführt — Naht-Report über dem Union-Baum liegt vor; der
+- [x] Review durchgeführt — Naht-Report über dem Union-Baum liegt vor; der
       Rollenwechsel nach Schritt 8 des Minimal Agent Workflow (`AGENTS.md` §6),
       kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag (§Planner-Fehlstand).
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag (§Planner-Fehlstand).
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder
       „keine Beobachtung angefallen" in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
       Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von
       der nächsten Welle-Closure.
 
@@ -210,16 +210,76 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
 
 ## 7. Closure-Notiz
 
-*(Platzhalter — die Closure füllt diese Sektion vor dem `git mv` nach
-`done/`, hier steht sie leer.)*
-
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <…>
-- **Beobachtungs-Register (`../observations/`):** <…>
-- **Folge-Slices:** <…>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <Anker · Folge-Slice · Register, Ergebnis>
+- **Was hat funktioniert:** die Konsum-Erweiterung am echten Eingabe-Format:
+  jede der drei zweispacigen Formen-Klassen ist je realer printf-Fassung
+  verankert (LP1, Lesung `harness/tools/mutate.sh:1464–1506`), trägt je eine
+  Fall-Anlage nach `MR-071` und je einen Wächter-Fall mit frischem
+  Teillauf-Rot-Zug am benannten Wächter (LP2 — je Anlage 31 ok / 1 not ok,
+  Fall-Bestand 868, `mutate-greift` 868/868 frisch), und die Grenze steht
+  samt geräumtem `**Der Lauf.**`-Lead-in im Sensor (LP3). Der echte
+  Host-Vollauf-Log ist je `--stamp-keys` konsumierbar; der zweispacige Rest
+  bricht laut, nie still.
+- **Was ging anders als geplant:** F-1 des Reviews — §8 las den
+  Register-Stand mit „1×“, der gemergte Stand trug 2 Belege; Plan-Korrektur
+  `0f19d6ec` je gemergtem Stand. F-4 (INFO) — der Plan steht der
+  Implementation nach; die State-Machine-Verletzung ist im Kopf-Nachtrag
+  benannt und wird hier als **zweiter Beleg** der Klasse „Plan steht der
+  Implementation nach“ ins Register geschrieben (siehe unten), nicht still
+  in dieser Notiz begraben.
+- **Steering-Loop-Eintrag:** der 3×-Vorgang
+  `BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter` trägt je gemergtem
+  Stand 2 Belege (`evidence/slice-mutate-rot-stempel-v1.md`,
+  `evidence/slice-stamp-keys-parser-nachzug.md`) und hier den dritten
+  (`evidence/slice-stamp-keys-konsum-formen.md`) — die Schwellenlage ist
+  erreicht. Urteil: **Folge-Slice statt Verkörperung in dieser Closure** —
+  der fehlende Gegenstand ist ein neuer Sensor (Code-Zug am Treiber), und
+  ein reiner Closure-Lauf trägt keinen Produktionscode-Zug; die Verkörperung
+  trägt das Folge-Slice bei seiner eigenen Closure. Das Pflichtfeld `liegt
+  in` entfällt ersatzlos — der Eintrag ist gezählt und geplant, nicht
+  verkörpert; das Register trägt den Ausgang (`Stand: geplant` je Kennung).
+- **Beobachtungs-Register (`../observations/`):**
+  `BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter/` —
+  `evidence/slice-stamp-keys-konsum-formen.md` ergänzt, Zähler steht damit
+  bei 3×; `state.md` trägt den Ausgang `geplant` je
+  `slice-rot-stempel-satz-aktualitaet-waechter`.
+  `BEO-TOOLS/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie/` — neu
+  angelegt, zwei Belege (`evidence/slice-stamp-keys-parser-nachzug.md`
+  nachgetragen je Vorgänger-Closure `fc96f0c0`,
+  `evidence/slice-stamp-keys-konsum-formen.md` frisch — `mutate-auswahl`
+  leer, Exit 0 über der Claim-Range); Zähler 2×, `Stand: offen`.
+  `BEO-TOOLS/stamp-keys-laut-grenze-ohne-eingerueckten-gegenfall/` — neu
+  angelegt (Review F-2/F-3), Beleg
+  `evidence/slice-stamp-keys-konsum-formen.md` (Ziffern-Klasse skippt still,
+  Exit 0 gemessen); Zähler 1×, `Stand: offen`.
+  `BEO-ALL/plan-steht-der-implementation-nach/` — neu angelegt, zwei Belege
+  (`evidence/slice-stamp-keys-parser-nachzug.md` nachgetragen,
+  `evidence/slice-stamp-keys-konsum-formen.md` frisch); Zähler 2×,
+  `Stand: offen` — bei einem dritten Beleg Lücke mit eigenem Folge-Slice.
+- **Folge-Slices:** `slice-rot-stempel-satz-aktualitaet-waechter` (Der
+  committete Rot-Stempel-Satz trägt einen eigenen Wächter) — Datei liegt in
+  `open/`, Kennungs-Form je `MR-057`.
+- **Risiken aus §6:** (1) zweispaciger Rest unenumeriert — **weiter offen:**
+  die laut-Grenze ist je eingerückter Klasse ungebunden und die
+  Ziffern-Klasse skippt still (gemessen); der Beleg steht im Register
+  (`BEO-TOOLS/stamp-keys-laut-grenze-ohne-eingerueckten-gegenfall`), die
+  benannte Grenze im Sensor bleibt die getragene Richtung. (2) Fall-Anlagen
+  ohne Claim-Nähe — **weiter offen:** `mutate-auswahl` liest die drei
+  Anlagen über der Claim-Range nicht (leeres `faelle`, Exit 0 gemessen);
+  der Beleg steht im Register
+  (`BEO-TOOLS/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`),
+  Zähler 2×; der Rot-Beleg trägt über die frisch gefahrenen
+  Einzellauf-Züge. (3) Carrier-Umgebung je frischem Arbeitsbaum —
+  **weiter offen:** der erste rot-Zug brach je Umgebungs-Befund
+  (`dcheck-fetch`/`acheck-fetch` gelegt); die Umgebungs-Zusage trägt
+  `MR-098`, kein Deckungsloch dieses Slices.
+- **Drei Paarungen:** Anker — kein `liegt in`-Feld in dieser Closure, die
+  Anker-Paarung löst nicht aus; die Verkörperung ist Ausgang des
+  Folge-Slices. Folge-Slice —
+  `slice-rot-stempel-satz-aktualitaet-waechter` angelegt und nimmt die
+  Klasse an (sein §1 nennt den Gegenstand, sein §8 sichtet denselben
+  Register-Eintrag mit 3×). Register — vier Einträge gelesen und je Beleg
+  fortgeschrieben wie oben; der `register-ausgang`-Stand des 3×-Eintrags
+  steht auf `geplant`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
