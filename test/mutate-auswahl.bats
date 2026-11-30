@@ -282,6 +282,81 @@ fall() {
   [ "$(cat "$FAKE_PUSH_LOG")" = "push origin HEAD:refs/heads/mutate/slice-x-0123abcd" ]
 }
 
+# --- KLASSEN-FORM (seit slice-mutations-auswahl-verify-klasse) ------------------------------
+# Die Klassen-Auswahl liest die `# verify:`-Zeile je Anlage, diff-unabhaengig; die bekannten
+# Stufen teilt der Treiber (failure_form), eine Liste haelt sie hier nicht. Je Form einer
+# Wache, der ohne die Form gruen bliebe: die Happy-Menge gegen der leeren Diff, die zwei
+# fail-closed-Abbruch-Stufen, der Durchgriff am Klassen-Ref und die schlichte Kennung im
+# Ergebnis-Header. Gemessen ist das Skript ueber der Fixture, nicht ein Nachbau des Treibers.
+#
+# Ohne KLASSE bleibt die Diff-Form voreingestellt — siehe oben.
+
+@test "klasse: KLASSE waehlt die Stufe des Bestands diff-unabhaengig" {
+  fall 01-a src/a.sh full-smoke
+  fall 02-b src/b.sh test-bats
+  : >"$FAKE_DIFF"
+  run env KLASSE=full-smoke bash "$TOOL" urteil slice-x
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "mutate-auswahl: 1 Fall/Faelle je KLASSE='full-smoke' (Schwelle 8 lokal)" ]
+  [ "${lines[1]}" = "  01-a" ]
+  [[ "${lines[2]}" == *"MUTATE_CASES='01-a'"* ]]
+  run bash "$TOOL" urteil slice-x
+  [ "$status" -eq 0 ]
+  [[ "${lines[0]}" == *"0 Fall/Faelle ueber c1a1m..HEAD"* ]]
+  [[ "$output" == *"kein Fall beruehrt"* ]]
+}
+
+@test "klasse: ein unbekannter Klassen-Wert bricht laut ab" {
+  fall 01-a src/a.sh full-smoke
+  run env KLASSE=voll-smoke bash "$TOOL" urteil slice-x
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"ABBRUCH — KLASSE='voll-smoke' ist keine bekannte"* ]]
+}
+
+@test "klasse: eine leere Ergebnis-Menge bricht ab, sie faehrt nicht vakuum-gruen" {
+  fall 01-a src/a.sh test-bats
+  run env KLASSE=ci-lint bash "$TOOL" urteil slice-x
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"leere Ergebnis-Menge"* ]]
+}
+
+@test "klasse: der Klassen-Ref reist an lauf und shard und faehrt denselben Satz" {
+  fall 01-a src/a.sh full-smoke
+  fall 02-b src/a.sh full-smoke
+  fall 03-c src/a.sh test-bats
+  : >"$FAKE_DIFF"
+  run bash "$TOOL" lauf mutate/slice-x--klasse-full-smoke-0123abcd
+  [ "$status" -eq 0 ]
+  [ "${lines[0]}" = "kennung=slice-x--klasse-full-smoke" ]
+  [[ "$output" == *"laufen=true"* ]]
+  run bash "$TOOL" faelle slice-x--klasse-full-smoke
+  [ "$status" -eq 0 ]
+  klassensatz="$(printf '%s\n' "$output" | LC_ALL=C sort)"
+  [ "$klassensatz" = $'01-a\n02-b' ]
+  s0="$(bash "$TOOL" shard slice-x--klasse-full-smoke 2 0)"
+  s1="$(bash "$TOOL" shard slice-x--klasse-full-smoke 2 1)"
+  verein="$(printf '%s\n%s\n' "$s0" "$s1" | tr ' ' '\n' | sed '/^$/d' | LC_ALL=C sort)"
+  [ "$verein" = "$klassensatz" ]
+}
+
+@test "klasse: zweifache Bestimmung — KLASSE und Adressen-Klasse brechen ab" {
+  fall 01-a src/a.sh full-smoke
+  run env KLASSE=ci-lint bash "$TOOL" urteil slice-x--klasse-full-smoke
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"zweifache Bestimmung"* ]]
+}
+
+@test "klasse: der Ergebnis-Schritt loest die Adresse und nennt die schlichte Kennung" {
+  kopie
+  fall 01-a src/a.sh full-smoke
+  beleg "$BATS_TEST_TMPDIR/s" 0 0 "01-a"
+  run bash "$KOPIE/harness/tools/mutate-auswahl.sh" ergebnis mutate/slice-x--klasse-full-smoke-0123abcd 1 "$BATS_TEST_TMPDIR/s"
+  [ "$status" -eq 0 ]
+  [ "$(head -1 "$BATS_TEST_TMPDIR/repo/mutate-ergebnis.txt")" = "mutate-ergebnis: slice-x" ]
+  [[ "$output" == *"Urteil: gruen"* ]]
+  [ "$(cat "$FAKE_PUSH_LOG")" = "push origin HEAD:refs/heads/mutate/slice-x--klasse-full-smoke-0123abcd" ]
+}
+
 # Der Warte-Schritt steht im Job `plan` als eigener Schritt hinter `lauf`, und `shard` haengt
 # an `plan` (needs): so beginnt kein Gruen-Vorlauf eines Shards vor dem Ende des Schritts.
 # Gehalten ist die Verdrahtung ueber der Workflow-Datei als Text, nicht die Wirkung gegen ein

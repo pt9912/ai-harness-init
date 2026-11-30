@@ -464,6 +464,39 @@ Die `concurrency`-Gruppe ist der Ref: Läufe zu verschiedenen Commits desselben 
 einander nicht ab.
 `ci.yml` läuft auf `mutate/**` nicht.
 
+**Die Klassen-Auswahl (`KLASSE=`) — die Menge ohne Diff-Anker**
+(seit slice-mutations-auswahl-verify-klasse). Neben der Diff-Auswahl trägt das
+Werkzeug je benannter `# verify:`-Stufe eine Klassen-Form: `KLASSE=<stufe>` in der
+Umgebung wählt von `make mutate-auswahl SLICE=<kennung>` **alle Anlagen** unter
+`test/mutations/`, deren `# verify:`-Zeile die Stufe trägt — diff-unabhängig, der
+Claim-Commit bleibt unberührt. Bekannt ist eine Stufe nur, wenn der Treiber sie
+kennt: `failure_form` in `harness/tools/mutate.sh` führt je Stufe ihr
+Fehlschlag-Muster, und die Klassen-Form hält **keine zweite Stufenliste** — ein
+unbekannter Wert und eine **leere** Ergebnis-Menge brechen den Lauf laut ab
+(fail-closed, Exit 2,
+[`MR-017`](../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)),
+kein „kein Lauf nötig" über einer leeren Klasse und kein vakuum-`gruen`
+Ergebnis-File über ihr. Über der Schwelle trägt der Push-Ref die Stufe:
+`mutate/<kennung>--klasse-<stufe>-<sha8>` — die `mutate-branch`-Schritte (`lauf`,
+`shard`, `ergebnis`) lösen den Klassen-Anteil der Adresse auf
+(`adresse_lesen` in `harness/tools/mutate-auswahl.sh`) und der CI-Branch fährt
+denselben Fall-Satz, den die lokale Urteils-Form nennt; das Ergebnis-File nennt
+die schlichte Kennung, kein `--klasse`-Anhang — das Header-Feld wird vom
+Fall-Urteil-Konsum gelesen, nicht der Ref.
+
+**Grenze gegenüber dem Diff-Anker.** Die Diff-Form bleibt voreingestellt
+(ohne `KLASSE=`) und bleibt die Anspruchs-Form des
+[`MR-090`](../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md):
+am diff-getriebenen Pfad hält der Anker den Fall an dem Commit, der die
+`# files:`-Menge tatsächlich bewegte. Die Klassen-Form hat **keinen
+Anspruchs-Anker** über der Menge — sie wählt Fälle nach der Stufe, ohne dass der
+Claim sie geändert hat, und Fälle ohne Anspruch-Nähe fahren je Lauf der Klasse.
+Sie ist darum nur im Anspruchs-Kontext zu nennen (ein Slice, dessen Gegenstand
+die Klasse ist), und die Fall-Records je Fall bleiben der Beleg der gelaufenen
+Läufe ([`ADR-0107`](../../docs/plan/adr/0107-die-mutations-record-granularitaet-ist-je-fall.md)).
+
+**Der Lauf.**
+
 **Ergebnisform.** `mutate-ergebnis.txt` an der Branch-Wurzel: Kennung, geprüfter Commit, Basis,
 je Shard Exit, Sekunden und Fälle, je Fall `ok` oder `BEFUND` mit Shard, je Fall der Fallmenge des
 Slice ohne Beleg `FEHLT`, je gelaufener Fall außerhalb von ihr `UNERWARTET`, Fallmenge, Wanduhr
