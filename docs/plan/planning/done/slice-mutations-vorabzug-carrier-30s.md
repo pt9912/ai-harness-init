@@ -189,8 +189,18 @@ F-1 und F-3 im Commit dieser Closure).
   entfallen (Grund je §6) · Probe-Zeiten entfallen (gemessen 2–4 ms je
   Binary) · Umgebungs-Ausfall-Kante entfallen mit Register-Beleg (Zähler 4).
 - **Drei Paarungen:** (kein Wellen-Betrieb — Anker · Folge-Slice ·
-  Register) *(gefahren in einem Commit nach dem `git mv`; Ergebnis steht
-  dort.)*
+  Register) **geprüft am 2026-11-30, nach dem `git mv`** — Anker:
+  `harness/tools/mutate.sh` existiert ab Repo-Wurzel und trägt den Anker
+  `seit slice-mutations-vorabzug-carrier-30s` (grep: 1 Treffer) ·
+  Folge-Slice: die Geschwister, die §1 nennt
+  (`slice-mutations-einlad-je-fall`,
+  `slice-mutations-shard-last-balancing`), existieren je als Datei unter
+  `next/` · Register: die zwei genannten Einträge tragen je ein nicht
+  leeres `evidence/` (4 und 1 Beleg) — zweite Hälfte über das ganze
+  Register: 2 Verzeichnisse ohne Beleg (`evidence/*.md` leer), namentlich
+  `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab` und
+  `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei`; nicht als
+  getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
