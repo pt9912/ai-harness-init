@@ -227,6 +227,17 @@ fi
 # wie actionlint unten.
 
 # java: apt-Zug mit dem sudo_aufruf-Formzug oben (GRENZE JVM im Skriptkopf).
+# JAVA_HOME traegt die Daemon-JVM des Gradle-Zugs, nicht den PATH: der gradle-Launcher
+# waehlt $JAVA_HOME/bin/java und liest den PATH-Vor-Zug nur, wenn JAVA_HOME fehlt. Der
+# Runner-Vorbestand trägt JAVA_HOME auf einer JVM unter der Fassungs-Schwelle, wahrend
+# der PATH nach diesem Skript das Mindestform-Werkzeug vorn traegt — die checkstyle-Gates
+# der Sprach-Fragmente brauchen die Daemon-JVM, darum hebt der Zug unten JAVA_HOME auf
+# das Werkzeug des PATH-Vor-Zugs (fail-closed dort). Der Nachbau-Konsum am Host traegt
+# den Stale-Fall ueber die JVM_SOLL-Variable-Form (der Host hat keine JVM unterhalb der
+# Mindestform); die Schwelle des Nachbaus liest sie aus der Umgebung, der Pin unten
+# bleibt 21. MELDUNG hier, Abbruch unten: ein Runner mit stale JAVA_HOME wird unten
+# gehoben, nicht oben abgebrochen.
+JVM_SOLL_PRUEF="${JVM_SOLL:-21}"
 JVM_SOLL=21
 jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
 jvm_ist_major="${jvm_ist%%.*}"
@@ -262,6 +273,27 @@ else
 		exit 2
 	fi
 	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "openjdk-${JVM_SOLL}-jdk-headless, $jvm21_bin am PATH vorn — OK"
+fi
+
+# JAVA_HOME auf das Mindestform-Werkzeug des PATH-Vor-Zugs (beide java-Zweige oben):
+# der Gradle-Launcher waehlt die Daemon-JVM ueber $JAVA_HOME/bin/java und liest den
+# PATH-Vor-Zug nur, wenn JAVA_HOME fehlt — der checkstyle-Zug der Sprach-Fragmente
+# bricht unter der Mindestform, wenn die Daemon-JVM die Schwelle verfehlt. GITHUB_ENV
+# reist die Variable an die Folgerschritte des Jobs (Formzug des $GITHUB_PATH-Zugs);
+# PLAN stellt fest und schreibt nichts. Fail-closed: das gehobene JAVA_HOME traegt die
+# Mindestform (die Schwelle des Nachbaus liest JVM_SOLL_PRUEF aus der Umgebung).
+if [ -z "$PLAN_MODE" ] && command -v java >/dev/null 2>&1; then
+	JAVA_HOME="$(cd "$(dirname "$(readlink -f "$(command -v java)")")/.." && pwd)"
+	JAVA_HOME_IST="$("$JAVA_HOME/bin/java" -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	if [ -z "$JAVA_HOME_IST" ] || [ "${JAVA_HOME_IST%%.*}" -lt "$JVM_SOLL_PRUEF" ]; then
+		echo "ci-runner-setup: JAVA_HOME=$JAVA_HOME traegt keine JVM der Mindestform $JVM_SOLL_PRUEF (Ist: ${JAVA_HOME_IST:-fehlt}) — der Gradle-Launcher waehlt die Daemon-JVM ueber JAVA_HOME, nicht ueber den PATH" >&2
+		exit 2
+	fi
+	export JAVA_HOME
+	if [ -n "${GITHUB_ENV:-}" ]; then
+		printf 'JAVA_HOME=%s\n' "$JAVA_HOME" >> "$GITHUB_ENV"
+	fi
+	meldung java "$JVM_SOLL (Mindestform)" "$JAVA_HOME_IST" "JAVA_HOME=$JAVA_HOME reist an die Daemon-JVM des Gradle-Zugs — OK"
 fi
 
 # gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.
