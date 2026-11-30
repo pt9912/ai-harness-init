@@ -1456,6 +1456,133 @@ vollauf() {
   rm -rf "$TL_ROOT"
 }
 
+# --- SKIP-Lesung (ADR-0116 Festlegung 4, geteilte Konsum-Lesung) --------------
+#
+# skip_fixture baut auf teillauf_fake auf und legt die Lesung-Werkzeuge samt
+# Makefile-Stelle: skip_fahrende loest den Satzerzeuger am Wurzel-Pfad des
+# Treibers (TL_FAKE) — ohne ihn liest die Lesung fail-closed als „faehrt“
+# (eigener Waechter unten). Die Schluessel- und Stempel-Ablage liest derselbe
+# Satzerzeuger, kein zweiter Massstab. Fall-Anlagen der fuenf Skip-Formen:
+# test/mutations/885…889 · MR-071/090.
+skip_fixture() {
+  teillauf_fake
+  cp "$REPO/harness/tools/mutate-keys.sh" "$REPO/harness/tools/gates-keys.sh" \
+    "$REPO/harness/tools/full-smoke-skip.sh" \
+    "$REPO/harness/tools/full-smoke-varianten.sh" "$TL_FAKE/harness/tools/"
+  printf 'record-gates: test ci-lint shell-lint\n' >"$TL_FAKE/Makefile"
+}
+
+# skip_checkkey <klasse> — die Frisch-Rechnung des je-Check-Keys und ihre Ablage
+# (dieselbe Lesung wie der Konsum).
+skip_checkkey() {
+  local frisch
+  frisch="$(bash "$TL_FAKE/harness/tools/gates-keys.sh" --wurzel "$TL_FAKE" key "$1")"
+  printf '%s\n' "$frisch" >"$TL_FAKE/.harness/state/gates-passed-$1.key"
+}
+
+# skip_stempel <stamm> — ein formaler je-Fall-Rot-Stempel ueber der Menge des Falls.
+skip_stempel() {
+  local frisch
+  frisch="$(bash "$TL_FAKE/harness/tools/mutate-keys.sh" --wurzel "$TL_FAKE" hash "$1")"
+  printf 'fall %s\nwaechter test\npruefgegenstand %s\n' "$1" "$frisch" \
+    >"$TL_FAKE/.harness/state/mutate-rot-$1.key"
+}
+
+@test "driver: SKIP-Lesung — ein gedeckter Fall skippt, der ungedeckte faehrt" {
+  skip_fixture
+  skip_checkkey test
+  skip_stempel 01-ok
+  teillauf '01-ok 02-befund'
+  [ "$status" -eq 1 ]
+  grep -qF 'mutate: SKIP 1 von 2' <<<"$output"
+  grep -qF 'Die geskippeten Faelle misst dieser Lauf NICHT' <<<"$output"
+  if grep -qE '^mutate: ok +01-ok ' <<<"$output"; then
+    echo "01-ok lief, obwohl sein Stempel und der je-Check-Key der Klasse decken" >&3
+    return 1
+  fi
+  grep -qE 'BEFUND +02-befund' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — ein Stempel ohne gedeckten je-Check-Key faehrt" {
+  skip_fixture
+  skip_stempel 01-ok
+  teillauf '01-ok'
+  [ "$status" -eq 0 ]
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  [ "$(grep -cF 'mutate: SKIP' <<<"$output")" -eq 0 ]
+  # die Klasse-Bindung steht, aber der Pruefgegenstand des Stempels driftet
+  skip_checkkey test
+  local frisch alt
+  frisch="$(bash "$TL_FAKE/harness/tools/mutate-keys.sh" --wurzel "$TL_FAKE" hash 01-ok)"
+  alt="${frisch:0:40}000000000000000000000000"
+  printf 'fall 01-ok\nwaechter test\npruefgegenstand %s\n' "$alt" \
+    >"$TL_FAKE/.harness/state/mutate-rot-01-ok.key"
+  teillauf '01-ok'
+  [ "$status" -eq 0 ]
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — ein fehlender Stempel faehrt" {
+  skip_fixture
+  skip_checkkey test
+  teillauf '01-ok 02-befund'
+  [ "$status" -eq 1 ]
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  grep -qE 'BEFUND +02-befund' <<<"$output"
+  [ "$(grep -cF 'mutate: SKIP' <<<"$output")" -eq 0 ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: MUTATE_FORCE=1 re-faerbt alles — der deckende Fall faehrt" {
+  skip_fixture
+  skip_checkkey test
+  skip_stempel 01-ok
+  run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" \
+    MUTATE_FORCE=1 MUTATE_CASES='01-ok' \
+    bash "$TL_FAKE/harness/tools/mutate.sh"
+  [ "$status" -eq 0 ]
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  [ "$(grep -cF 'mutate: SKIP' <<<"$output")" -eq 0 ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — ein leerer Stempel-Bestand liest allesfaehrend, kein Fehler" {
+  skip_fixture
+  teillauf '01-ok 02-befund'
+  [ "$status" -eq 1 ]
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  grep -qE 'BEFUND +02-befund' <<<"$output"
+  [ "$(grep -cF 'mutate: SKIP' <<<"$output")" -eq 0 ]
+  [ "$(grep -cF 'Deckungs-Lesung brach' <<<"$output")" -eq 0 ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — decken alle genannten Faelle, endet der Lauf ohne Fall-Lauf" {
+  skip_fixture
+  skip_checkkey test
+  skip_stempel 01-ok
+  teillauf '01-ok'
+  [ "$status" -eq 0 ]
+  grep -qF 'alle genannten Faelle decken; kein Fall-Lauf.' <<<"$output"
+  grep -qF 'mutate: MUTATE_FORCE=1 re-faerbt alles' <<<"$output"
+  grep -qF 'Die geskippeten Faelle misst dieser Lauf NICHT' <<<"$output"
+  # Der Carrier-Schlüssel liest (tar auf dem Vorabzug) vor dem Ausgang; eine
+  # Isolationskopie (mktemp je Kopie) entsteht trotzdem nicht.
+  [ "$(grep -c '^mktemp ' "$TL_ROOT/probe.log")" -eq 0 ]
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — bricht die Lesung, fahren alle genannten Faelle laut" {
+  teillauf_fake
+  teillauf '01-ok'
+  [ "$status" -eq 0 ]
+  grep -qF 'Deckungs-Lesung brach — alle genannten Faelle fahren' <<<"$output"
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
 @test "driver: ein Teillauf schreibt den Beleg-Slot nie" {
   teillauf_fake
   [ ! -e "$TL_FAKE/.harness/state/mutate-passed.key" ]

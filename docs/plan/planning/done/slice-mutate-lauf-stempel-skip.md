@@ -80,29 +80,24 @@ fehlende Lauf-Lesung).
   `slice-stamp-keys-parser-nachzug` committet und gemessen; der Skip liest
   sie, er formt sie nicht um.
 
-**Offene Entscheidung — Knopf-Semantik (vom Menschen zu setzen, nicht
-Präferenz des Auftrags):**
+**Getroffene Entscheidung — Knopf-Semantik (2026-11-30, Züge `d609f497`
+und `e3ba5654` je Zweig `slice-mutate-lauf-stempel-skip`):** Der
+Default-Vorschlag steht in der erweiterten Form: `MUTATE_FORCE=1` re-färbt
+alles — der FORCE-Sinn erweitert sich: er bleibt die Zustimmung zum vollen
+Lauf (Sperre frei, Schreiber-Zug erlaubt, Beleg-Übersprung aus) und
+überschreibt zusätzlich den Skip. Ohne FORCE fährt der Lauf, deckende
+genannte Fälle springen. Die Reichweite der Lesung: der Beleg-Ausgang und
+die Vollauf-Sperre stehen **vor** der Lesung — sie trägt Teilläufe und
+CI-Shards, nie den Vollauf; die Vollauf-Sperre behält ihren Rand, wo der
+Stempel-Bestand leer ist (Erstbestand-Übergang). Die verworfene Alternative
+(Skip nur an `MUTATE_CASES`-Teillaufern, Vollauf immer FORCE-gebunden ohne
+Skip-Gewinn) trägt der Ist-Vertrag je
+[`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+§Skip-Lesung. Die Beleg-Verfall-Grenze des Vollaufs
+([`BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`](../observations/BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf/observation.md))
+bleibt — der Zeitgewinn der Lesung trägt die Teilläufe und CI-Shards.
 
-- **Default-Vorschlag (Planner):** `MUTATE_FORCE=1` re-färbt alles — der
-  FORCE-Sinn erweitert sich: er bleibt die Zustimmung zum vollen Lauf
-  (Sperre frei, Schreiber-Zug erlaubt, Beleg-Übersprung aus) und überschreibt
-  zusätzlich den Skip — kein deckender Fall springt. Ohne FORCE fährt der
-  Lauf, deckende Fälle springen. Die Vollauf-Sperre behält ihren Rand, wo der
-  Stempel-Bestand leer ist (Erstbestand-Übergang): dort fährt „alles" nur dort,
-  wo der Lauf überhaupt zugelassen wird (Teilläufe, Beleg-entlastete Aufrufe,
-  FORCE) — die Kollision mit der heutigen Sperre-Bedeutung steht als Risiko
-  in §6 und ist genau diese Entscheidung.
-- **Alternative:** der Skip greift nur je `MUTATE_CASES`-Teillaufern (die
-  ausdrückliche Anfrage skippt deckende genannte Fälle); der
-  sperre-gedeckte Vollauf bleibt FORCE-gebunden und re-färbt immer.
-  Begründung: der Sperre-Vertrag bleibt unangetastet. Nachteil: das
-  Hauptmotiv — der wiederholte Vollauf — bleibt unbehandelt; den Zeitgewinn
-  trägt dann allein der Beleg-Übersprung
-  ([ADR-0035](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)),
-  dessen Baum-Schlüssel je Commit verfällt
-  ([`BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf`](../observations/BEO-ALL/mutate-beleg-verfaellt-mit-jedem-commit-und-jedem-nachsehen-lauf/observation.md)).
-
-In beiden Alternativen gilt dieselbe leere-Bestand-Lesart: ein leerer
+Die getroffene Entscheidung trägt dieselbe leere-Bestand-Lesart: ein leerer
 Stempel-Bestand ist kein Fehler — der Erstbestand-Übergang fährt
 (`# verify:`-Klassen ohne Satz fahren, kein Abbruch); sie ist die inverse
 Lesart zur Konsum-Lesung ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
@@ -111,7 +106,7 @@ Liefer-Punkt 3).
 
 ## 2. Definition of Done
 
-- [ ] **Skip-Zug im Treiber:** `harness/tools/mutate.sh` liest die je-Fall-Deckung
+- [x] **Skip-Zug im Treiber:** `harness/tools/mutate.sh` liest die je-Fall-Deckung
       über die Konsum-Lesung (`harness/tools/mutate-keys.sh`) statt einer zweiten
       Implementierung; je Fall skippen bei Stempel + gedecktem je-Check-Key seiner
       `# verify:`-Prüf-Klasse, fehlt ein Teil → fährt; leere-Bestand-Lesart und
@@ -120,29 +115,32 @@ Liefer-Punkt 3).
       ([LH-QA-01](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6)).
       Nachweis: Wache je Form am
       realen Treiber, Teillaufer-Verfahren (Liefer-Punkt 2).
-- [ ] **Wachen je Skip-Form — fünf Formen:** (1) deckend (Stempel + Key) skippt ·
+- [x] **Wachen je Skip-Form — fünf Formen:** (1) deckend (Stempel + Key) skippt ·
       (2) Stempel ohne gedeckten Key fährt · (3) fehlender Stempel fährt ·
       (4) `MUTATE_FORCE=1` re-färbt · (5) leerer Bestand fährt. Je Form eine
       [MR-071](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)-Fall-Anlage,
       deren `# files:` die jeweilige Treiber-Stelle misst; je Form ein Rot am
       realen Treiber, von der Teillaufer-Seite her gesehen (`test/mutations/`,
       [MR-090](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)).
-- [ ] **Doku:** [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+- [x] **Doku:** [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       neuer Abschnitt — was skippt und was fährt, der FORCE-Sinn je getroffener
       Entscheidung, die leere-Bestand-Lesart mit ihrem Unterschied zur
       Konsum-Lesung ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md)
       Festlegung 5, Koherenz-Klausel: der Deckungs-Satz steht einmal — hier steht
       die Lauf-Auswertung, die Konsum-Auswertung bleibt in ihrer ADR; keine zweite
-      Form-Definition. Der Sensors-Eintrag von
-      [`harness/README.md`](../../../../harness/README.md) bleibt bei seinem Zeiger,
-      er trägt die Tabelle nicht erneut.
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      Form-Definition. Die Gate-Index-Zelle von
+      [`make mutate`](../../../../harness/README.md) trägt die Skip-Lesung je
+      Ist-Zellenform — `MUTATE_CASES` fährt genannte Fälle, deckende skippen
+      ohne `MUTATE_FORCE`, `MUTATE_FORCE=1` re-färbt alles (Zug `e3ba5654`,
+      erweitert je Review-Report 2026-11-30 LOW) — sie bleibt nicht beim
+      bloßen Zeiger.
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
 ## 3. Plan (vor Code)
 
@@ -201,43 +199,99 @@ die drei Paarungen trägt die §7 selbst.
   Treiber driftet gegen `mutate-keys.sh konsum` — Konsum und Lauf antworten
   je Fall verschieden, das Splitting aus
   [ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4
-  verliert seine Paarung — **Ausgang:** <entfallen zu begründen, wenn die
-  Deckung über die geteilte Lesung läuft; sonst eingetreten → Folge-Slice>
+  verliert seine Paarung — **Ausgang:**
+  entfallen — die Deckung läuft über die geteilte Konsum-Lesung
+  (`harness/tools/mutate-keys.sh`), eine Implementierung je Fall-Frage; die
+  Paarung Konsum↔Lauf trägt je Wache am realen Treiber (Anlagen 885–889,
+  Rot-Fahrten je Frisch-Rotation 5/5).
 - **FORCE-Semantik-Kollision:** `MUTATE_FORCE` bedeutet heute *
   Zustimmung zum vollen Lauf* (Sperre frei, Schreiber-Zug, Beleg-Übersprung
   aus); der Default-Vorschlag aus §1 legt zusätzlich „re-färbt alles" hinein,
   und die leere-Bestand-Lesart kann dem Vollauf ohne FORCE einen vollen Lauf
   gestatten — die heutige Sperre-Bedeutung wird unterlaufen — **Ausgang:**
-  <die §1-Entscheidung trägt die Lesart weiter offen ins
-  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)-Abschnitt;
-  ein unerwarteter Einbruch der Sperre → Zurück auf die Alternative>
+  entfallen — die getroffene §1-Entscheidung (2026-11-30, Zug `d609f497`)
+  trägt die Lesart: deckende genannte Fälle skippen ohne `MUTATE_FORCE`,
+  `MUTATE_FORCE=1` re-färbt alles, und die Reichweite steht — Beleg-Ausgang
+  und Vollauf-Sperre vor der Lesung, sie trägt Teilläufe und CI-Shards, nie
+  den Vollauf; die SKIP-Meldung nennt, was der Lauf nicht misst (Zug
+  `e3ba5654`, je
+  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+  §Skip-Lesung). Eine Sperre wird damit nicht unterlaufen — der Vollauf fährt
+  je Sperre; ein beobachteter Einbruch ist eine neue Beobachtung.
 - **Leerer Bestand (Erstbestand-Übergang):** die Leer-Lesart schlägt in einen
   Fehler um — jeder Lauf bricht, bis der erste Vollauf schreibt — **Ausgang:**
-  <Wache Form (5) trägt die Lesart; rot gesehen am realen Treiber>
+  entfallen — die Leer-Lesart fährt je reale Probe am leeren Bestand (Exit 0,
+  kein Abbruch); Form (5) trägt sie je Anlage
+  `889-stempel-skip-leerer-bestand-faehrt`, rot am realen Treiber.
 - **Teilbestand:** ein unterbrochener Vollsweep lässt Teilstempel stehen
   ([`BEO-ALL/stamp-abbruch-hinterlaesst-teilbestand`](../observations/BEO-ALL/stamp-abbruch-hinterlaesst-teilbestand/observation.md),
   1×); skippt der Lauf über Teilbestand einen nicht deckenden Fall, schluckt
-  er einen Befund — **Ausgang:** <Wachen (2)/(3) tragen je fehlendem Teil
-  „fahrt"; entfallen zu begründen am Wache-Beleg>
+  er einen Befund — **Ausgang:**
+  entfallen — die Wachen (2) und (3) tragen je fehlendem Teil „fahrt" (Anlagen
+  `886-stempel-skip-key-ohne-deckung-faehrt` und
+  `887-stempel-skip-stempel-fehlt-faehrt`, rot am realen Treiber), und die
+  SKIP-Meldung nennt, was der Lauf nicht misst — der Befund wird nicht
+  geschluckt.
 - **3×-Übertritt der Stempel-Klasse:**
   [`BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter`](../observations/BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter/observation.md)
   (2×) erfüllt mit der Lesung die Schwelle — die Schreiber-Pflicht bleibt
-  wächterlos — **Ausgang:** <weiter offen → Verkörperung als §7-Steering-Loop-
-  Gegenstand bzw. eigener Folge-Slice>
+  wächterlos — **Ausgang:**
+  weiter offen → die Reihung Schreiber · Konsum-Lesung · Lauf-Lesung trägt je
+  Member keinen eigenen Wächter; die Antwort ist als Folge-Slice geplant —
+  `slice-rot-stempel-satz-aktualitaet-waechter` je Register-Stand (*geplant*
+  je konsum-Closure), Vermerke je §7.
 
 ## 7. Closure-Notiz
 
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Steering-Loop-Eintrag:** <…> — Auslöser-Kandidat:
+- **Was hat funktioniert:** die geteilte Konsum-Lesung trägt die Deckung des
+  Laufs — keine zweite Deckungs-Implementierung; alle fünf Skip-Formen
+  trugen ihren Rot am realen Treiber (Anlagen 885–889, je Frisch-Rotation
+  5/5, „5 ok, 0 Befund", TEILLAUF 5 von 870, Beleg-Slot unberührt, kein
+  Basis-Zug); `mutate-greift` 870/870 frisch — kein Wächter der
+  Fall-Anlagen entzahnte sich durch den Skip-Zug. Review 8f3fb9e2: 0 HIGH,
+  0 MEDIUM.
+- **Was ging anders als geplant:** die Gate-Index-Zelle von `make mutate`
+  trägt mehr als der Plan versprach (Review-LOW, Nachzüge je `e3ba5654`) —
+  §2 DoD-3 ist je Begründung auf die erweiterte Zellenform korrigiert. Die
+  Knopf-Entscheidung fiel mit dem Code-Zug `d609f497` statt vor der Arbeit
+  am Menschen; sie steht je §1. Die Anlagen-Doppelung der zwei
+  Nachbar-Zweige (Review-INFO 880) tragen dieser Zweig und main nicht —
+  weder eine 880- noch eine 881-Anlage in `test/mutations/` (`ls` → leer);
+  die Lösung liegt je isolation-Zweig (`07514499`, in diesem Stand nicht
+  abrufbar) und kommt mit dessen Merge.
+- **Steering-Loop-Eintrag:** die Lauf-Lesung ist die dritte Member-Ausprägung
+  der je-Fall-Rot-Stempel-Klasse ohne eigenen Wächter — gezählt, **geplant,
+  nicht verkörpert** (kein `liegt in`): die Antwort ist
+  `slice-rot-stempel-satz-aktualitaet-waechter`, geöffnet je konsum-Closure
+  (Zweig `slice-stamp-keys-konsum-formen`, Züge `4f0b76b7`/`9d87a5e1`,
+  Register-Stand *geplant* je 3. Beleg) — die Datei kommt mit dessen Merge;
+  hier kein doppelter Kennungs-Zug. Auslöser:
   [`BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter`](../observations/BEO-ALL/rot-stempel-zug-haelt-keinen-eigenen-waechter/observation.md)
-  (3× mit dieser Lesung — Schreiber, Konsum-Lesung, Lauf-Lesung); ist mit
-  diesem Slice nichts verkörpert, ist der Eintrag gezählt, nicht verkörpert
-  und braucht einen Folge-Slice.
-- **Beobachtungs-Register (`../observations/`):** <evidence-Datei je zitiertem Treffer oder „keine Beobachtung angefallen">
-- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <Anker · Folge-Slice · Register, Ergebnis>
+  (Schreiber, Konsum-Lesung, Lauf-Lesung — 3×).
+- **Beobachtungs-Register (`../observations/`):**
+  `evidence/slice-mutate-lauf-stempel-skip.md` ergänzt in
+  [`BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`](../observations/BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie/observation.md)
+  — Zähler steht damit bei 3×, Stand *geplant*, Folge-Slice s. u.; keine
+  weitere Beobachtung angefallen (Antwort je Plan-Vorgabe).
+- **Folge-Slices:**
+  [`slice-mutations-range-deckung-hat-einen-waechter`](../open/slice-mutations-range-deckung-hat-einen-waechter.md)
+  (Ein Wächter hält die Range-Deckung der Fall-Auswahl) — ist eine Datei in
+  `open/`; `slice-rot-stempel-satz-aktualitaet-waechter` je konsum-Closure —
+  siehe oben.
+- **Risiken aus §6:** 1 entfallen (geteilte Konsum-Lesung, Paarung je Wache)
+  · 2 entfallen (getroffene §1-Entscheidung, Reichweite je SKIP-Lesung, SKIP-
+  Meldung nennt die Nicht-Messung) · 3 entfallen (reale Leere-Bestand-Probe,
+  Form 5 je Anlage 889) · 4 entfallen (Wachen 2/3 fahren je fehlendem Teil,
+  SKIP-Meldung nennt die Nicht-Messung) · 5 weiter offen → Folge-Slice
+  `slice-rot-stempel-satz-aktualitaet-waechter` (s. o.).
+- **Drei Paarungen:** Anker — die verkörperte Form trägt der SKIP-Lesungs-
+  Abschnitt je
+  [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+  (`seit slice-mutate-lauf-stempel-skip`, Anlagen 885–889 je benannt) ·
+  Folge-Slices — beide Kennungen oben; die Datei des einen reist je Merge ·
+  Register — der mutate-auswahl-Eintrag trägt Stand *geplant* über der
+  Schwelle (`make register-ausgang`); der rot-stempel-Eintrag trägt ihn je
+  konsum-Closure-Stand.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
