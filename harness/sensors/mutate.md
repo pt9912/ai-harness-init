@@ -282,6 +282,11 @@ Die
 Auswahl liest die Deckung einmal je Fall-Satz (nicht je Fall einzeln); der Skip ist ein Lesen-Zug —
 er schreibt und entzieht keinen Stempel und berührt den Beleg-Slot nicht.
 
+**Reichweite der Lesung.** Sie sitzt NACH dem Beleg-Ausgang und der Vollauf-Sperre: ein Beleg
+entlastet den Aufruf, die Sperre bricht, bevor ein Fall decken liest — die Lesung trägt die
+Teilläufe und CI-Shards (`MUTATE_CASES` ohne `MUTATE_FORCE`); der lokale Vollauf läuft nur über
+`MUTATE_FORCE=1` und umgeht sie, ihn erreicht der Skip nicht.
+
 **`MUTATE_FORCE=1` re-färbt alles.** Der FORCE-Sinn erweitert sich: er bleibt die Zustimmung zum
 vollen Lauf (Sperre frei, Beleg-Übersprung aus) und überschreibt zusätzlich den Skip — kein
 deckender Fall springt. Ohne FORCE springt er; die Vollauf-Sperre behält ihren Rand.
