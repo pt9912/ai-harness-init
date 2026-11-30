@@ -210,14 +210,14 @@ Stand `d2b9dd3d` + Claims `ec05229f`, 2026-11-30):
 - **Konventionen-Dichte:** der Treiber-Kopf trägt die Meldungs- und
   Form-Zusagen als Kommentar-Zeilen (ABBRUCH-Klassen, Exit-Mapping, BENANNTER
   REST); die Fall- und Anlage-Formen sind je
-  [`MR-059`](../../harness/conventions.md#mr-059--die-adaptions-block-läuft-in-der-verzeichnis-form)/[`MR-071`](../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)/[`MR-090`](../../harness/conventions.md#mr-090--der-mutations-bericht-traegt-die-erwartete-farbung-am-fall)
+  [`MR-059`](../../../../harness/conventions.md#mr-059)/[`MR-071`](../../../../harness/conventions.md#mr-071)/[`MR-090`](../../../../harness/conventions.md#mr-090)
   verankert.
 - **Phase-Reife:** Phase 4–5 — die Treiber-Formen sind gemessen
   (Wache-Blöcke je `test/mutate-driver.bats`), keine Bootstrap-Reife.
 - **Evidenz-/Diskrepanz-Risiko:** mittel — eine neue Meldungs-Form lernt an
   bestehenden Klassen; eine an falscher Klasse sitzende Meldung liest
   `mutate-auswahl`/`mutate-konsum` als Fremd-Form und bricht fail-closed
-  ([`MR-057`](../../harness/conventions.md#mr-057--die-kennungs-form-für-neue-slices-und-wellen-ist-der-name-nicht-die-nummer)/[`MR-059`](../../harness/conventions.md#mr-059--die-adaptions-block-läuft-in-der-verzeichnis-form) Formen) — sichtbar, nicht still.
+  ([`MR-057`](../../../../harness/conventions.md#mr-057)/[`MR-059`](../../../../harness/conventions.md#mr-059) Formen) — sichtbar, nicht still.
 - **Reconciliation-Aufwand:** ein Wache-Block, kein Inventur-Umfang; kein
   Graduation-Trigger.
 
@@ -225,9 +225,9 @@ Stand `d2b9dd3d` + Claims `ec05229f`, 2026-11-30):
 
 - **Modus:** BF
 - **Konventionen-Dichte:** die Anlagen messen je
-  [`MR-071`](../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand) ihr sed-Muster gegen
+  [`MR-071`](../../../../harness/conventions.md#mr-071) ihr sed-Muster gegen
   den Quell-Bestand; der Anker je Fall ist je `make mutate-greift`
-  gehalten ([`MR-090`](../../harness/conventions.md#mr-090--der-mutations-bericht-traegt-die-erwartete-farbung-am-fall), in `make gates`).
+  gehalten ([`MR-090`](../../../../harness/conventions.md#mr-090), in `make gates`).
 - **Phase-Reife:** Phase 3–5 — die Anlage-Prüfschicht hat einen Sensor, der
   Entzugs-Formen je rot färbt.
 - **Evidenz-/Diskrepanz-Risiko:** niedrig — die Anlage bricht sichtbar an
