@@ -20,7 +20,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 
 **Berührte Spec-Stellen:** `—` — der Treiber, seine Anlage und die Sensor-Doku tragen keine Spec-Kennung ([`spec/spezifikation.md`](../../../../spec/spezifikation.md) nennt `make mutate` nur an der RTM-Zeile; der Slice ändert keine ihrer Zusagen). Der Verweis zeigt **aufwärts**: Die Spec nennt diesen Slice nie — hier ist er nicht genannt.
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912 (Zweig slice-mutate-isolation-traeger)
 
 **Autor:** Planner (Rolle Planner). **Datum:** 2026-11-30.
 
