@@ -121,9 +121,15 @@ func AusVorlageAn(vorlage, marke string, ersetzungen []Ersetzung) (string, error
 // die Zeiger-Zeilen (Archiv- und Umzugs-Zeiger) und die Feld-Zeilen mit
 // Kennungs-Kette (`Hervorgegangen:`) werden deterministisch umgebrochen, damit
 // ein Ziel mit Zeilen-Gate nach einem Archivierungs-Lauf nicht rot steht. Der
-// Value ist die Setzung des Traegers; ein Ziel kann ein anderes Zeilen-Gate
-// tragen — die Fortsetzungs-Form bleibt unabhaengig davon tragbar. Umlaute
-// zählen als ein Zeichen, die Messung liest Runen, nicht Bytes.
+// Wert ist die Setzung des Traegers; ein Ziel kann ein anderes Zeilen-Gate
+// tragen — die Fortsetzungs-Form bleibt unabhaengig davon tragbar. Die Messung
+// liest Runen, nicht Bytes, und der Unterschied ist gebunden: der
+// Gedankenstrich (3 Bytes) und die Umlaute (je 2 Bytes) der Stillgelegt-Fassung
+// liegen in ihren Bruch-Fenstern, und unter Byte-Zählung weichen alle vier
+// Fortsetzungs-Zeilen der Fassung von dieser Form ab — gedeckt von
+// TestAnwendenSchreibtDenUmzugsStubAnDerFlachenAdresse (die Fassung ist
+// byte-genau) und der Umzugs-Stub-Fassung in
+// TestStubZeilenHaltenHundertzwanzigJeStubArt.
 const stubZeilenGrenze = 120
 
 // umbrocheneEinrueckung ist die Einrueckung einer Fortsetzungs-Zeile.
