@@ -59,7 +59,9 @@ der Feld- und Zeiger-Zeilen am Träger.
       Ziel-Stücke über der Grenze — die Link-Konsequenz steht am Träger, nicht allein an der
       Zeit-Ablage.
 - [ ] **LP 3 — Fall-Anlage:** eine Mutations-Fall-Anlage (Link-Form entzogen → Test rot) je
-      MR-071/MR-090-Form; `make mutate-greift` grün.
+      [MR-071](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/
+      [MR-090](../../../../harness/conventions/MR-090-ein-sensor-haelt-den-anker-am-commit.md)-Form;
+      `make mutate-greift` grün.
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des Minimal Agent

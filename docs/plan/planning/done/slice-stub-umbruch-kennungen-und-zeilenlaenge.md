@@ -166,7 +166,8 @@ Fortsetzungs-Form — Feld `liegt in` am Träger) oder die benannte Spec-Lücke.
 - **DoD-Beleg:** LP 1–3 je Verifikations-Lauf bestätigt (`21c2f763` Lesung, `add77a9d`
   Runen-Messung); die Byte-Mutante der Runen-Messung ließ genau die zwei Wächter fallen
   (rot gesehen) — kuratiert ist sie nicht. `make gates` grün. Doku-Update: entfällt — der
-  Kopf nennt keine berührte Spec-Stelle (`—`), der berührte Vertrag ist ADR-0033 Festlegung 3.
+  Kopf nennt keine berührte Spec-Stelle (`—`), der berührte Vertrag ist
+  [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3.
 - **Was hat funktioniert:** Die Zeilen-Gruppe (§3 Ansatz) trägt beide Mark-Klassen über
   dieselbe Lesung; keine zweite Fassung je Klasse.
 - **Was ging anders als geplant:** Der Plan §3 nennt keine Fall-Nummern — 892/893 sind
