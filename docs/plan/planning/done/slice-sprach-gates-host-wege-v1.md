@@ -132,9 +132,9 @@ Zwei Gegenstände je §4 der Rückführung des Gebers:
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
       F-6 (Kotlin-Root-Race) als Neuanlage, §7.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
       im Repo ohne Wellen-Betrieb hier geprüft, **nach dem `git mv`**
-      (in einem eigenen Commit nach dem Move).
+      (je Commit dieses Nachzugs, geprüft am 2026-11-30).
 
 ## 3. Plan (vor Code)
 
@@ -251,7 +251,7 @@ fahren in einem eigenen Commit nach dem Move. Quellen: der
   trägt) · Färbungs-Lauf eingetreten (→ Folge-Slice) · Inventar-Pins
   entfallen (LP1-Vollgrün je Stempel; Freshness-Anlagen nächtlich).
 - **Drei Paarungen:** (kein Wellen-Betrieb — Anker · Folge-Slice · Register)
-  geprüft nach dem `git mv` in einem eigenen Commit; Ergebnis dort.
+  **geprüft am 2026-11-30, nach dem `git mv`** — Anker: `harness/sensors/mutate.md` existiert ab Repo-Wurzel und trägt den Anker `seit slice-sprach-gates-host-wege-v1` je Überschrift §Gültige Färbungs-Läufe (grep → 1) · Folge-Slice: `slice-mutations-full-smoke-faerbe-lauf` existiert je als Datei unter `next/` · Register: `BEO-ALL/kotlin-root-incremental-race-einmalig-ohne-verdikt-wirkung` trägt ein nicht leeres `evidence/` (1 Beleg) — zweite Hälfte über das ganze Register: 2 Verzeichnisse ohne Beleg, namentlich `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab` und `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei`; nicht als getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
