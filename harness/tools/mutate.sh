@@ -1082,6 +1082,10 @@ greift_main() {
   shopt -s nullglob
   cases=("$cases_dir"/*.sh)
   shopt -u nullglob
+  if [ "${#cases[@]}" -eq 0 ]; then
+    echo "mutate-greift: keine Faelle in $cases_dir — ein leeres Set ist kein gruener Lauf" >&2
+    return 1
+  fi
   if [ -n "${MUTATE_CASES+x}" ]; then
     selected="$(select_cases "$cases_dir" "$MUTATE_CASES")" || return 1
   fi
