@@ -127,7 +127,7 @@ einem **realen** Host-Vollauf-Log rot sah.
       „keine Beobachtung angefallen" in §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im
       Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von
       der nächsten Welle-Closure.
 
@@ -252,8 +252,18 @@ bleibt das Versagensmuster unsichtbar und wiederholt sich.
   dieses Slices; weiter offen → Register
   (`BEO-ALL/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie`; Träger:
   Verifikations-Bericht, F-5).
-- **Drei Paarungen:** — *(geprüft nach dem Move; Ergebnis im Commit nach dem
-  `git mv`)*
+- **Drei Paarungen:** geprüft am 2026-11-30, nach dem Move — **Anker:**
+  `grep -n 'seit slice-stamp-keys-parser-nachzug' harness/sensors/mutate.md`
+  → 1 Fund (Zeile 607, je Überschrift `## CI-Branch`); **Folge-Slice:**
+  `grep -rn 'stamp-keys-parser-nachzug' docs/plan/planning/next/
+  docs/plan/planning/open/ docs/plan/planning/in-progress/` → keine Funde, kein
+  Nehmer; **Register:** die drei genannten Verzeichnisse tragen 2/1/1 Belege
+  (`ls evidence/*.md | wc -l`); zweite Hälfte über das ganze Register: **2**
+  Verzeichnisse ohne Beleg, namentlich
+  [`BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab`](../observations/BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab/state.md)
+  und
+  [`BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei`](../observations/BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei/state.md)
+  — die Vorabzug-Closure-Funde, nicht als getragen behauptet.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
