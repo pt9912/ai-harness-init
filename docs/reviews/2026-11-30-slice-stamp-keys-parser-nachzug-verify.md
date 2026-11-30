@@ -2,7 +2,7 @@
 
 Arbeitsbaum `/Development/ai-harness-init-stampkeyfix`, Zweig-Tip `41a88d70`
 (je-Check-Keys-Endlauf über dem Review-Nachzug `7115e4fc`). Geprüft gegen
-[§2 des Plans](../plan/planning/in-progress/slice-stamp-keys-parser-nachzug.md)
+[§2 des Plans](../plan/planning/done/slice-stamp-keys-parser-nachzug.md)
 und die Messungen des Review-Reports
 [`2026-11-30-slice-stamp-keys-parser-nachzug.md`](2026-11-30-slice-stamp-keys-parser-nachzug.md);
 der Befund des Laufs ist in diesem Bericht, keine Erfolgsmeldung ohne Beleg.

@@ -87,7 +87,7 @@ einem **realen** Host-Vollauf-Log rot sah.
 
 ## 2. Definition of Done
 
-- [ ] **LP1** — Parser-Änderung in `harness/tools/mutate.sh`: Skip-Formen
+- [x] **LP1** — Parser-Änderung in `harness/tools/mutate.sh`: Skip-Formen
       je Klasse (Kopf-, Fortschritts- und Summen-Zeilen der `^mutate:`-Form,
       eingerückte Worker-Exzert-Zeilen, Treiber-BEFUND-Zeilen der fünf
       Namen-Klassen); laut bleibende Zeilen keiner bekannten Form und
