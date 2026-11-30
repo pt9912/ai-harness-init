@@ -181,7 +181,7 @@ Befund landet im Register).
   binden über Bestands-Happy-Tests (Entzugs-Beleg r1: Bedingungs-Entzug färbt 11
   Bestands-Tests), die Grenze trägt der 896-Kopf; der Rest-Stand kuratiert vs. je-Wächter
   benennt der Lerneintrag §7, kein Stillstand.
-- **F-4 (r1)** — keine MR-072-Zeile im emittierten Adapter-Index — **Ausgang:** Grenze
+- **F-4 (r1)** — keine [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Zeile im emittierten Adapter-Index — **Ausgang:** Grenze
   benannt und tragbar (r1): der Eintrag ist im Ziel über die mitgelieferte Datei
   auffindbar; der Nachzug einer Index-Zeile gehört an den ersten Adopter-Zusatz-Eintrag,
   nicht an diesen Slice.
