@@ -1396,6 +1396,16 @@ exit 0
 STUB
   chmod +x "$TL_ROOT/bin/make"
   sed -i "s@__REPO__@$REPO@; s@__FIXTURE__@$TL_ROOT/inventar-befund.txt@" "$TL_ROOT/bin/make"
+  # bats-Stub fuer die Narrow-Zuege der `# verify: test-bats`-Faelle: rot genau dann,
+  # wenn der make-Stub rot waere (datei.txt traegt „mutiert“), mit dem Filter im
+  # Text der `not ok`-Zeile — so liest form_matched den Erwartungs-Namen am selben
+  # Zug, den der Sensor-Zug faehrt.
+  cat >"$TL_ROOT/bin/bats" <<'BATSSTUB'
+#!/usr/bin/env bash
+if grep -q mutiert datei.txt 2>/dev/null; then printf 'not ok 1 Befund am Filter (%s)\n' "$2"; exit 1; fi
+printf 'ok 1 vorlauf-gruen\n'
+BATSSTUB
+  chmod +x "$TL_ROOT/bin/bats"
   tl_probe mktemp cp tar
   TL_KEY="$(bash -c "source '$TL_FAKE/harness/tools/mutate.sh' 2>/dev/null || true; isolation_key")"
   [ -n "$TL_KEY" ]
@@ -1539,7 +1549,11 @@ vollauf() {
 # Treibers (TL_FAKE) — ohne ihn liest die Lesung fail-closed als „faehrt“
 # (eigener Waechter unten). Die Schluessel- und Stempel-Ablage liest derselbe
 # Satzerzeuger, kein zweiter Massstab. Fall-Anlagen der fuenf Skip-Formen:
-# test/mutations/885…889 · MR-071/090.
+# test/mutations/885…889 · MR-071/090. Der Wache-Block der
+# Reihenfolge-Kopplung — die Basis-Zug-Meldung nennt nur die Stufen der
+# fahrenden Faelle — traegt die drei Faelle am Ende dieser Gruppe; der
+# Filter-Entzug am echten Quell-Bestand liegt in
+# test/mutations/892-vorlauf-modi-nur-fahrende.sh.
 skip_fixture() {
   teillauf_fake
   cp "$REPO/harness/tools/mutate-keys.sh" "$REPO/harness/tools/gates-keys.sh" \
@@ -1655,6 +1669,79 @@ skip_stempel() {
   teillauf '01-ok'
   [ "$status" -eq 0 ]
   grep -qF 'Deckungs-Lesung brach — alle genannten Faelle fahren' <<<"$output"
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+# vorlauf_fall legt den Fall 04-vorlauf an — der einzige `# verify: test-bats`-Fall
+# des Fake-Repos, darum der einzige mit einem Narrow-Zug (bats-Stub) und dem
+# Ein-Stufen-Modus des Vorlaufs; tl_case traegt alle `# verify: test`.
+vorlauf_fall() {
+  printf '%s\n' '#!/usr/bin/env bash' '# files: datei.txt' '# expect: vorlauf-befund-waechter' \
+    '# verify: test-bats' 'set -euo pipefail' "sed -i 's/inhalt/mutiert/' datei.txt" \
+    >"$TL_FAKE/test/mutations/04-vorlauf.sh"
+}
+
+# Reihenfolge-Kopplung: die Skip-Lesung steht in main() vor der used_modes-Ableitung,
+# darum traegt die Basis-Zug-Meldung nur die Stufen der FAHRENDEN Faelle. Der
+# deckende Fall (01-ok, Stufe test) traegt den Vorlauf nicht. Die zwei Mess-Faelle
+# darunter fahren beide Entzug-Formen am Fixture-Treiber (je Lauf aus dem
+# Quell-Bestand kopiert); der Filter-Entzug am echten Bestand ist die Fall-Anlage
+# test/mutations/892-vorlauf-modi-nur-fahrende.sh — sie faerbt den Happy-Fall rot.
+@test "driver: SKIP-Lesung — der Vorlauf nennt nur die Stufen der fahrenden Faelle" {
+  skip_fixture
+  # Der Fall liegt vor der Key-Rechnung: der je-Check-Key liest beim Konsum frisch
+  # gegen den Baum, ein spaeter angelegter Fall bricht die Deckung des Stempels.
+  vorlauf_fall
+  skip_checkkey test
+  skip_stempel 01-ok
+  teillauf '01-ok 04-vorlauf'
+  [ "$status" -eq 0 ]
+  grep -qF 'mutate: SKIP 1 von 2' <<<"$output"
+  [ "$(grep -cF 'mutate: Basis-Zug einmal vor dem Fork' <<<"$output")" -eq 1 ]
+  grep -qF 'mutate: Basis-Zug einmal vor dem Fork (Kopie 1) — test-bats, keine Mutation' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — entzieht man den Filter, faehrt der deckende Fall mit und der Vorlauf waechst" {
+  skip_fixture
+  vorlauf_fall
+  # Entzug-Form 1: die Zuweisung des gefilterten Fall-Satzes entfaellt, der Fall-Satz
+  # bleibt die gewaehlte Menge — der deckende Fall laeuft und seine Stufe test
+  # waechst in die Basis-Zug-Meldung (mit test-go; Faecher von used_modes).
+  # Umformung vor der Key-Rechnung; der Konsum liest sie frisch gegen den Baum.
+  sed -i "s,cases=(\"\${verbleib\[@\]}\"),true," "$TL_FAKE/harness/tools/mutate.sh"
+  skip_checkkey test
+  skip_stempel 01-ok
+  teillauf '01-ok 04-vorlauf'
+  [ "$status" -eq 0 ]
+  grep -qF 'mutate: SKIP 1 von 2' <<<"$output"
+  grep -qF 'mutate: Basis-Zug einmal vor dem Fork (Kopie 1) — test-bats test-go, keine Mutation' <<<"$output"
+  grep -qE '^mutate: ok +01-ok ' <<<"$output"
+  rm -rf "$TL_ROOT"
+}
+
+@test "driver: SKIP-Lesung — steht die Lesung hinter der used_modes-Ableitung, waechst der Vorlauf" {
+  skip_fixture
+  vorlauf_fall
+  # Entzug-Form 2: der skip-lesung-Block wandert zwischen den heavy_lines-printf,
+  # hinter die used_modes-Ableitung. Die Lesung liest wie zuvor (SKIP 1 von 2), aber
+  # der Fall-Satz wird erst zugewiesen, wenn die Modus-Menge schon aus beiden Faellen
+  # abgeleitet und die Warteschlange verteilt ist — die Meldung waechst um die Stufen
+  # des entzogenen Falls. Umformung vor der Key-Rechnung, wie in der Form darueber.
+  awk '
+    hold == 0 && index($0, "  if [ -z \"${MUTATE_FORCE:-}\" ]; then") == 1 { hold = 1 }
+    hold == 1 { blk = blk $0 "\n"; if ($0 == "  fi") hold = 2; next }
+    hold == 2 && $0 ~ /queue_new heavy/ { printf "%s", blk; hold = 0; print; next }
+    { print }
+  ' "$TL_FAKE/harness/tools/mutate.sh" >"$TL_FAKE/harness/tools/mutate.sh.neu" \
+    && mv "$TL_FAKE/harness/tools/mutate.sh.neu" "$TL_FAKE/harness/tools/mutate.sh"
+  skip_checkkey test
+  skip_stempel 01-ok
+  teillauf '01-ok 04-vorlauf'
+  [ "$status" -eq 0 ]
+  grep -qF 'mutate: SKIP 1 von 2' <<<"$output"
+  grep -qF 'mutate: Basis-Zug einmal vor dem Fork (Kopie 1) — test-bats test-go, keine Mutation' <<<"$output"
   grep -qE '^mutate: ok +01-ok ' <<<"$output"
   rm -rf "$TL_ROOT"
 }

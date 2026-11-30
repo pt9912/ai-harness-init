@@ -321,6 +321,27 @@ Konsum-Schritt der CI und die Lesung des Treibers laufen zwei make-Züge über d
 kein Sensor hält beide gegen denselben Commit; ein Fall, dessen Anlage zwischen den beiden Zügen
 wechselt, liest der konsum-Schritt und die Treiber-Lesung je für sich, jeder fail-closed.
 
+**Der Vorlauf-Modus-Satz leitet sich je Skip-Lesung der Fall-Auswahl ab.** Die Lesung steht in
+`main()` vor der `used_modes`-Ableitung: der Basis-Zug
+([`ADR-0120`](../../docs/plan/adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+Festlegung 1) trägt nur die Modi der fahrenden Fälle — die deckenden Fälle eines Skip tragen den
+Vorlauf nicht. Messstelle ist die Meldung `mutate: Basis-Zug einmal vor dem Fork (Kopie 1) —
+<stufen>, keine Mutation …`. Die Rand-Formen am selben Ort: mit `MUTATE_FORCE=1` liest der Lauf
+die Lesung nicht — die vollen Auswahl-Modi tragen den Vorlauf; decken alle genannten Fälle, endet
+der Lauf je Exit 0 vor der Isolationskopie — es steht kein Vorlauf.
+
+Gehalten wird die Kopplung von drei Fällen der Blöcke „SKIP-Lesung“ in `test/mutate-driver.bats`
+(die Meldung nennt nur die Stufe des fahrenden Falls · Filter-Entzug · Block hinter die
+`used_modes`-Ableitung versetzt) und von der Fall-Anlage `892-vorlauf-modi-nur-fahrende` in
+`test/mutations/` (Filter-Entzug am echten Quell-Bestand, Rot am echten Treiber)
+· seit slice-mutations-vorlauf-je-faehrenden-modi. **Grenze:** die Kopplung misst an der Meldung.
+Stufen ohne Vorlauf-Anteil (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`, der Pseudo-Modus `-`)
+tragen keinen Basis-Zug und keinen Kopplungs-Beweis; die Versetz-Form hält der Fixture-Fall — der
+Mess-Fall bewegt den Block am je Lauf aus dem Quell-Bestand kopierten Treiber, ein eigener
+Anlage-Fall am Host-Baum existiert dafür nicht. Und die exakte Meldung des Happy-Falls bindet an
+die heutige Stufen-Zuordnung des Fächers: eine legitime Änderung an ihr färbt den Wächter mit und
+braucht den Fall-Zug nach, gegen die Kopplung richtet er sich weiter.
+
 ## Lokaler Weg für `# verify: full-smoke`-Fälle auf macOS
 
 **Eine Hilfe ohne Anspruch.** Host dieses Sensors (`make mutate`, ebenso `make mutate-auswahl` und
