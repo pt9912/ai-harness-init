@@ -1461,6 +1461,15 @@ stamp_keys_main() {
   # mit einem dieser Namen ist je Form unlesbar — der Stempel liest sie nicht; die
   # Form entscheidet nicht zwischen ihr und der Treiber-Zeile, die Grenze dieser Lesung.
   local re_treiber='^(worker-[0-9]+|vollstaendigkeit|zeitschranke|host-baum|zeit-bilanz)$'
+  # die zweispacigen Ausgabe-Formen des echten Host-Laufs (report_times am Lauf-Ende,
+  # Fortsetzungen der Abbruch-Meldungen im Log mit 2>&1): keine liest als Fall-Urteil —
+  # ${re_host} ist an '^' verankert und die Formen sind eingerueckt; ohne ihre Zweige
+  # faellt jede durch alle Lesungen in den else-Zweig und bricht dort laut.
+  local re_zeit_sensor='^  [^[:space:]]+[[:space:]]+n=[0-9]+[[:space:]]+summe='
+  local re_zeit_fall='^  +[0-9]+\.[0-9]+ s[[:space:]]+[^[:space:]]'
+  local re_zeit_vorlauf='^  [0-9]+[[:space:]]'
+  local re_betroffen='^  Betroffen: '
+  local re_vorabzug='^  Der Vorabzug '
   local -a kopf_re=("^mutate-ergebnis: " "^gepruefter Commit: " "^Basis \(Claim-Commit\): " "^Shard [0-9]+: " "^Fallmenge: " "^Wanduhr" "^Urteil: ")
   while IFS= read -r line || [ -n "$line" ]; do
     [ -n "${line//[[:space:]]/}" ] || continue
@@ -1480,6 +1489,20 @@ stamp_keys_main() {
       # ohne diesen Zweig durch alle Lesungen in den else-Zweig und bricht dort laut
       # ('unlesbare Result-File-Zeile'). Der Skip haelt den Konsum ueber echten
       # Exzerpt-Zeilen lautlos — skip
+      continue
+    elif [[ "$line" =~ $re_zeit_sensor ]] || [[ "$line" =~ $re_zeit_fall ]] || [[ "$line" =~ $re_zeit_vorlauf ]]; then
+      # die Zeit-Tabelle des Lauf-Endes (report_times): je Sensor ('  test-bats    n=1 …
+      # summe=…'), je Fall mit Dauer ('  10.59 s  <fall> <modus>') und die
+      # Gruen-Vorlauf-Bilanz ('  <worker> <modus> <s>') — kein Fall-Urteil, dieselbe
+      # Lesung wie die Exzert-Zeile — skip
+      continue
+    elif [[ "$line" =~ $re_betroffen ]]; then
+      # die Fortsetzung der Host-Baum-Abbruch-Meldung ('  Betroffen: <dateien>') —
+      # kein Fall-Urteil, dieselbe Lesung wie die Exzert-Zeile — skip
+      continue
+    elif [[ "$line" =~ $re_vorabzug ]]; then
+      # die Fortsetzungs-Zeile des Carrier-Vorabzugs ('  Der Vorabzug bricht vor …') —
+      # kein Fall-Urteil, dieselbe Lesung wie die Exzert-Zeile — skip
       continue
     elif [[ "$line" =~ ${kopf_re[0]} || "$line" =~ ${kopf_re[1]} || "$line" =~ ${kopf_re[2]} || "$line" =~ ${kopf_re[3]} || "$line" =~ ${kopf_re[4]} || "$line" =~ ${kopf_re[5]} || "$line" =~ ${kopf_re[6]} ]] \
       || [[ "$line" =~ ^mutate: ]]; then

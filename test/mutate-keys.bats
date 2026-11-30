@@ -39,7 +39,13 @@
 #     statt zu skippen → 877-stamp-keys-kopf-zeilen-skippen;
 #   - die Worker-Exzert-Zeile bricht an der unlesbaren Zeile laut, statt zu skippen →
 #     878-stamp-keys-exzert-zeile-skippt;
-#   - die Treiber-BEFUND-Zeile liest als Fall-Urteil → 879-stamp-keys-treiber-befund-skippt.
+#   - die Treiber-BEFUND-Zeile liest als Fall-Urteil → 879-stamp-keys-treiber-befund-skippt;
+#   - die Zeit-Tabelle des Lauf-Endes bricht an der unlesbaren Zeile laut →
+#     880-stamp-keys-zeit-tabelle-skippt;
+#   - die Betroffen-Fortsetzung des Host-Baum-Abbruchs bricht laut →
+#     881-stamp-keys-betroffen-fortsetzung-skippt;
+#   - die Vorabzug-Fortsetzung des Carrier-Befunds bricht laut →
+#     882-stamp-keys-vorabzug-fortsetzung-skippt.
 
 setup() {
 	REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
@@ -326,6 +332,43 @@ stamp_run() {
 	run env -u MUTATE_CASES MUTATE_FORCE=1 bash "$MUT" --stamp-keys "$FIXTUR/result.txt" --wurzel "$FIXTUR"
 	[ "$status" -ne 0 ]
 	grep -qF "loest nicht gegen test/mutations/ auf" <<<"$output"
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: die Zeit-Tabelle des Lauf-Endes skippt — je Sensor, je Fall und die Gruen-Vorlauf-Zeilen" {
+	stamp_fixture
+	# die report_times-Formen des echten Host-Laufs: die Sensor-Zeilen ('  test-bats '
+	# … n=1 … summe=…'), die je-Fall-Zeilen mit Dauer ('  10.59 s  7-ziel …') und die
+	# Gruen-Vorlauf-Bilanz ('  1 <modus> <s>', tab-getrennt) — ohne den
+	# Zeit-Tabelle-Zweig bricht der Zug an der unlesbaren Zeile laut
+	printf 'mutate: Zeit je Sensor ueber 1 von 1 Fall-Dateien (Summe / Anteil / Mittel / laengster Fall, Sekunden):\n  test-bats    n=1    summe=     10.6 anteil=100.0%% mittel= 10.59 max=  10.59 (7-ziel)\nmutate: Zeit je Fall, absteigend (alle 1):\n     10.59 s  %-42s test-bats\n  1\ttest-bats\t3.5\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' '7-ziel' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: die Betroffen-Fortsetzung des Host-Baum-Abbruchs skippt — kein Fall-Urteil" {
+	stamp_fixture
+	# die zweispacige Fortsetzung der Host-Baum-Abbruch-Meldung im Log mit 2>&1
+	# ('  Betroffen: <dateien>') — kein Fall-Urteil; ohne ihren Zweig bricht der
+	# Zug an der unlesbaren Zeile laut
+	printf 'mutate: ABBRUCH — der Host-Baum ist betroffen; Folgefaelle wuerden ihn weiter mutieren.\n  Betroffen: internal/quell.go\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: die Vorabzug-Fortsetzung des Carrier-Befunds skippt — kein Fall-Urteil" {
+	stamp_fixture
+	# die zweispacige Fortsetzung des Carrier-Vorabzugs im Log mit 2>&1 ('  Der
+	# Vorabzug bricht vor …') — kein Fall-Urteil; ohne ihren Zweig bricht der Zug
+	# an der unlesbaren Zeile laut
+	printf 'mutate: ABBRUCH — Umgebungs-Befund: Carrier d-check fehlt.\n  Der Vorabzug bricht vor Beleg-Lesung, Beleg-Entwertung, Isolationskopie und Basis-Vorlauf.\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
 	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
 	rm -rf "$FIXTUR"
 }
