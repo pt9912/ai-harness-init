@@ -2,15 +2,15 @@
 
 **Datum:** 2026-11-30 · **Arbeitsbaum:** `/Development/ai-harness-init-report-stub`, Zweig
 `report-stub`, HEAD `c50e84b4` · **Diff:** `cb9454c5..c50e84b4` (Arbeitszug `e1694fe2`,
-Nachzug `3ab7a352`, reiner Move `ae474451` je [`AGENTS.md`](../../../AGENTS.md) §3.3;
+Nachzug `3ab7a352`, reiner Move `ae474451` je [`AGENTS.md`](../../AGENTS.md) §3.3;
 `6d842a85`/`c50e84b4` je-Check-Ablage, nicht geprüft) ·
 **Plan:** [`docs/plan/planning/in-progress/slice-report-stub-adopter-abweichung.md`](../plan/planning/in-progress/slice-report-stub-adopter-abweichung.md) ·
-**Bezüge:** [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
-Festlegungen 1/2 (+1), [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md)
-Festlegung 3, [ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md) Festlegung 1,
-[MR-072](../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
-[MR-091](../../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md),
-[`LH-FA-02`](../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3) ·
+**Bezüge:** [ADR-0061](../plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
+Festlegungen 1/2 (+1), [ADR-0033](../plan/adr/0033-wellen-archivierung-als-unterkommando.md)
+Festlegung 3, [ADR-0037](../plan/adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md) Festlegung 1,
+[MR-072](../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
+[MR-091](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md),
+[`LH-FA-02`](../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3) ·
 **Gutachten:** geprüft gegen Plan/ADR/Hard Rules, nicht gegen DoD.
 
 ## Evidenz-Kommandos (dieses Review)
@@ -48,7 +48,7 @@ Festlegung 3, [ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.m
 
 - `kategorie`: MEDIUM
 - `quelle`: Plan LP 1 („die zwei Betriebsarten lesen dieselben Stub-Vorlagen") ·
-  [`AGENTS.md`](../../../AGENTS.md) §3.7
+  [`AGENTS.md`](../../AGENTS.md) §3.7
 - `pfad`: `internal/archive/stub.go:96–118` (`vorlagenSperren`) ·
   `internal/archive/anwenden.go:283–300` (`schreibeStubs`: `welleStub` nur bei `len(b.Plaene) > 0`) ·
   `docs/user/benutzerhandbuch.md` (Neu-Satz in der `archive-welle`-Zeile)
@@ -67,7 +67,7 @@ Festlegung 3, [ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.m
 ### F-2 — MEDIUM · Pflicht-Probe `make mutate-auswahl` nicht gefahren
 
 - `kategorie`: MEDIUM
-- `quelle`: [`MR-091`](../../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
+- `quelle`: [`MR-091`](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
   Setzung 1
 - `pfad`: Implementations-Bericht zum Commit-Zug `e1694fe2..c50e84b4` (Ablage:
   `test/mutations/896–898`)
@@ -85,7 +85,7 @@ Festlegung 3, [ADR-0037](../../adr/0037-bootstrap-stellt-den-tag-0-zustand-her.m
 
 - `kategorie`: LOW
 - `quelle`: Plan §3, Zeile `test/mutations/` ·
-  [`harness/README.md`](../../../harness/README.md) §`make mutate` („gelistet heißt: wer keinen
+  [`harness/README.md`](../../harness/README.md) §`make mutate` („gelistet heißt: wer keinen
   Fall in `test/mutations/` hat, ist unbewacht")
 - `pfad`: `test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh` … `898-emit-mr072-adaption-weg.sh`
 - `befund`: Acht neue Test-Behauptungen stehen im Diff (fünf Go, zwei bats-Fäßer, dazu die
@@ -122,7 +122,7 @@ Report-Stub am Träger) ist nicht implementiert, sonde­rn als Übergabe an den 
 übergeben … nicht in diesem Slice still entschieden") und den §6-Ausgang des Plans
 („Übergabe an den Architect in der Sequenz"); der Plan-§3-Tableau-Eintrag `anwenden.go` ist
 dadurch nicht still entfallen, sondern über den Risiken-Ausgang abgelöst. Kein stiller
-Widerspruch gegen [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
+Widerspruch gegen [ADR-0061](../plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
 Festlegung 3: kein Byte der Fähigkeit wurde zurückgebaut; die emittierte Fassung beschreibt die
 Adaption, die der ausgelieferte Träger heute fährt.
 
@@ -147,7 +147,7 @@ Adaption, die der ausgelieferte Träger heute fährt.
   Kein Befund — außer F-1 an der Vorlagen-Lese-Zusage.
 - **ADR-0061 Festlegungen 1/2/3:** Stub an unveränderter Adresse, minimale Stub-Form, kein
   Mechanismus-Neubau — die Form-Proben (bats Fäßer 9/10) bleiben grün; die Stub-Form
-  ([ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3) ist
+  ([ADR-0033](../plan/adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 3) ist
   unberührt, die zwei vendored Vorlagen nicht angefasst. Kein Befund.
 - **Repo-eigene Vorlage byte-unverändert / Fassungs-Trennung:** die dogfood-Vorlage trägt die
   Bestands-Kennung weiter (bats Faß 5; auch unter 897 grün), die mitgetragene trägt MR-072 und
