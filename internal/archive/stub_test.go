@@ -594,9 +594,11 @@ func TestVorschauLiestDieWelleVorlageNurMitPlan(t *testing.T) {
 }
 
 // TestVorschauLiestDieSliceVorlageNurMitUmzug haelt die Lesens-Bedingung der
-// Slice-Vorlage: schreibeStubs ruft sliceStub je Umzug — ein Lauf ohne Umzug
-// (kein eingesammelter Slice, kein Welle-Plan) liest sie nicht und sperrt
-// nicht, ein Lauf mit Umzug schon.
+// Slice-Vorlage: schreibeStubs ruft sliceStub je eigenen Slice — ein Lauf
+// ohne eigenen Slice (auch mit Welle-Plan) liest sie nicht und sperrt nicht
+// an ihrer Fehlle, ein Lauf mit eigenem Slice schon. Den Zustand, in dem
+// allein der Welle-Plan umzieht, haelt
+// TestVorschauLiestDieSliceVorlageNurAmEigenenSlice.
 func TestVorschauLiestDieSliceVorlageNurMitUmzug(t *testing.T) {
 	ohneUmzug := t.TempDir()
 	vorlagenBaum(t, ohneUmzug)
