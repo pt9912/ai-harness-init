@@ -70,8 +70,8 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Die je-Fall-Stempel-Leseseite im Lauf (skippt deckende Fälle) — übernimmt
-  [`slice-mutate-lauf-stempel-skip`](../done/slice-mutate-lauf-stempel-skip.md) (in
-  Schnitt, eigener Zug); dieser Slice berührt die Stempel-Semantik nicht.
+  [`slice-mutate-lauf-stempel-skip`](../in-progress/slice-mutate-lauf-stempel-skip.md) (je
+  Claim in-progress, eigener Zug); dieser Slice berührt die Stempel-Semantik nicht.
 - Der stamp-fields-Parser-Zug — anderer Werkzeug-Gegenstand (Parser über
   Stempel-Feldern, nicht Kopien-Isolation); er läuft als eigener Nachzug
   parallel.
@@ -86,7 +86,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
 
 ## 2. Definition of Done
 
-- [ ] **LP1 — Träger je Kopie:** `harness/tools/mutate.sh` legt nach
+- [x] **LP1 — Träger je Kopie:** `harness/tools/mutate.sh` legt nach
       `prepare_isolation` je Worker-Kopie die zwei Carrier-Pfade ab (Form ii:
       `cp -a` aus `$REPO/.harness/state/bin`, nur `bin`); der Basis-Zug und
       die Stufen-Züge der Kopie lesen den Carrier. Wache je
@@ -96,7 +96,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
       außerhalb des Schlüssels bleibt
       ([`ADR-0035`](../../adr/0035-beleg-statt-lauf-und-die-bezugsmenge-des-schluessels.md)
       Festlegung 3).
-- [ ] **LP2 — Fall-Anlage + Wache** je
+- [x] **LP2 — Fall-Anlage + Wache** je
       [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)/[`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit):
       ein Fall in `test/mutations/` hebt die Carrier-Ablage je Kopie auf
       (sed-Anker am Ablage-Schritt, `# files:` nennt die Treiber-Datei) und
@@ -107,7 +107,7 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
       `full-smoke` je Kopie — der Nachweis der 65 Fälle am erwarteten Grund
       kommt mit
       [`slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund`](../open/slice-mutations-faelle-ueber-full-smoke-faerben-am-erwarteten-grund.md).
-- [ ] **LP3 — Doku je [`AGENTS.md`](../../../../AGENTS.md) §3.7:**
+- [x] **LP3 — Doku je [`AGENTS.md`](../../../../AGENTS.md) §3.7:**
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
       nennt im Isolation-Abschnitt: was je Kopie liegt (die zwei
       Carrier-Pfade) und was nicht (je-Check-Keys, Beleg-Slot, Laufzustand
@@ -116,19 +116,19 @@ kam nie über den Basis-Zug hinaus: 0 gefärbt, 0 Stempel.
       „Beleg-Schlüssel trägt den Carrier nicht“, und das Resultat der
       Klassen-Verifizierung (welche Fall-Klassen den Carrier je Kopie lesen
       — gemessen am Treiber-Zug, nicht geschätzt).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
       `evidence/slice-mutate-isolation-traeger.md` in
       `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter/`; kein Zähler
       wird gesetzt, er folgt aus den Dateien. Keine Beobachtung angefallen
       ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen /
       weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
       im Repo **ohne** Wellen-Betrieb hier geprüft.
 
 ## 3. Plan (vor Code)
@@ -183,16 +183,19 @@ drei Paarungen prüfen die gerade entstandenen Register-Einträge.
 
 - Keys geraten je Kopie (Form-(i)-Nähe) und stempeln/entwerten dort je
   [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) —
-  **Ausgang:** entfallen, wenn die LP1-Messung belegt, dass die Ablage nur
-  `.harness/state/bin` kopiert und `ISOLATION_EXCLUDES` byte-identisch
-  bleibt; zeigt die Messung Keys je Kopie, ist der Ausgang **eingetreten** —
-  Folge-Slice (Ausschluss-Schärfung) legt die Closure an.
+  **Ausgang:** entfallen — die Ablage kopiert nur `$REPO/.harness/state/bin`
+  (Wache 1 misst die Menge „nur bin“ je `test/mutate-driver.bats`) und
+  `ISOLATION_EXCLUDES` bleibt byte-identisch (Review-Prüfschritt je
+  `dfa30b57`↔`1f759c44`, `cmp` identisch); kein Key wandert je Kopie.
 - Der Treiber attributiert einen Kopie-seitigen Stufen-Fehlschlag dem Baum
   („AUSGANG BAUM“) statt der Ursache „Kopie ohne Carrier“ — die
-  Befund-Klasse trägt die Ursache nicht — **Ausgang:** weiter offen →
-  `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter`, Beleg
-  `evidence/slice-mutate-isolation-traeger.md`; erreicht die Klasse damit
-  3×, ist sie Lücke und die Closure legt den Folge-Slice an.
+  Befund-Klasse trägt die Ursache nicht — **Ausgang:** eingetreten — die
+  Klasse erreichte mit dem Beleg `evidence/slice-mutate-isolation-traeger.md`
+  in `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter` die 3×-Schwelle;
+  Lücken-Folge-Slice
+  [`slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache`](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md)
+  trägt die Ursache-Nennung und die Klassen-Regel (Register-Stand „geplant“
+  je dieser Kennung).
 - Erstlauf-Übergang: der Beleg-Slot des Erstlaufs bleibt leer (0 gefärbt,
   0 Stempel) und würde einen grünen Stand behaupten, den es nicht gab —
   **Ausgang:** entfallen, Grund: leerer Beleg-Slot heißt alle Fälle fahren;
@@ -202,28 +205,72 @@ drei Paarungen prüfen die gerade entstandenen Register-Einträge.
 
 ## 7. Closure-Notiz
 
-Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
-§Das Beobachtungs-Register (vorhandene `BEO-<KUERZEL>/<slug>` **zitieren** statt neu
-formulieren — sonst zählt das Register zwei Namen getrennt) ·
-`grundlagen-traceability.md` §Herkunfts-Anker für Steering-Loop-Regeln (das
-Feld `liegt in` steht **nur**, wenn mit diesem Slice wirklich etwas verkörpert
-wurde; Feld und Zielort auf **einer** Zeile, Sektionsangabe innerhalb der
-Backticks).
-
-- **Was hat funktioniert:** <…>
-- **Was ging anders als geplant:** <…>
-- **Gegenstand:** <übernommen von `slice-<Kennung>` | entfallen: <Grund>>
-  *(nur beim Ausgang ohne Arbeit; sonst Zeile löschen)*
-- **Steering-Loop-Eintrag:** <Guide oder Sensor> <geschärft/ergänzt>: <was genau>
-  — liegt in `<AGENTS.md §X | Makefile:<target> | .harness/skills/…>`.
-  Auslöser: `BEO-<KUERZEL>/<slug>` (<slice-kennung-a>, <slice-kennung-b>, <slice-kennung-c> — 3×).
-  *(Wurde mit diesem Slice nichts verkörpert — der Normalfall —, entfällt die
-  Teil-Zeile `— liegt in …` ersatzlos. Der Eintrag ist dann gezählt, nicht
-  verkörpert.)*
-- **Beobachtungs-Register (`../observations/`):** <`BEO-<KUERZEL>/<slug>/` neu angelegt, Beleg `evidence/slice-<Kennung>.md` | `evidence/slice-<Kennung>.md` in `BEO-<KUERZEL>/<slug>/` ergaenzt — Zaehler steht damit bei <N>x | keine Beobachtung angefallen>
-- **Folge-Slices:** <slice-<Kennung> (<Titel>) — ist eine Datei in `open/`; der Lücken-Folge-Slice zur 3×-Klasse (Risiko 2), falls sie die Schwelle erreicht>
-- **Risiken aus §6:** <jedes mit genau einem Ausgang — siehe §6>
-- **Drei Paarungen:** <nur im Repo ohne Wellen-Betrieb — Anker · Folge-Slice · Register, Ergebnis>
+- **Was hat funktioniert:** Form ii am Fork-Punkt je Worker —
+  `prepare_isolation` → `require_isolated` → `kopie_carrier` legt je Kopie
+  `$REPO/.harness/state/bin` ab, und der Basis-Zug der Kopie 1 liest den
+  Carrier vor der ersten Fall-Mutation; `ISOLATION_EXCLUDES` blieb
+  byte-identisch. Die Messung kam vom echten Treiber: Basissuite 102 ok, je
+  Form ein Teillauf, die Wachen rot aus dem richtigen Grund (890 entzieht der
+  Kopie den Carrier → Wache 1 rot; 891 entzieht die laut-Form der
+ Carrier-Quelle → Wache 3 rot), Anker je 1×, `mutate-greift` 867/867.
+- **Was ging anders als geplant:** die Fall-Nummern kollidierten je Union
+  (880/881 tragen dort die stamp-keys-Konsum-Formen) und wurde nach den
+  Renames 890/891 je `AGENTS.md` §3.3 (Move + Verweis-Nachzug) freigehalten;
+  Review-Nachzug `1e08f3f0` zog MEDIUM F1 (die laut-Form der Carrier-Quelle
+  gebunden — Wache 3) und LOW F2 (Exit-Klasse je Aufruf-Stelle im
+  Sensor-Text: make endet je Exit 2, die 127 trug die Rezept-Diagnose) nach;
+  die Wache 2 misst Exec + Output statt des make-Exits — unter der im
+  Suite-Kontext einmal beobachteten make-Exit-2-Anomalie (Review INFO F3,
+  nicht reproduziert) flackt sie nicht; die je-Check-Keys zogen je
+  [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) über der
+  Union und dem 891-Endstand jeweils frisch nach. INFO F3 trägt
+  Register-Eintrag
+  `BEO-ALL/make-meldet-exit-2-ohne-diagnose-nach-gelaufenem-rezept` (Beleg
+  unter `evidence/`, Stand offen) — kein stiller Vorgang.
+- **Steering-Loop-Eintrag:** die Klassen-Regel aus
+  `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter` („nach jedem
+  Isolations-Umbau sind die Wächter der betroffenen Stelle gegen ihre
+  Mutations-Fälle neu zu fahren, bevor ihr Grün als unverändert gelesen
+  wird“) ist mit diesem Slice gezählt, nicht verkörpert — ihr Ausgang steht
+  geplant je
+  [`slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache`](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md);
+  das Pflichtfeld `liegt in` entfällt (Anker-Paarung ohne Auslöser).
+  Auslöser: `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter`
+  (slice-go-testlauf-bekommt-einen-ressourcendeckel,
+  slice-mutations-faelle-305-und-171-bekommen-ihren-zahn-oder-nennen-die-luecke,
+  slice-mutate-isolation-traeger — 3×).
+- **Beobachtungs-Register (`../observations/`):**
+  `evidence/slice-mutate-isolation-traeger.md` in
+  `BEO-ALL/neue-isolation-entzahnt-bestehende-waechter/` ergänzt — der
+  Zähler steht damit bei 3×, `state.md` trägt Stand **geplant** je Kennung
+  des Folge-Slices. Neu angelegt:
+  `BEO-ALL/make-meldet-exit-2-ohne-diagnose-nach-gelaufenem-rezept/`
+  (Review INFO F3), Beleg unter `evidence/`, Stand offen (1×).
+- **Folge-Slices:**
+  [`slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache`](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md)
+  (Ursache-Nennung statt dem Baum-Verdikt + Klassen-Regel am Zielort) — ist
+  eine Datei in `open/`; der Lücken-Folge-Slice zur 3×-Klasse (Risiko 2).
+- **Risiken aus §6:** Risiko 1 (Keys je Kopie) — entfallen (Ablage-Menge
+  „nur bin“ je Wache 1, `ISOLATION_EXCLUDES` byte-identisch je Review);
+  Risiko 2 (Attribution dem Baum statt der Ursache) — eingetreten,
+  Folge-Slice je Kennung oben (Register-Stand „geplant“); Risiko 3 (leerer
+  Beleg-Slot des Erstlaufs) — entfallen, Grund: leerer Beleg-Slot heißt alle
+  Fälle fahren, kein je-Fall-Stempel existiert,
+  [`make mutate-konsum`](../../../../harness/sensors/mutate.md) skippet
+  nichts.
+- **Drei Paarungen:** Anker — entfallen: mit diesem Slice wird nichts
+  verkörpert, das Feld `liegt in` steht nicht, die Paarung hat keinen
+  Auslöser (Sensor 1 löst nur am Feld aus); Folge-Slice — getragen: die
+  Kennung liegt in `open/`, und die `state.md`-Zeile des 3×-Eintrags trägt
+  sie; Register — getragen: Beleg ergänzt und Eintrag neu angelegt je
+  Stand-Zeile (`make register-ausgang` über dem Bestand). Die
+  „jede-Datei“-Hälfte wurde über dem vollen Bestand gemessen (Kommando je
+  Register-README, keine Erwartungswerte): zwei Verzeichnisse ohne Beleg —
+  `BEO-ALL/einstiegs-datei-weicht-von-der-pflichtgliederung-ab/`,
+  `BEO-ALL/konsum-skizze-traegt-adresse-ohne-slice-datei/` — sind Bestand,
+  nicht als getragen behauptet
+  ([`ADR-0069`](../../adr/0069-beleglose-register-verzeichnisse-sind-ein-befund-der-paarung-keine-ausnahme.md)
+  Festlegung 2).
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
