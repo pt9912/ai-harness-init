@@ -28,7 +28,7 @@ ist geschlossen — das Closing-Log steht je
 [Abgeschlossene Wellen](#abgeschlossene-wellen); die wellenlose Vorlauf-Züge
 vor ihr (`doku-nachzug-ohne-docker`, die welle-ohne-docker-Slices) liegen in
 `done/`; die geplante
-[Färbungs-Übergabe](../next/slice-mutations-full-smoke-faerbe-lauf.md) liegt
+[Färbungs-Übergabe](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md) liegt
 in `next/`.
 
 ## Nächste Wellen

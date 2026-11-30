@@ -71,7 +71,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
   (liegt in `next/`); die Verteilung bleibt je Bestand (`zuteilen` unangetastet).
 - **Die Färbung der 65 Fälle selbst** *(ein anderer Vorgang)* — der Lauf, der
   die Klasse fährt, trägt
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
   (liegt in `next/`, zurückgeführt am Befund). Hier entsteht nur die
   Auswahl-Form, kein Färbungs-Lauf und kein Konsum-Zug.
 
@@ -126,7 +126,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
 
 **Start** (`next` → `in-progress`): Implementer-Lauf übernimmt;
 `Verantwortlich:` wird am Übergang gesetzt. Keine Abhängigkeit zu
-[`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+[`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
 — der Zug ist einzeln lieferbar; jener Slice startet danach erneut.
 
 **Rückführungen — vorab benennen:**
@@ -161,18 +161,18 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/state.md))
   — **Ausgang bei Closure:** die Auswahl-Form ist schuldfrei an der Färbung;
   ein Befund der Klasse geht an
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md),
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md),
   nicht still verworfen.
   **Ausgang (2026-11-30):** eingetreten — die Auswahl-Form ist schuldfrei an
   der Färbung je Verifikation; die Adresse ist
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
   (liegt in `next/`): dessen Bedingung „Klassen-Auswahl im Bestand" ist mit
   diesem Slice erfüllt — der Slice kann übernommen werden.
 - Die CI-Konsum-Seite liest die leere Ergebnis-Menge als grün und schreibt
   vakuum-true — **Ausgang bei Closure:** eingetreten-Form liegt vor und ist
   hier der Anlass (Befund der Rückführung); die fail-closed-Abbruch-Stufe
   (§2, LP1) trägt sie, der Rest geht je Fall an
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md).
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md).
   **Ausgang (2026-11-30):** entfallen — die fail-closed-Abbruch-Stufe (LP1)
   hält die leere Klasse laut ab (Exit ≠ 0, kein vakuum-`gruen`, je
   Verifikation); der Rest ins Register:
@@ -234,13 +234,13 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   # leere-ergebnis-menge-haengt-nur-an-der-anlage          1
   ```
 - **Folge-Slices:** **keiner aus diesem Vorgang geschnitten.** Übernahme-Hinweis:
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
   (liegt in `next/`) — seine Bedingung „Klassen-Auswahl im Bestand" ist mit
   diesem Slice erfüllt; der Slice kann übernommen werden (Risiko 2 aus §6
   trägt denselben Ausgang).
 - **Risiken aus §6:** drei Ausgänge — 1 *entfallen* (Rest ins Register), 2
   *eingetreten* auf
-  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md),
+  [`slice-mutations-full-smoke-faerbe-lauf`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md),
   3 *entfallen* (Rest ins Register) — je mit Begründung in §6.
 - **Drei Paarungen:** geprüft am 2026-11-30, nach dem `git mv` — (a) der
   Zielort `harness/sensors/mutate.md` trägt den Anker je `sed -n 467,468p`
@@ -275,7 +275,7 @@ Berührung.
 
 **Vorgelagert — offene Beobachtungen sichten:** Register gemergt gelesen
 (durchgegangen anhand der Zitate im Plan
-[`slice-mutations-full-smoke-faerbe-lauf.md`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+[`slice-mutations-full-smoke-faerbe-lauf.md`](../in-progress/slice-mutations-full-smoke-faerbe-lauf.md)
 §8, Stand 2026-11-30): Treffer nur an der Sub-Area `ALL`, die dieser Slice
 trifft — [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/state.md)
 (1×) und
