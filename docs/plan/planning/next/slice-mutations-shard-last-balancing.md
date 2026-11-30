@@ -6,7 +6,7 @@ Beleg über sie hinaus fehlt (Baseline-Regelwerk `modul-06-roadmap.md`
 
 **Bezug:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md), [`ADR-0114`](../../adr/0114-mutations-gruen-vorlauf-je-driftfaecher.md), [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions), [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand), [`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)
 
-**Berührte Spec-Stellen:** `LH-QA-01` · `LH-QA-02` — die Zuteilung verteilte
+**Berührte Spec-Stellen:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6) · [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit) — die Zuteilung verteilte
 Befund-Läufer ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit));
 eine Heuristik, die die reale Last verdeckt, ist genau die
 Halluzinierungs-Klasse auf der Verteilungs-Ebene. Die Spec nennt die
@@ -38,7 +38,7 @@ Shards** (04:54:00–04:58:02, je Run 46355302640).
   `slice-mutations-vorabzug-carrier-30s` (liegt in `next/`); die
   Vorlauf-Zeiten hier werden je bestehender Vorlauf-Form gemessen.
 - **Die CI-Verdrahtung des shard-Zugs** (Matrix, Ergebnis-Job,
-  `[`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions)`-Push-Form) —
+  [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions)-Push-Form) —
   Bestand bleibt bewusst stehen; sie trägt den Zug bereits, ihre
   Umstellung wäre ein anderer Vorgang.
 
@@ -133,6 +133,6 @@ Registers zur shard- und Verteilungs-Achse am 2026-11-30
 - **Phase-Reife:** Phase 4 — Verteilung steht im Betriebspfad des Sensors;
   der Slice ändert die Eingabe der bestehenden Balancierung.
 - **Evidenz-/Diskrepanz-Risiko:** mittel — gemessene Gewichte und
-  Befund-Läufer werden je dieselbe Achse gelesen (MR-090); die Messung muss
+  Befund-Läufer werden je dieselbe Achse gelesen ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)); die Messung muss
   dieselben Fall-Belege lesen, die der Treiber schreibt.
 - **Reconciliation-Aufwand:** gering — kein Inventur-Fund; Trigger entfällt.

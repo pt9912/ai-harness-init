@@ -6,7 +6,7 @@ Beleg über sie hinaus fehlt (Baseline-Regelwerk `modul-06-roadmap.md`
 
 **Bezug:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`ADR-0120`](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md), [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md), [`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md), [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions), [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand), [`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)
 
-**Berührte Spec-Stellen:** `LH-QA-01` · `LH-QA-02` — je Fall-Läufer muss
+**Berührte Spec-Stellen:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6) · [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit) — je Fall-Läufer muss
 messen, was seine Anlage behauptet
 ([`AGENTS.md`](../../../../AGENTS.md) §3.6, Fall-Klasse
 `zusage-im-doc-kommentar-ohne-zahn`-Verwandte): Ein Fall, der den vollen E2E
@@ -159,7 +159,7 @@ der Vorabzug-Slice.
   Festlegung der Schärfung je Architect.
 - **Evidenz-/Diskrepanz-Risiko:** mittel — die Stufen-Form ändert je Anlage,
   was der Fall im Ziel misst; jede Anlage muss am selben Zug ihren
-  Deckungs-Satz tragen (MR-071 je `# files:`, enger
+  Deckungs-Satz tragen ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand) je `# files:`, enger
   je Stufen-Bezug), sonst verdeckt die Anlage die engere Messung.
 - **Reconciliation-Aufwand:** gering — kein Inventur-Fund; Trigger: das
   Proposal-ADR-Accept (Architect) und die je-Fall-Rot-Anpassung (Bestand).

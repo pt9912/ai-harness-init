@@ -6,7 +6,7 @@ Beleg über sie hinaus fehlt (Baseline-Regelwerk `modul-06-roadmap.md`
 
 **Bezug:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md), [`ADR-0120`](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md), [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions), [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand), [`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)
 
-**Berührte Spec-Stellen:** `LH-QA-01` · `LH-QA-02` — die Fall-Läufer
+**Berührte Spec-Stellen:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6) · [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit) — die Fall-Läufer
 müssen messbar und ohne halluzinierte Deckung bleiben: Ein Fall, der nur
 seine Träger-Datei startet, deckt genau den Wächter, den seine Anlage nennt
 ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand));
@@ -62,7 +62,7 @@ die einen Fall ohne Träger-Datei lässt, bricht den Lauf ab, nicht den Fall
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `harness/tools/mutate.sh` | update | Map je einmal je Lauf (Fall-Name → Träger-Datei); `sensor_lauf`-Zug: je Fall nur `bats --filter <name> test/<träger>.bats` bzw. `go test -run <name> <paket>`; kein Treffer je laut fail-closed (MR-017) |
+| `harness/tools/mutate.sh` | update | Map je einmal je Lauf (Fall-Name → Träger-Datei); `sensor_lauf`-Zug: je Fall nur `bats --filter <name> test/<träger>.bats` bzw. `go test -run <name> <paket>`; kein Treffer je laut fail-closed ([`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)) |
 | `test/mutations/872-*.sh` (Klasse 872) | update | Filter-Form je Wächter an die Map — je Fall trägt die Träger-Datei, die seinen Wächter hält; je Anlage deckt die Form ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)) |
 | `test/*.bats` + `test/mutations/877-<slug>.sh` | neu / update | je-Fall-Rot je neuer Filter je Fall (neue Fälle ab über dem Bestand, ab 877); Bats-Fall über der Map: fehlende Träger-Datei bricht den Lauf laut ab, nicht leise |
 

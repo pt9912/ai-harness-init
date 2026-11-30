@@ -6,7 +6,7 @@ Beleg, der über sie hinausgeht, fehlt (Baseline-Regelwerk
 
 **Bezug:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit), [`ADR-0120`](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md), [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md), [`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md), [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions), [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit), [`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)
 
-**Berührte Spec-Stellen:** `LH-QA-01` · `LH-QA-02` — die Lastenheft-Zusagen
+**Berührte Spec-Stellen:** [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6) · [`LH-QA-02`](../../../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit) — die Lastenheft-Zusagen
 (halluzinierte Gates ausgeschlossen; reproduzierbare Läufer) tragen beide
 Kanten des Slices. Die Carrier-Form selbst liegt an
 [`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md),
@@ -33,7 +33,7 @@ carrier-gebundenen Stufe mit „kein Ergebnis im Log" je Fall zu sterben.
 **Ausdrücklich NICHT in diesem Slice:**
 
 - **Die Carrier-Form selbst bleibt, wie sie ist** (Pfade, Binär-Ablage,
-  ADR-0109-Bindung) — *anderer Vorgang*: der Vorabzug prüft den Bestand,
+  [`ADR-0109`](../../adr/0109-gates-lauefer-docker-los-image-weg-opt-in.md)-Bindung) — *anderer Vorgang*: der Vorabzug prüft den Bestand,
   er entscheidet ihn nicht.
 - **Der Grün-Vorlauf wird nicht umgebaut** (Basis-Suite einmal je Lauf,
   [`ADR-0120`](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md))
@@ -63,7 +63,7 @@ carrier-gebundenen Stufe mit „kein Ergebnis im Log" je Fall zu sterben.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `harness/tools/mutate.sh` | update | Vorabzug-Zug vor dem Basis-Vorlauf-Zug (ADR-0120): je Carrier-Pfad Existenz + Ausführbarkeit + eine Probe-Instanz (`--version`); je Fehlschlag sofortiges Ende mit benannter Form, fail-closed ([`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)) |
+| `harness/tools/mutate.sh` | update | Vorabzug-Zug vor dem Basis-Vorlauf-Zug ([`ADR-0120`](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)): je Carrier-Pfad Existenz + Ausführbarkeit + eine Probe-Instanz (`--version`); je Fehlschlag sofortiges Ende mit benannter Form, fail-closed ([`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)) |
 | `test/mutate-driver.bats` (oder eigener Bats-Fall unter `test/`) | update | je Form je Workflow-Nachbau (§3.6): Carrier fehlt / nicht ausführbar / Probe schweigt — je eigener Fall, rot ohne die Schaltung |
 | `test/mutations/877-<slug>.sh` | neu | Mutations-Fall ab **877** — der Bestand endet bei 876 (858–876 tragen die Merge-Welle); Anlage hält den Vorabzug-Zug je `# files:` ([`MR-071`](../../../../harness/conventions.md#mr-071--die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand)), Anker am Commit ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) |
 
