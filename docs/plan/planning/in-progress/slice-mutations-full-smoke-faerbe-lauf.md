@@ -69,8 +69,8 @@ ein Lauf, der seine drei Formen passiert, ist gültig.
   derselben Datei, [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions)).
   Ein Stunden-Vollauf fährt niemand.
 - **Treiber- und Fall-Anlagen-Form-Züge** — übernehmen
-  [`slice-mutations-einlad-je-fall`](slice-mutations-einlad-je-fall.md) und
-  [`slice-mutations-shard-last-balancing`](slice-mutations-shard-last-balancing.md)
+  [`slice-mutations-einlad-je-fall`](../next/slice-mutations-einlad-je-fall.md) und
+  [`slice-mutations-shard-last-balancing`](../next/slice-mutations-shard-last-balancing.md)
   (je `next/`); der Lauf hier misst Färbung über den unveränderten Bestand —
   keine Start-Verteilung, kein Anlagen-Umbau.
 - **Kein Umbau der Vorabzüge oder der Isolation** — ein anderer Vorgang; der
