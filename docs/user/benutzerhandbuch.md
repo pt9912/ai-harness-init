@@ -533,7 +533,9 @@ mein-projekt/
 ├── harness/                           Einstiegs- und Konventions-Dokumente
 │   ├── README.md                      Einstieg: Rangfolge der Quellen, Gate-Index (Ihr Teil)
 │   ├── conventions.md                 Abweichungen vom Regelwerk, Modus je Bereich
-│   ├── conventions/                   ein Eintrag je Abweichung (anfangs leer)
+│   ├── conventions/                   ein Eintrag je Abweichung; der Bootstrap legt einen mit
+│   │   ├── .gitkeep
+│   │   └── MR-072-review-report-bekommt-beim-archivieren-einen-stub.md   mitgelieferter Eintrag: Report-Stub beim Archivieren (Sie ergänzen Ihre eigenen)
 │   │   └── .gitkeep
 │   ├── erfassung-feldliste.md         welche Felder ein Span trägt (Erfassung)
 │   ├── sensors/                       Prosa zu einem Prüf-Ziel, die nicht in eine Tabellenzelle passt
