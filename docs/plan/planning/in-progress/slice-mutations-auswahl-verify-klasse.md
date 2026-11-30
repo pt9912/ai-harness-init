@@ -77,7 +77,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
 
 ## 2. Definition of Done
 
-- [ ] **Liefer-Punkt 1:** die Klassen-Auswahl steht: `faelle_ueber`/`faelle_fuer`
+- [x] **Liefer-Punkt 1:** die Klassen-Auswahl steht: `faelle_ueber`/`faelle_fuer`
   wählen je benannter `# verify:`-Klasse alle Fälle dieser Stufe,
   diff-unabhängig; ein unbekannter Klassen-Wert und eine leere Ergebnis-Menge
   brechen laut ab (fail-closed, Exit ≠ 0 — nicht „kein Lauf noetig"),
@@ -85,26 +85,31 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
   Wächter: [`test/mutate-auswahl.bats`](../../../../test/mutate-auswahl.bats) —
   je Klasse ein Fall, der ohne die Form grün bliebe
   ([`AGENTS.md`](../../../../AGENTS.md) §3.6).
-- [ ] **Liefer-Punkt 2:** der Durchgriff steht: die `mutate-branch`-Schritte
-  (`lauf`, `shard`) tragen die `KLASSE=`-Eingabe; ein CI-Branch-Lauf über die
-  Klasse fährt denselben Fall-Satz, den die lokale Urteils-Form nennt — je
+- [x] **Liefer-Punkt 2:** der Durchgriff steht: die `mutate-branch`-Schritte
+  (`lauf`, `shard`) lösen den Klassen-Anteil der Push-Adresse auf
+  (`adresse_lesen` liest `--klasse-<stufe>` im Ref); die Stufe reist im
+  Push-Ref, eine `KLASSE=`-Umgebung reist über die CI-Grenze nicht — ein
+  CI-Branch-Lauf über die Klasse fährt denselben Fall-Satz, den die lokale
+  Urteils-Form nennt — je
   [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) §CI-Branch.
-- [ ] Der Konsum bleibt unberührt: kein Zug an
+  (Plan-Text je Review F-3 nachgezogen; ursprünglich „tragen die
+  `KLASSE=`-Eingabe".)
+- [x] Der Konsum bleibt unberührt: kein Zug an
   [`harness/tools/mutate.sh`](../../../../harness/tools/mutate.sh) Konsumpfad —
   die je-Fall-Rot-Stempel laufen je
   [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4
   weiter über den Bestand.
-- [ ] Doku-Update: die Form und ihre Grenze (was die Klasse wählt und was der
+- [x] Doku-Update: die Form und ihre Grenze (was die Klasse wählt und was der
   Diff-Anker [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
   daneben weiter trägt) stehen in
   [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md).
 - [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — kein Self-Review (Modul 8).
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — eine neue
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — eine neue
       Beobachtung ist auch eine Antwort („keine angefallen" wird notiert).
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang.
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen —
       hier geprüft (Repo ohne Wellen-Betrieb), nach dem `git mv`.
 
@@ -113,7 +118,7 @@ Adressierbarkeit der Menge ohne Bestands-Änderung.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | [`harness/tools/mutate-auswahl.sh`](../../../../harness/tools/mutate-auswahl.sh) — `faelle_ueber`/`faelle_fuer` | update | Klassen-Form: Eingabe `KLASSE=<stufe>` wählt je `# verify:`-Stufe alle Anlagen der Datei-Menge, diff-unabhängig; unbekannter Wert → laut Abbruch (fail-closed, [`MR-017`](../../../../harness/conventions.md#mr-017--default-regel-für-emittierte-prüfbereiche-fail-closed)); die Diff-Form bleibt und bleibt voreingestellt |
-| [`harness/tools/mutate-auswahl.sh`](../../../../harness/tools/mutate-auswahl.sh) — `lauf`/`shard-lauf` | update | Durchgriff: die `mutate-branch`-Schritte reichen `KLASSE=` an die Auswahl durch, damit der CI-Branch denselben Fall-Satz fährt |
+| [`harness/tools/mutate-auswahl.sh`](../../../../harness/tools/mutate-auswahl.sh) — `lauf`/`shard-lauf` | update | Durchgriff: die `mutate-branch`-Schritte lösen den Klassen-Anteil der Push-Adresse auf (`--klasse-<stufe>` im Ref, `adresse_lesen`); der Adress-Kanal reist über die CI-Grenze, eine `KLASSE=`-Umgebung reist nicht — je Review F-3 nachgezogen |
 | [`test/mutate-auswahl.bats`](../../../../test/mutate-auswahl.bats) | update | Wächter je neue Form (Happy · Negative/unbekannter Wert · Grenze: leere Ergebnis-Menge bricht) — je [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md) misst die Anlage den Quell-Bestand, nicht einen Nachbau |
 | [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) | update | die Form, ihre Grenze und ihre Stellung neben dem Diff-Anker je [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit) — §CI-Branch/§Greift-Modus |
 
@@ -146,6 +151,11 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   der Sensor-Text (§2, Doku-Update) nennt die Grenze und die Pflicht, die
   Klassen-Form nur im Anspruchs-Kontext zu nennen; ein bleibender Rest geht
   ins Register, nicht still.
+  **Ausgang (2026-11-30):** entfallen — der Sensor-Text nennt die Grenze
+  (`harness/sensors/mutate.md` §Die Klassen-Auswahl, trägt
+  `seit slice-mutations-auswahl-verify-klasse`); der Rest ins Register:
+  [`BEO-ALL/anspruchs-kontext-klausel-tragt-kein-waechter`](../observations/BEO-ALL/anspruchs-kontext-klausel-tragt-kein-waechter/observation.md)
+  (kein Wächter liest die Anspruchs-Kontext-Klausel).
 - Ein Fall der gewählten Klasse färbt nicht, weil sein Wächter keinen
   Fall-Zug trägt (Erstlauf-Klasse,
   [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/state.md))
@@ -153,15 +163,87 @@ unangetastet — + Review-Schluss + Lerneintrag in §7.
   ein Befund der Klasse geht an
   [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md),
   nicht still verworfen.
+  **Ausgang (2026-11-30):** eingetreten — die Auswahl-Form ist schuldfrei an
+  der Färbung je Verifikation; die Adresse ist
+  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  (liegt in `next/`): dessen Bedingung „Klassen-Auswahl im Bestand" ist mit
+  diesem Slice erfüllt — der Slice kann übernommen werden.
 - Die CI-Konsum-Seite liest die leere Ergebnis-Menge als grün und schreibt
   vakuum-true — **Ausgang bei Closure:** eingetreten-Form liegt vor und ist
   hier der Anlass (Befund der Rückführung); die fail-closed-Abbruch-Stufe
   (§2, LP1) trägt sie, der Rest geht je Fall an
   [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md).
+  **Ausgang (2026-11-30):** entfallen — die fail-closed-Abbruch-Stufe (LP1)
+  hält die leere Klasse laut ab (Exit ≠ 0, kein vakuum-`gruen`, je
+  Verifikation); der Rest ins Register:
+  [`BEO-ALL/leere-ergebnis-menge-haengt-nur-an-der-anlage`](../observations/BEO-ALL/leere-ergebnis-menge-haengt-nur-an-der-anlage/observation.md)
+  (die Wache rotiert über die Fall-Anlage; der Bestand trägt heute keine
+  leere Stufe).
 
 ## 7. Closure-Notiz
 
-- *(wird bei dessen Closure gefüllt)*
+- **Was hat funktioniert:** Die Klassen-Auswahl trägt den Fall-Satz der
+  full-smoke-Klasse diff-unabhängig und fail-closed je unbekannter Klasse und
+  leerer Menge (LP1, je Verifikation real gemessen — 65 `# verify:
+  full-smoke`-Fälle, Exit 10 mit Push-Ref
+  `mutate/slice-mutations-auswahl-verify-klasse--klasse-full-smoke-4eed611f`).
+  Der Review hat F-1 über die bereits verkörperte HIGH-Zeile des
+  Reviewer-Skills gefangen — die Kommentar-Qualität trägt der Review, kein
+  Gate.
+- **Was ging anders als geplant:** (1) LP2/§3 nannten den anderen
+  Durchgriffs-Kanal („`mutate-branch`-Schritte tragen die `KLASSE=`-Eingabe");
+  geliefert ist der Adress-Kanal — die Stufe reist im Push-Ref und
+  `adresse_lesen` löst sie, die Umgebung reist über die CI-Grenze nicht (F-3,
+  LOW) — der Plan-Text ist in diesem Zug nachgezogen. (2) Der echte
+  CI-Branch-Lauf über die Klasse ist der künftige Beleg; die Verifizierung hat
+  nichts remote geleert. (3) Die leere-Menge-Wache rotiert über die
+  Fall-Anlage; der Bestand trägt heute keine leere Stufe — Vermerk, kein
+  Mangel der Lieferung.
+- **Steering-Loop-Eintrag:** *geschärfte Regel* — die Klassen-Menge hat
+  keinen Anspruchs-Anker
+  ([`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)
+  hält den Anker am diff-getriebenen Pfad); die Klassen-Form ist nur im
+  Anspruchs-Kontext zu nennen
+  — liegt in `harness/sensors/mutate.md §Die Klassen-Auswahl (KLASSE=) — die
+  Menge ohne Diff-Anker` (trägt `seit slice-mutations-auswahl-verify-klasse`).
+  Auslöser: Risiko 1 von §6 (Abhilfe: der Sensor-Text nennt die Grenze). Die
+  Klasse aus F-1 ist bereits verkörpert (Reviewer-Skill, HIGH-Liste) — ihr
+  Gehalt ist gezählt, nicht neu verkörpert. **Lese-Schritt:** kein Eintrag des
+  Registers erreicht mit diesem Vorgang die Schwelle; die Bestands-Klassen
+  über der Schwelle warten auf den Ausgang der Welle-Closure — das Register
+  führt zwei beleglose Verzeichnisse, unberührt.
+- **Beobachtungs-Register
+  ([`../observations/`](../observations)):** fünf neue Verzeichnisse — drei
+  Finding-Klassen des Review (F-1 bis F-3) und je ein Rest der Risiko-Ausgänge
+  1 und 3; der Grenze-Eintrag
+  `BEO-TOOLS/mutate-auswahl-sieht-anlagen-vor-dem-claim-commit-nie` bekommt
+  keinen neuen Beleg (kein Auftreten je Verifikation):
+
+  ```sh
+  for S in teilersetzung-laesst-den-satzanfang-weg \
+           grenz-zusage-einer-adress-regel-nennt-keine-ausnahme \
+           plan-zusage-nennt-anderen-kanal-als-die-lieferung \
+           anspruchs-kontext-klausel-tragt-kein-waechter \
+           leere-ergebnis-menge-haengt-nur-an-der-anlage; do
+    printf '%-57s %s\n' "$S" "$(ls docs/plan/planning/observations/BEO-ALL/$S/evidence/*.md | wc -l)"
+  done
+  # teilersetzung-laesst-den-satzanfang-weg                1
+  # grenz-zusage-einer-adress-regel-nennt-keine-ausnahme   1
+  # plan-zusage-nennt-anderen-kanal-als-die-lieferung      1
+  # anspruchs-kontext-klausel-tragt-kein-waechter          1
+  # leere-ergebnis-menge-haengt-nur-an-der-anlage          1
+  ```
+- **Folge-Slices:** **keiner aus diesem Vorgang geschnitten.** Übernahme-Hinweis:
+  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md)
+  (liegt in `next/`) — seine Bedingung „Klassen-Auswahl im Bestand" ist mit
+  diesem Slice erfüllt; der Slice kann übernommen werden (Risiko 2 aus §6
+  trägt denselben Ausgang).
+- **Risiken aus §6:** drei Ausgänge — 1 *entfallen* (Rest ins Register), 2
+  *eingetreten* auf
+  [`slice-mutations-full-smoke-faerbe-lauf`](../next/slice-mutations-full-smoke-faerbe-lauf.md),
+  3 *entfallen* (Rest ins Register) — je mit Begründung in §6.
+- **`make gates` grün:** *(Häkchen und Beleg im Commit nach dem `git mv`,
+  je frisch wiederholtem Lauf und ADR-0111-Keys auf dem Tip.)*
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
