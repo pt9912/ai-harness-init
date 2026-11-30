@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/pt9912/ai-harness-init/internal/archive"
 )
@@ -265,9 +266,13 @@ func TestAnwendenSchreibtBeideStubArtenAusDerVorlage(t *testing.T) {
 		"**Welle:** [wave-10](wave-10-eine-welle.md)\n" +
 		"**Archiviert mit:** wave-10 · **Geschlossen:** 2026-05-05\n" +
 		// Der Folge-Slice slice-176 liegt in diesem Baum nirgends — er steht
-		// darum ohne Link statt mit einem toten.
-		"**Hervorgegangen:** [`BEO-ALL/commit-message-ohne-traceability-kennung`]" +
-			"(../../observations/BEO-ALL/commit-message-ohne-traceability-kennung/observation.md) · slice-176\n"
+		// darum ohne Link statt mit einem toten. Die Kette uebersteigt die
+		// stubZeilenGrenze und steht in der Fortsetzungs-Form (Kopf von
+		// umbrocheneStubZeilen); der BEO-Link-Token ist breiter als die Zeile
+		// und wird darum hart geteilt — die benannte Grenze der Form.
+		"**Hervorgegangen:**\n" +
+			"  [`BEO-ALL/commit-message-ohne-traceability-kennung`](../../observations/BEO-ALL/commit-message-ohne-traceability-kennu\n" +
+			"  ng/observation.md) · slice-176\n"
 	if mitglied != wantMitglied {
 		t.Errorf("Slice-Stub (Mitglied) =\n%q\nwant\n%q", mitglied, wantMitglied)
 	}
@@ -707,6 +712,124 @@ func baumListe(t *testing.T, root string) []string {
 	return out
 }
 
+// TestStubZeilenHaltenHundertzwanzigJeStubArt misst die stubZeilenGrenze am
+// echten Lauf je Stub-Art — Slice, Welle, Report und Umzug — mit Real-Werten:
+// lange Datei-Namen treiben die Zeiger-Zeilen ueber die Grenze, eine lange
+// Kennungs-Kette das `Hervorgegangen:`-Feld, die Stillgelegt-Fassung den
+// Umzugs-Stub. Der Umbruch folgt der Fortsetzungs-Form (Kopf von
+// umbrocheneStubZeilen); die Pfad-Tokens bleiben hier ganz auf einer
+// Fortsetzung. Die Gegenprobe zu dieser Grenze haelt
+// TestStubZeilenFortsetzungsFormBrichtDeterministisch fest; dem Entfernen des
+// Grenzzaehlers dient test/mutations/893-stub-umbruch-grenze-hoch.sh.
+func TestStubZeilenHaltenHundertzwanzigJeStubArt(t *testing.T) {
+	root := baueBaum(t)
+	done := filepath.Join(root, "docs", "plan", "planning", "done")
+	sliceDatei := "slice-100-" + strings.Repeat("langer-name-", 5) + "ende.md"
+	planDatei := "wave-10-" + strings.Repeat("namens-lange-", 5) + "ende.md"
+	reportDatei := "2026-05-05-slice-100-runde-" + strings.Repeat("langer-name-", 5) + "ende.md"
+
+	// Der Welle-Plan unter seinem langen Namen statt des kurzen aus baueBaum,
+	// der lang titulierte Slice als zweites Mitglied, je ein Folge-Slice fuer
+	// die Kennungs-Kette, der lange Report und die zweite ADR-Referenz, die
+	// den Umzugs-Stub auf die lange Alt-Adresse zieht.
+	schreibe(t, filepath.Join(done, planDatei),
+		"# Welle wave-10: Der lange Wellen-Titel "+strings.Repeat("mit-zusatz-", 10)+"Ende\n\n## 1. Ziel\n")
+	if err := os.Remove(filepath.Join(done, "wave-10-eine-welle.md")); err != nil {
+		t.Fatal(err)
+	}
+	schreibe(t, filepath.Join(done, sliceDatei),
+		"# Slice slice-100: Der lange Gegenstand mit einem Titel, der die Zeilen-Grenze des Stubs uebersteigt und in der Fortsetzungs-Form gebrochen wird\n\n"+
+			"**Welle:** wave-10\n\n## 7. Closure-Notiz\n\n"+
+			"- **Beobachtungs-Register:** BEO-ALL/name-des-laufenden-beobachtung auf 4x\n"+
+			"  erhoeht (Belege im Register der Sub-Area-Archivierung)\n"+
+			"- **Beobachtungs-Register:** BEO-ARC/zweiter-langer-name-fuer-die-kette auf 2x\n"+
+			"- **Folge-Slices:** slice-179-lang (Vorgaenger) — liegt in `open/`,\n"+
+			"  slice-180-lang (Nachfolger) — liegt in `next/`\n")
+	schreibe(t, filepath.Join(root, "docs", "plan", "planning", "open", "slice-179-lang.md"), "# x\n")
+	schreibe(t, filepath.Join(root, "docs", "plan", "planning", "next", "slice-180-lang.md"), "# x\n")
+	schreibe(t, filepath.Join(root, "docs", "reviews", reportDatei), "# Review\n")
+	schreibe(t, filepath.Join(root, "docs", "plan", "adr", "0034-lange-referenz.md"),
+		"Siehe [slice-100](../planning/done/"+sliceDatei+").\n")
+
+	b := einsammeln(t, root, "wave-10")
+	g := &gitMitschreiber{root: root, zipPfad: "docs/plan/planning/done/wave-10/" + archivNameTest}
+	var aus bytes.Buffer
+	if err := archive.Anwenden(root, b, indexDateien(t, root), g, &aus); err != nil {
+		t.Fatal(err)
+	}
+
+	lineGrenze := func(t *testing.T, stub string) {
+		t.Helper()
+		for _, zeile := range strings.Split(stub, "\n") {
+			if utf8.RuneCountInString(zeile) > 120 {
+				t.Errorf("Stub-Zeile mit %d Zeichen ueber stubZeilenGrenze: %q", utf8.RuneCountInString(zeile), zeile)
+			}
+		}
+	}
+	bestaetigt := func(t *testing.T, stub, zeile string) {
+		t.Helper()
+		if !strings.Contains(stub, zeile+"\n") {
+			t.Errorf("Fortsetzungs-Form der Zeile fehlt:\n%q\nwant Zeile %q", stub, zeile)
+		}
+	}
+	// beginnt meldet den Fund einer Zeile mit dem Praefix. Die Slice-Stubs
+	// tragen dort zwei Grenzklassen des Umbruchs nebeneinander: der
+	// BEO-ALL-Link (Token 116 Zeichen) steht als GANZES auf seiner
+	// Fortsetzungs-Zeile, der BEO-ARC-Link (Token 124 Zeichen) wird hart
+	// geteilt — die Token-Teilung misst
+	// TestStubZeilenFortsetzungsFormBrichtDeterministisch, Fall 3, am
+	// synthetischen Einzeiler.
+	beginnt := func(t *testing.T, stub, praefix string) {
+		t.Helper()
+		for _, zeile := range strings.Split(stub, "\n") {
+			if strings.HasPrefix(zeile, praefix) {
+				return
+			}
+		}
+		t.Errorf("keine Fortsetzungs-Zeile mit Praefix %q:\n%q", praefix, stub)
+	}
+	bewegt := []struct{ name, pfad string }{
+		{"Slice-Stub", "docs/plan/planning/done/wave-10/" + sliceDatei},
+		{"Welle-Stub", "docs/plan/planning/done/wave-10/" + planDatei},
+		{"Report-Stub", "docs/reviews/" + reportDatei},
+		{"Umzugs-Stub", "docs/plan/planning/done/" + sliceDatei},
+	}
+	zeigerzeile := "> `unzip -p " + "docs/plan/planning/done/wave-10/" + archivNameTest
+	fortsetzung := map[string][]string{
+		"Slice-Stub": {
+			zeigerzeile,
+			"  docs/plan/planning/done/wave-10/" + sliceDatei + "`",
+		},
+		"Welle-Stub": {
+			zeigerzeile,
+			"  docs/plan/planning/done/wave-10/" + planDatei + "`",
+		},
+		"Report-Stub": {
+			zeigerzeile,
+			"  docs/reviews/" + reportDatei + "`",
+		},
+		"Umzugs-Stub": {
+			// Der Umzugs-Zeiger bleibt GANZ stehen: sein Pfad-Token (109
+			// Zeichen) liegt unter der Grenze, die Zeile braucht keinen Bruch.
+			"> `docs/plan/planning/done/wave-10/" + sliceDatei + "`",
+			"  Der Umzugs-Stub behält diese Zeile an der alten Pfad-Adresse, weil ein Baum, den der Verweis-Nachzug nicht erreicht,",
+		},
+	}
+	for _, bew := range bewegt {
+		t.Run(bew.name, func(t *testing.T) {
+			stub := lesen(t, root, bew.pfad)
+			lineGrenze(t, stub)
+			for _, z := range fortsetzung[bew.name] {
+				bestaetigt(t, stub, z)
+			}
+			if bew.name == "Slice-Stub" {
+				beginnt(t, stub, "  [`BEO-ALL/")
+				bestaetigt(t, stub, "  [`BEO-ALL/name-des-laufenden-beobachtung`](../../observations/BEO-ALL/name-des-laufenden-beobachtung/observation.md)")
+			}
+		})
+	}
+}
+
 // TestAnwendenBrichtVorDemKuerzenAb misst die Zusage der Rueckleseprobe: ein
 // Archiv, das nach dem Schreiben nicht lesbar oder nicht byte-gleich zu seinen
 // Quellen ist, beendet den Lauf, BEVOR ein Original zum Stub gekuerzt wird —
@@ -844,6 +967,10 @@ func TestAnwendenSchreibtDenUmzugsStubAnDerFlachenAdresse(t *testing.T) {
 		t.Fatal(err)
 	}
 	altAdresse := "docs/plan/planning/done/slice-100-a.md"
+	// Die Stillgelegt-Fassung ist breiter als stubZeilenGrenze und steht in
+	// der Fortsetzungs-Form (Kopf von umbrocheneStubZeilen): Leit-Prefix leer,
+	// Fortsetzung mit zwei Leerzeichen, Bruch am letzten Leerzeichen vor der
+	// Grenze.
 	want := "# Der erste Gegenstand\n" +
 		"\n" +
 		"> **UMZUGEZOGEN** — der Volltext liegt an der neuen Arbeitsbaum-Adresse:\n" +
@@ -852,10 +979,11 @@ func TestAnwendenSchreibtDenUmzugsStubAnDerFlachenAdresse(t *testing.T) {
 		"**Archiviert mit:** wave-10\n" +
 		"## 2. Definition of Done\n" +
 		"## 7. Closure-Notiz\n" +
-		"- **Gegenstand:** wave-10 — der Volltext dieses Slices liegt byte-genau an der Adresse, die der Umzugs-Zeiger nennt. " +
-		"Der Umzugs-Stub behält diese Zeile an der alten Pfad-Adresse, weil ein Baum, den der Verweis-Nachzug nicht erreicht, auf sie verweist. " +
-		"Die Referenz löst nach dem Ablage-Lauf an dieser Adresse weiter auf, statt ins Leere zu zeigen. " +
-		"Der Originaltext liegt in der Archiv-Abgabe des Laufs, der Stub trägt die weiter auflösenden Adressen je eingehender Verweis.\n"
+		"- **Gegenstand:** wave-10 — der Volltext dieses Slices liegt byte-genau an der Adresse, die der Umzugs-Zeiger nennt.\n" +
+		"  Der Umzugs-Stub behält diese Zeile an der alten Pfad-Adresse, weil ein Baum, den der Verweis-Nachzug nicht erreicht,\n" +
+		"  auf sie verweist. Die Referenz löst nach dem Ablage-Lauf an dieser Adresse weiter auf, statt ins Leere zu zeigen. Der\n" +
+		"  Originaltext liegt in der Archiv-Abgabe des Laufs, der Stub trägt die weiter auflösenden Adressen je eingehender\n" +
+		"  Verweis.\n"
 	if got := lesen(t, root, altAdresse); got != want {
 		t.Errorf("Umzugs-Stub an der Alt-Adresse =\n%q\nwant\n%q", got, want)
 	}

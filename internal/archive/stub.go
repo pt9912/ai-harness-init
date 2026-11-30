@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -96,6 +97,11 @@ func AusVorlage(vorlage string, ersetzungen []Ersetzung) (string, error) {
 // Aufruf aus. Gedeckt wie AusVorlage ueber TestAusVorlageFaelltOhneVorlageAus;
 // die Umzugs-Fassung haelt TestAnwendenBrichtBeiVerletzterUmzugStubFormAb am
 // Lauf (die Vorlage ohne ihren Zeiger-Block).
+//
+// Nach der Ersetzung haelt umbrocheneStubZeilen jede erzeugte Zeile an
+// stubZeilenGrenze — die Fortsetzungs-Form loest sich in der Generierung, nicht
+// am Form-Merkmal der Vorlage; ihr Wortlaut steht am Kopf von
+// umbrocheneStubZeilen.
 func AusVorlageAn(vorlage, marke string, ersetzungen []Ersetzung) (string, error) {
 	roh, err := os.ReadFile(vorlage)
 	if errors.Is(err, os.ErrNotExist) {
@@ -108,7 +114,96 @@ func AusVorlageAn(vorlage, marke string, ersetzungen []Ersetzung) (string, error
 	for _, e := range ersetzungen {
 		text = strings.ReplaceAll(text, e.Platzhalter, e.Wert)
 	}
-	return text, nil
+	return umbrocheneStubZeilen(text), nil
+}
+
+// stubZeilenGrenze ist die Zeilen-Laenge erzeugter Stubs in Zeichen (Runen):
+// die Zeiger-Zeilen (Archiv- und Umzugs-Zeiger) und die Feld-Zeilen mit
+// Kennungs-Kette (`Hervorgegangen:`) werden deterministisch umgebrochen, damit
+// ein Ziel mit Zeilen-Gate nach einem Archivierungs-Lauf nicht rot steht. Der
+// Wert ist die Setzung des Traegers; ein Ziel kann ein anderes Zeilen-Gate
+// tragen — die Fortsetzungs-Form bleibt unabhaengig davon tragbar. Die Messung
+// liest Runen, nicht Bytes, und der Unterschied ist gebunden: der
+// Gedankenstrich (3 Bytes) und die Umlaute (je 2 Bytes) der Stillgelegt-Fassung
+// liegen in ihren Bruch-Fenstern, und unter Byte-Zählung weichen alle vier
+// Fortsetzungs-Zeilen der Fassung von dieser Form ab — gedeckt von
+// TestAnwendenSchreibtDenUmzugsStubAnDerFlachenAdresse (die Fassung ist
+// byte-genau) und der Umzugs-Stub-Fassung in
+// TestStubZeilenHaltenHundertzwanzigJeStubArt.
+const stubZeilenGrenze = 120
+
+// umbrocheneEinrueckung ist die Einrueckung einer Fortsetzungs-Zeile.
+const umbrocheneEinrueckung = "  "
+
+// umbrocheneStubZeilen haelt jede Zeile des erzeugten Stubs an
+// stubZeilenGrenze: Zeilen unter der Grenze bleiben byte-identisch, eine Zeile
+// darueber bricht nach der FORTSETZUNGS-FORM. Der Leit-Prefix der Zeile — die
+// fuehrenden Blockquote-Marker (`>`) und Leerzeichen — wiederholt sich auf
+// jeder Fortsetzungs-Zeile, die Fortsetzung traegt zusaetzlich
+// umbrocheneEinrueckung, und der Bruch liegt am letzten Leerzeichen vor der
+// Grenze. Reicht bis dahin kein Leerzeichen (ein Token wie ein Pfad, der die
+// Grenze allein uebersteigt), bricht die Zeile hart an der Grenze — der eine
+// Fall, in dem ein Token geteilt wird. Wo der Bruch an Leerzeichen liegt
+// (Regelfall), teilt der Umbruch kein Token: ein Markdown-Link oder ein
+// Code-Span bleibt ganz auf einer Zeile der Fortsetzung.
+//
+// Die Form der ZEILEN kommt weiterhin aus der Vorlage (ADR-0033 Festlegung 3);
+// der Umbruch ist eine Eigenschaft des Traegers und loest sich in der
+// Generierung, nicht am Form-Merkmal. Gedeckt von
+// TestStubZeilenFortsetzungsFormBrichtDeterministisch (die Form, byte-genau),
+// TestStubZeilenHaltenHundertzwanzigJeStubArt (die Grenze am echten Lauf je
+// Stub-Art) und TestKuerzeLaesstNurH1ZeigerUndFeldblock (unter der Grenze
+// byte-identisch).
+func umbrocheneStubZeilen(inhalt string) string {
+	zeilen := strings.Split(inhalt, "\n")
+	for i, z := range zeilen {
+		if utf8.RuneCountInString(z) > stubZeilenGrenze {
+			zeilen[i] = umbrocheneZeile(z)
+		}
+	}
+	return strings.Join(zeilen, "\n")
+}
+
+// umbrocheneZeile bricht EINE Zeile auf die Fortsetzungs-Form um. Der Leit-
+// Prefix (alle fuehrenden `>`- und Leerzeichen-Zeichen) traegt jede
+// Fortsetzungs-Zeile samt umbrocheneEinrueckung; der Bruch liegt am letzten
+// Leerzeichen der ersten grenze Zeichen des Rests, fehlen sie dort, hart an
+// der Grenze. Umbruchs-Berechnung in Zeichen, der Schnitt in
+// Bytes: die Teilzeichenkette vorn re-encodiert dieselben Bytes wie der Rest-
+// Anfang, sein LastIndex liefert darum den Byte-Schnitt.
+func umbrocheneZeile(zeile string) string {
+	rest := strings.TrimLeft(zeile, "> ")
+	prefix := zeile[:len(zeile)-len(rest)]
+	grenze := stubZeilenGrenze - utf8.RuneCountInString(prefix) - len(umbrocheneEinrueckung)
+	// Ein Leit-Prefix, der die Grenze allein verbraucht, ist kein Stub-Zeilen-
+	// Fall — der Deckel haelt die Schleife terminierend (je Durchgang wandern
+	// mindestens grenze Zeichen in eine Teile-Zeile).
+	if grenze < 1 {
+		grenze = 1
+	}
+	var teile []string
+	for {
+		if utf8.RuneCountInString(rest) <= grenze {
+			teile = append(teile, rest)
+			break
+		}
+		vorn := string([]rune(rest)[:grenze])
+		schneide := strings.LastIndex(vorn, " ")
+		if schneide <= 0 {
+			schneide = len(vorn)
+		}
+		teile = append(teile, rest[:schneide])
+		rest = strings.TrimLeft(rest[schneide:], " ")
+	}
+	var zeilen []string
+	for i, t := range teile {
+		if i == 0 {
+			zeilen = append(zeilen, prefix+t)
+			continue
+		}
+		zeilen = append(zeilen, prefix+umbrocheneEinrueckung+t)
+	}
+	return strings.Join(zeilen, "\n")
 }
 
 // Kuerze zieht aus einer Stub-Vorlage die drei Teile heraus, die die Ziel-Form
@@ -334,16 +429,20 @@ var sliceRE = regexp.MustCompile(`slice-(?:[0-9]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)`)
 var ausgangsZeileRE = regexp.MustCompile(`(?m)^- \*\*(?:Beobachtungs-Register|Folge-Slices)`)
 
 // Hervorgegangen liefert den Wert des Stub-Felds `Hervorgegangen:` — die
-// Kennungen, die den Vorgang ueberlebt haben. Quelle sind die zwei Zeilen der
-// Closure-Notiz, die einen Ausgang tragen: die Register-Zeile und die
-// Folge-Slice-Zeile. Traegt die Datei keine davon, steht der Leerwert.
+// Kennungen, die den Vorgang ueberlebt haben. Quelle sind die zwei
+// AUSGANGS-LISTENPUNKTE der Closure-Notiz: die Mark-Zeilen
+// (`- **Beobachtungs-Register`, `- **Folge-Slices`) samt ihrer eingerueckten
+// Folgezeilen (ausgangsZeilen) — ein Listenpunkt, der ueber mehrere Zeilen
+// umbrochen ist, traegt seine Kennungen auch dort, nicht nur auf der
+// Mark-Zeile. Traegt die Datei keinen der zwei, steht der Leerwert.
 //
 // Jede Kennung wird als Anker-Link NEU GEBAUT, nicht abgeschrieben: die Pfade der
 // Closure-Notiz gelten fuer die flache done/-Ebene, der Stub liegt eine Ebene
 // tiefer — und die ID-Link-Pflicht des Doku-Gates gilt im Stub wie ueberall.
 // Ein Folge-Slice, den der Lifecycle nicht mehr fuehrt, steht ohne Link da statt
 // mit einem toten (SlicePfadRelativ liefert dafuer "", nummeriert wie benannt).
-// Gedeckt von TestHervorgegangenBautAnkerLinks.
+// Gedeckt von TestHervorgegangenBautAnkerLinks und der Umbruch-Fassung in
+// TestHervorgegangenLiestDenGanzenListenpunkt.
 //
 // GRENZE, gemessen: ein Fliesstext-Token "slice-<x>", das keine Datei im
 // Lifecycle referenziert (etwa ein Befehlsname wie "make slice-mv" statt
@@ -354,9 +453,13 @@ var ausgangsZeileRE = regexp.MustCompile(`(?m)^- \*\*(?:Beobachtungs-Register|Fo
 // bewegten Datei) gibt es hier nicht. Gedeckt von
 // TestHervorgegangenFliesstextTokenBleibtVonEchterKennungUnunterscheidbar.
 func Hervorgegangen(root, inhalt, welleID string) string {
-	zeilen := ausgangsZeilen(inhalt)
-	if len(zeilen) == 0 {
+	grupen := ausgangsZeilen(inhalt)
+	if len(grupen) == 0 {
 		return leerwert
+	}
+	var zeilen []string
+	for _, g := range grupen {
+		zeilen = append(zeilen, g...)
 	}
 	verbund := strings.Join(zeilen, "\n")
 	var teile []string
@@ -375,9 +478,9 @@ func Hervorgegangen(root, inhalt, welleID string) string {
 		}
 	}
 	var folge []string
-	for _, z := range zeilen {
-		if strings.HasPrefix(z, "- **Folge-Slices") {
-			folge = append(folge, z)
+	for _, g := range grupen {
+		if strings.HasPrefix(g[0], "- **Folge-Slices") {
+			folge = append(folge, g...)
 		}
 	}
 	for _, id := range eindeutig(sliceRE.FindAllString(strings.Join(folge, "\n"), -1)) {
@@ -393,15 +496,43 @@ func Hervorgegangen(root, inhalt, welleID string) string {
 	return strings.Join(teile, " · ")
 }
 
-// ausgangsZeilen liefert die Zeilen der Closure-Notiz, die einen Ausgang tragen.
-func ausgangsZeilen(inhalt string) []string {
-	var out []string
+// ausgangsZeilen liefert die ZEILEN-GRUPPEN der Closure-Notiz, die einen
+// Ausgang tragen: je erkannter Mark-Zeile (ausgangsZeileRE) die Mark-Zeile und
+// ihre eingerueckten Folgezeilen — der ganze Listenpunkt statt nur der
+// Mark-Zeile. Die Gruppe endet an der naechsten nicht-eingerueckten,
+// nicht-leeren Zeile; eine Leerzeile schliesst sie ebenso (der Kopf von
+// istFolgezeile). Die zwei Klassen tragen dieselbe Lesung — derselbe
+// Zeilen-Gruppen-Satz, nicht eine Fassung je Klasse.
+// Gedeckt von TestHervorgegangenLiestDenGanzenListenpunkt (Umbruch),
+// TestHervorgegangenUmbruchLiestWieDieEinzeiligeFassung (byte-identisch mit
+// der einzeiligen Fassung) und
+// TestHervorgegangenLesungEndetAnDerNichteingeruecktenZeile (das Ende).
+func ausgangsZeilen(inhalt string) [][]string {
+	var grupen [][]string
+	offen := -1
 	for _, z := range strings.Split(inhalt, "\n") {
-		if ausgangsZeileRE.MatchString(z) {
-			out = append(out, z)
+		switch {
+		case ausgangsZeileRE.MatchString(z):
+			offen = len(grupen)
+			grupen = append(grupen, []string{z})
+		case offen >= 0 && istFolgezeile(z):
+			grupen[offen] = append(grupen[offen], z)
+		default:
+			offen = -1
 		}
 	}
-	return out
+	return grupen
+}
+
+// istFolgezeile meldet, ob eine Zeile als eingerueckte Fortsetzung des
+// laufenden Ausgangs-Listenpunkts zu lesen ist. Eine leere Zeile gibt false —
+// sie schliesst den laufenden Punkt; eine Fortsetzung, die erst nach ihr
+// steht, faellt aus dem Feld. GRENZE, benannt statt verschwiegen: der
+// Markdown-Listenpunkt bliebe nach einer Leerzeile formal bestehen, die Lesung
+// liest ueber eine Leerzeile nicht fort — ein Punkt, der erst nach einer
+// Leerzeile weiterumbrochen ist, traegt seine Folgezeilen nicht im Feld.
+func istFolgezeile(z string) bool {
+	return strings.HasPrefix(z, " ") || strings.HasPrefix(z, "\t")
 }
 
 // eindeutig sortiert und dedupliziert — der Stub soll bei gleichem Eingang

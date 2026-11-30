@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/pt9912/ai-harness-init/internal/archive"
 )
@@ -413,6 +414,179 @@ func TestHervorgegangenFliesstextTokenBleibtVonEchterKennungUnunterscheidbar(t *
 	want := "slice-mv"
 	if got != want {
 		t.Fatalf("Hervorgegangen = %q, want %q (dokumentierte Grenze, kein Existenz-Guard)", got, want)
+	}
+}
+
+// TestHervorgegangenLiestDenGanzenListenpunkt: eine Mark-Zeile, deren Listenpunkt
+// ueber eingerueckte Zeilen umbrochen ist, traegt ihre Kennungen auch aus den
+// Folgezeilen ins Feld — derselbe Verbund, den beoRE, adrRE und sliceRE lesen.
+// Die Lesung liegt an ausgangsZeilen; gemessen wird hier der echte Pfad
+// (Hervorgegangen). Gegenbeispiel:
+// test/mutations/892-stub-lesung-folgezeilen-weg.sh streicht die Folgezeilen.
+func TestHervorgegangenLiestDenGanzenListenpunkt(t *testing.T) {
+	root := lesungsBaum(t)
+	mehrzeilig := strings.Join([]string{
+		"## 7. Closure-Notiz",
+		"- **Beobachtungs-Register:** BEO-ALL/lesung-liest-den-ganzen-punkt auf 1x",
+		"  erhoeht (Beleg: evidence/lesung-umbruch.md); siehe",
+		"  ADR-0061 am selben Ort",
+		"- **Folge-Slices:** slice-182 (Titel) — liegt in `open/`,",
+		"  slice-lesung-umbruch (Titel) — liegt in `next/`",
+		"- **Risiken:** keine offenen",
+	}, "\n")
+	got := archive.Hervorgegangen(root, mehrzeilig, "wave-10")
+	want := "[`BEO-ALL/lesung-liest-den-ganzen-punkt`](../../observations/BEO-ALL/lesung-liest-den-ganzen-punkt/observation.md) · " +
+		"[`ADR-0061`](../../../adr/0061-y.md) · " +
+		"[slice-182](../../open/slice-182-vorgaenger.md) · [slice-lesung-umbruch](../../next/slice-lesung-umbruch.md)"
+	if got != want {
+		t.Fatalf("Hervorgegangen (umbrochener Punkt) =\n%q\nwant\n%q", got, want)
+	}
+}
+
+// lesungsBaum legt den Baum fuer die Lesungs-Tests an: eine ADR-0061-Datei und
+// zwei Folge-Slices an zwei Lifecycle-Orten.
+func lesungsBaum(t *testing.T) string {
+	root := t.TempDir()
+	schreibe(t, filepath.Join(root, "docs", "plan", "adr", "0061-y.md"), "# ADR\n")
+	schreibe(t, filepath.Join(root, "docs", "plan", "planning", "open", "slice-182-vorgaenger.md"), "# x\n")
+	schreibe(t, filepath.Join(root, "docs", "plan", "planning", "next", "slice-lesung-umbruch.md"), "# x\n")
+	return root
+}
+
+// TestHervorgegangenUmbruchLiestWieDieEinzeiligeFassung: derselbe Ausgangs-
+// Listenpunkt — einzeilig und ueber eingerueckte Folgezeilen umbrochen — liefert
+// byte-identische Felder. Die Lesung darf die Umbruch-Fassung nur als andere
+// Form desselben Punkts lesen, nicht als anderen Inhalt.
+func TestHervorgegangenUmbruchLiestWieDieEinzeiligeFassung(t *testing.T) {
+	root := lesungsBaum(t)
+	einzeilig := "- **Beobachtungs-Register:** BEO-ALL/lesung-liest-den-ganzen-punkt auf 1x erhoeht (Beleg: evidence/lesung-umbruch.md); siehe ADR-0061 am selben Ort\n" +
+		"- **Folge-Slices:** slice-182 (Titel) — liegt in `open/`, slice-lesung-umbruch (Titel) — liegt in `next/`\n"
+	mehrzeilig := strings.Join([]string{
+		"- **Beobachtungs-Register:** BEO-ALL/lesung-liest-den-ganzen-punkt auf 1x",
+		"  erhoeht (Beleg: evidence/lesung-umbruch.md); siehe",
+		"  ADR-0061 am selben Ort",
+		"- **Folge-Slices:** slice-182 (Titel) — liegt in `open/`,",
+		"  slice-lesung-umbruch (Titel) — liegt in `next/`",
+	}, "\n")
+	got := archive.Hervorgegangen(root, mehrzeilig, "wave-10")
+	want := archive.Hervorgegangen(root, einzeilig, "wave-10")
+	if got != want {
+		t.Fatalf("umbrochener Punkt =\n%q\nwant identisch zur einzeiligen Fassung\n%q", got, want)
+	}
+}
+
+// TestHervorgegangenLesungEndetAnDerNichteingeruecktenZeile haelt das Ende der
+// Listenpunkt-Lesung fest, wie es am ausgangsZeilen-Kopf steht: eine
+// nicht-eingerueckte Zeile schliesst den laufenden Punkt, und eine Leerzeile
+// ebenso — eine eingerueckte Zeile hinter beiden gehoert nicht mehr zum Mark.
+func TestHervorgegangenLesungEndetAnDerNichteingeruecktenZeile(t *testing.T) {
+	faelle := []struct{ name, inhalt, want string }{
+		{
+			"nicht-eingerueckte Zeile schliesst den Punkt",
+			"## 7\n" +
+				"- **Beobachtungs-Register:** BEO-ALL/lesungs-ende auf 1x\n" +
+				"**Rolle:** Planner · **Datum:** 2026-01-01\n" +
+				"  BEO-XY/hinter-dem-schluss-gehoert-nicht-zum-punkt\n",
+			"[`BEO-ALL/lesungs-ende`](../../observations/BEO-ALL/lesungs-ende/observation.md)",
+		},
+		{
+			"Leerzeile schliesst den Punkt",
+			"## 7\n" +
+				"- **Beobachtungs-Register:** BEO-ALL/lesungs-ende-auf 1x\n" +
+				"\n" +
+				"  BEO-XY/nach-der-leerzeile-gehoert-nicht-zum-punkt\n",
+			"[`BEO-ALL/lesungs-ende-auf`](../../observations/BEO-ALL/lesungs-ende-auf/observation.md)",
+		},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			if got := archive.Hervorgegangen(t.TempDir(), f.inhalt, "wave-10"); got != f.want {
+				t.Fatalf("Hervorgegangen = %q, want %q", got, f.want)
+			}
+		})
+	}
+}
+
+// TestStubZeilenFortsetzungsFormBrichtDeterministisch haelt die Fortsetzungs-
+// Form des Umbruchs byte-genau fest, wie sie am Kopf von stubZeilenGrenze und
+// umbrocheneStubZeilen steht: Leit-Prefix wiederholt sich, die Fortsetzung
+// traegt zwei Leerzeichen, der Bruch liegt am letzten Leerzeichen vor der
+// Grenze; reicht dort keins, bricht die Zeile hart und teilt den Token. Die
+// drei Faelle decken die drei Bruch-Klassen: Trennzeichen-Bruch am Zeiger,
+// Trennzeichen-Bruch im Feld und den harten Schnitt um das Token.
+func TestStubZeilenFortsetzungsFormBrichtDeterministisch(t *testing.T) {
+	root := t.TempDir()
+	pfad := filepath.Join(vorlagenBaum(t, root), "form-vorlage.template.md")
+	vorlage := "# T\n\n> **ARCHIVIERT** — Volltext:\n> `unzip -p done/x/archive.zip <Pfad>`\n\n**Feld:** <Wert>\n"
+	schreibe(t, pfad, vorlage)
+
+	// Zwoelf Token zu je zehn Zeichen, mit Leerzeichen verbunden: 131 Zeichen.
+	token := make([]string, 12)
+	for i := range token {
+		token[i] = "abcdefghij"
+	}
+	tokens := strings.Join(token, " ")
+
+	faelle := []struct {
+		name  string
+		pfadW string
+		wertW string
+		want  string
+	}{
+		{
+			"Bruch am letzten Leerzeichen vor der Grenze (Zeiger)",
+			// Der Pfad-Token (93 Zeichen) laesst sich nicht mehr auf die
+			// Zeiger-Zeile ziehen; der Bruch liegt hinter der Archiv-Adresse,
+			// der Token geht GANZ auf die Fortsetzung.
+			strings.Repeat("ab", 45) + ".md",
+			"kurz",
+			"# T\n\n> **ARCHIVIERT** — Volltext:\n" +
+				"> `unzip -p done/x/archive.zip\n" +
+				">   " + strings.Repeat("ab", 45) + ".md`\n" +
+				"\n**Feld:** kurz\n",
+		},
+		{
+			"Bruch am letzten Leerzeichen vor der Grenze (Feld)",
+			// Neun Token passen hinter das Feld-Label in 108 Zeichen; der
+			// Zehnte waere ueber der Grenze und startet die Fortsetzung.
+			"kurz",
+			tokens,
+			"# T\n\n> **ARCHIVIERT** — Volltext:\n" +
+				"> `unzip -p done/x/archive.zip kurz`\n" +
+				"\n**Feld:** " + strings.Join(token[:9], " ") + "\n" +
+				"  " + strings.Join(token[9:], " ") + "\n",
+		},
+		{
+			"haarter Schnitt, wenn das Token allein die Grenze uebersteigt",
+			// Ein Token aus 130 Zeichen ohne ein einziges Leerzeichen: der
+			// Bruch am Feld-Label legt es auf eine eigene Zeile, und diese
+			// Zeile wird an Zeichen 118 hart geteilt — der eine Fall, in dem
+			// ein Token geteilt wird, wie es der Kopf von umbrocheneZeile
+			// benennt.
+			"kurz",
+			strings.Repeat("abcdefghij", 13),
+			"# T\n\n> **ARCHIVIERT** — Volltext:\n" +
+				"> `unzip -p done/x/archive.zip kurz`\n" +
+				"\n**Feld:**\n" +
+				"  " + strings.Repeat("abcdefghij", 11) + "abcdefgh\n" +
+				"  ijabcdefghij\n",
+		},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			text, err := archive.AusVorlage(pfad, []archive.Ersetzung{{"<Pfad>", f.pfadW}, {"<Wert>", f.wertW}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if text != f.want {
+				t.Fatalf("Umbruch =\n%q\nwant\n%q", text, f.want)
+			}
+			for _, zeile := range strings.Split(text, "\n") {
+				if utf8.RuneCountInString(zeile) > 120 {
+					t.Errorf("erzeugte Zeile ueber stubZeilenGrenze (%d): %q", utf8.RuneCountInString(zeile), zeile)
+				}
+			}
+		})
 	}
 }
 
