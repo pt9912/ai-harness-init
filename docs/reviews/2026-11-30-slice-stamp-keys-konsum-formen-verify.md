@@ -2,7 +2,7 @@
 
 Arbeitsbaum `/Development/ai-harness-init-konsumfix`, Zweig-Tip `5f65dafb`
 (je-Check-Key aus dem Gates-Endlauf über der Plan-Korrektur `0f19d6ec`).
-Geprüft gegen [§2 des Plans](../plan/planning/in-progress/slice-stamp-keys-konsum-formen.md)
+Geprüft gegen [§2 des Plans](../plan/planning/done/slice-stamp-keys-konsum-formen.md)
 und die Messungen des Review-Reports
 [`2026-11-30-slice-stamp-keys-konsum-formen.md`](2026-11-30-slice-stamp-keys-konsum-formen.md);
 der Befund des Laufs ist in diesem Bericht, keine Erfolgsmeldung ohne Beleg.
