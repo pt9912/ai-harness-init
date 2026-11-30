@@ -1327,12 +1327,16 @@ stamp_records_main() {
 # bricht mit Meldung, bevor der Bestand angetastet wird.
 # FAIL-CLOSED, alle Grenzen pruefen VOR dem ersten Zug und fassen den
 # Stempel-Bestand nicht an: fehlendes, leeres oder unlesbares Result-File
-# (unlesbar ist eine Zeile von keiner bekannten Form des Vorgangs), doppelte
-# Bestimmung (derselbe Fall zweimal, zwei Kennungen auf denselben Stamm),
-# unbekannte oder mehrdeutige Fall-Kennung (Fundliste in der Meldung, MR-059), eine
-# Host-BEFUND-Zeile, deren Name nicht gegen test/mutations/ loest
-# (vollstaendigkeit-, host-baum-Zeilen — ein unvollstaendiger Lauf stempelt
-# nichts), ein Bruch des Satzerzeugers je ok-Fall, mehrfacher '# verify:'-Kopf.
+# (die Lesung liest nur Fall-Urteil-Zeilen — Kopf-, Fortschritts- und
+# Summen-Zeilen der ^mutate:-Klasse, die eingerueckten Worker-Exzert-Zeilen und
+# die Treiber-BEFUND-Zeilen mit ihren Namen-Klassen skippen; unlesbar ist eine
+# Zeile von keiner bekannten Form des Vorgangs und eine Urteils-Zeile, deren
+# Kennung nicht gegen test/mutations/ loest — Fundliste in der Meldung, MR-059),
+# doppelte Bestimmung (derselbe Fall zweimal, zwei Kennungen auf denselben
+# Stamm), ein Bruch des Satzerzeugers je ok-Fall, mehrfacher '# verify:'-Kopf.
+# Ein Result-File ohne eine Fall-Urteil-Zeile bricht vor dem ersten Zug — ein
+# reines Befund-Log stempelt nichts; ein Vollauf mit Befund, der Urteil-Zeilen
+# nur der gemessenen Faelle traegt, bewegt je Fall genau die gelesenen Zuege.
 # Der Commit gehoert dem aufrufenden Host-Zug; kein make-Target committiert und
 # die CI stempelt nicht zurueck (Festlegung 3). DER SCHREIBER-REST (Festlegung 3):
 # ein verpasster Stempel-Zug oder verpasster Entzug haelt kein Waechter — sein
@@ -1399,6 +1403,13 @@ stamp_keys_main() {
   local re_host='^mutate:[[:space:]]+(ok|BEFUND)[[:space:]]+([^[:space:]]+)'
   local re_ohne='^(FEHLT|UNERWARTET)[[:space:]]+([^[:space:]]+)[[:space:]]*$'
   local re_kein='^BEFUND \(kein Ergebnis im Log\)'
+  # die Treiber-BEFUND-Zeilen tragen die aeussere Form einer Fall-Urteils-Zeile, nennen
+  # aber keinen Fall: der Worker-Befund (worker-<N>) und die Summen-Befunde des
+  # Vollstaendigkeits-, Zeit-Bilanz-, Zeitschranken- und Host-Baum-Zugs (Fundliste: die
+  # report_fail-Aufrufer dieser Datei, deren Name kein Fall-Name ist). Eine Fall-Datei
+  # mit einem dieser Namen ist je Form unlesbar — der Stempel liest sie nicht; die
+  # Form entscheidet nicht zwischen ihr und der Treiber-Zeile, die Grenze dieser Lesung.
+  local re_treiber='^(worker-[0-9]+|vollstaendigkeit|zeitschranke|host-baum|zeit-bilanz)$'
   local -a kopf_re=("^mutate-ergebnis: " "^gepruefter Commit: " "^Basis \(Claim-Commit\): " "^Shard [0-9]+: " "^Fallmenge: " "^Wanduhr" "^Urteil: ")
   while IFS= read -r line || [ -n "$line" ]; do
     [ -n "${line//[[:space:]]/}" ] || continue
@@ -1408,17 +1419,30 @@ stamp_keys_main() {
     elif [[ "$line" =~ $re_host ]]; then
       st="${BASH_REMATCH[1]}"
       fall="${BASH_REMATCH[2]}"
-      # die Host-BEFUND-Zeile des Treibers hat zwei Namen — Fall-Urteil und
-      # Vollstaendigkeits-/Baum-Zeile; die Aufloesung in Pass 2 bricht an der
-      # unloesbaren laut, ein unvollstaendiger Vollauf stempelt nicht.
     elif [[ "$line" =~ $re_ohne ]] || [[ "$line" =~ $re_kein ]]; then
       n_ohne=$((n_ohne + 1))
       continue
+    elif [[ "$line" == "    | "* ]]; then
+      # die Worker-Exzert-Zeile (show_tail, die Worker-Protokolle am Abbruch —
+      # sed -e 's/^/    | /') traegt Urteil-Zeilen nur EINGERUECKT im Protokoll; sie
+      # ist kein Fall-Urteil und wuerde eine doppelte Bestimmung aus dem Protokoll
+      # des Treibers erzeugen — skip
+      continue
     elif [[ "$line" =~ ${kopf_re[0]} || "$line" =~ ${kopf_re[1]} || "$line" =~ ${kopf_re[2]} || "$line" =~ ${kopf_re[3]} || "$line" =~ ${kopf_re[4]} || "$line" =~ ${kopf_re[5]} || "$line" =~ ${kopf_re[6]} ]] \
       || [[ "$line" =~ ^mutate: ]]; then
-      :
+      # Kopf-, Fortschritts- und Summen-Zeile des Laufs (mutate-ergebnis, serielle
+      # Spur, Kopien, Vorlauf, '<n> ok, <m> Befund(e)', Pruefgegenstand, TEILLAUF,
+      # ok-Faelle) — kein Fall-Urteil, skip wie die Exzert-Zeile
+      continue
     else
       stamp_keys_abbruch "unlesbare Result-File-Zeile: $line"
+    fi
+    if [[ "$fall" =~ $re_treiber ]]; then
+      # die Treiber-BEFUND-Zeile skippt — sie schreibt keinen Zug und entzieht keinen:
+      # kein Fall-Name, und ein Result-File, das NUR ihre Zeilen-Klassen traegt, bricht
+      # unten laut an 'keine Fall-Urteil-Zeile'. Eine Urteils-Zeile mit einem
+      # Fall-Namen, den test/mutations/ nicht kennt, bleibt in der Aufloesung laut.
+      continue
     fi
     # eine Fall-Urteils-Zeile
     if [ -n "${gesehene[$fall]+x}" ]; then

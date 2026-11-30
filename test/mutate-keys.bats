@@ -34,7 +34,11 @@
 #   - die full-smoke-Klasse liest fest fahrend → 860-mutate-keys-full-smoke-griff-skip;
 #   - die fail-closed-Kante der zwei Klassen-Skripte schweigt →
 #     861-mutate-keys-klassen-fail-closed;
-#   - der Paar-Bruch an der verify-Hälfte fällt still weg → 862-mutate-keys-verify-paar-bruch.
+#   - der Paar-Bruch an der verify-Hälfte fällt still weg → 862-mutate-keys-verify-paar-bruch;
+#   - die Kopf-, Fortschritts- und Summen-Zeile schreibt statt zu skippen →
+#     877-stamp-keys-kopf-zeilen-skippen;
+#   - die Worker-Exzert-Zeile schreibt statt zu skippen → 878-stamp-keys-exzert-zeile-skippt;
+#   - die Treiber-BEFUND-Zeile liest als Fall-Urteil → 879-stamp-keys-treiber-befund-skippt.
 
 setup() {
 	REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
@@ -273,7 +277,53 @@ stamp_run() {
 	printf 'mutate: BEFUND  %-42s ohne Ergebnis geblieben: 7-ziel\n' 'vollstaendigkeit' >"$FIXTUR/result.txt"
 	run env -u MUTATE_CASES MUTATE_FORCE=1 bash "$MUT" --stamp-keys "$FIXTUR/result.txt" --wurzel "$FIXTUR"
 	[ "$status" -ne 0 ]
+	grep -qF 'traegt keine Fall-Urteil-Zeile' <<<"$output"
 	[ ! -e "$FIXTUR/.harness/state" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: Kopf-, Fortschritts- und Summen-Zeilen des Vollaufs skippen — der Parser liest nur Fall-Urteil-Zeilen" {
+	stamp_fixture
+	fall_anlegen "$FIXTUR" 8-mehr 'internal/quell.go' 'e' 'test-bats'
+	# die Formen des echten Host-Vollaufs: Fortschritt, serielle Spur, Summen und die
+	# CI-Kopf-Zeilen zwischen den Fall-Urteil-Zeilen — gelesen waere die Kopf-Zeile
+	# zwischen zwei Urteilen eine falsche doppelte Bestimmung
+	printf 'mutate: serielle Spur fuer: test-go test-bats — ihr Plan besteht nicht nur aus docker-Aufrufen.\nmutate: 2 isolierte Kopie(n) — der Host-Baum wird NICHT veraendert.\nmutate: Basis-Zug einmal vor dem Fork (Kopie 1) — test-go test-bats, keine Mutation.\nmutate: Gruen-Vorlauf make test-bats (muss VOR der ersten Mutation gruen sein)\nmutate: 2 Faelle auf 4 Worker, dynamisch aus einer gemeinsamen Warteschlange.\nmutate-ergebnis: Fall-Urteil-Zeilen je Shard\ngepruefter Commit: 0e558f80\nmutate: ok      %-42s -> test-bats rot\nmutate-ergebnis: Zwischen-Kopf je Shard\nmutate: ok      %-42s -> test-bats rot\nmutate: 2 ok, 0 Befund(e)\nmutate: Pruefgegenstand 8858f4f3dedc59c3a326fc34d0af7d921b7fea4d2a3bfb30c759a8160a72ad6d\nmutate: TEILLAUF 2 von 861 — kein Beleg.\nmutate: ok-Faelle: 7-ziel 8-mehr\n' '7-ziel' '8-mehr' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-8-mehr.key" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: die eingerueckte Worker-Exzert-Zeile skippt — sie traegt ihr Urteil nur im Protokoll" {
+	stamp_fixture
+	# die Exzert-Form des echten Vollaufs (sed -e 's/^/    | /' ueber dem
+	# Worker-Protokoll): dieselbe Urteil-Zeile EINGERUECKT — gelesen waere sie eine
+	# doppelte Bestimmung desselben Falls
+	printf 'mutate: --- Worker 1 ---\n    | mutate: ABBRUCH — make test-bats ist in der isolierten Kopie ohne Mutation rot.\n    | mutate: ok      %-42s -> test-bats rot\nmutate: ok      %-42s -> test-bats rot\n' '7-ziel' '7-ziel' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	rm -rf "$FIXTUR"
+}
+
+@test "stamp-keys: eine Treiber-BEFUND-Zeile mit einem Namen des Treibers skippt — kein Zug und kein Bruch" {
+	stamp_fixture
+	# die Treiber-Befund-Zeilen des echten Vollaufs tragen die aeussere Form
+	# 'mutate: BEFUND <name> ...' mit Namen, die kein Fall traegt — gelesen waeren
+	# sie Fall-Urteile ohne loesbaren Namen
+	printf 'mutate: BEFUND  %-42s Worker kehrte mit Status 1 zurueck — sein Anteil an der Fall-Menge ist unvollstaendig\nmutate: BEFUND  %-42s seit 900 s hat kein Worker einen Fall gezogen — der Lauf steht.\nmutate: BEFUND  %-42s eine Mutations-Zieldatei im HOST-Baum hat sich geaendert.\nmutate: BEFUND  %-42s 1 von 2 Fall-Dateien haben ein Ergebnis — der Lauf ist unvollstaendig\nmutate: BEFUND  %-42s 1 von 2 Fall-Dateien tragen eine Dauer — eine Bilanz ueber einer Teilmenge\nmutate: ok      %-42s -> test-bats rot\n' 'worker-1' 'zeitschranke' 'host-baum' 'vollstaendigkeit' 'zeit-bilanz' '7-ziel' >"$FIXTUR/result.txt"
+	stamp_run "$FIXTUR"
+	[ "$status" -eq 0 ]
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
+	# die fail-closed-Grenze DARUNTER bleibt: eine Urteils-Zeile mit einem
+	# Fall-Namen, den test/mutations/ nicht kennt, bricht laut — unlesbar
+	printf 'mutate: BEFUND  %-42s rot, aber falscher Grund\n' '999-fremd' >"$FIXTUR/result.txt"
+	run env -u MUTATE_CASES MUTATE_FORCE=1 bash "$MUT" --stamp-keys "$FIXTUR/result.txt" --wurzel "$FIXTUR"
+	[ "$status" -ne 0 ]
+	grep -qF "loest nicht gegen test/mutations/ auf" <<<"$output"
+	[ -f "$FIXTUR/.harness/state/mutate-rot-7-ziel.key" ]
 	rm -rf "$FIXTUR"
 }
 

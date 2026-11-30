@@ -562,7 +562,13 @@ fahrend (Fall `861-mutate-keys-klassen-fail-closed`). Wächter: `test/mutate-key
 Fall-Anlagen) und die Mutations-Fälle `853-mutate-keys-menge-stempelausschluss`,
 `854-stamp-keys-befund-entzug`, `850-mutate-konsum-unformal-stempel-still-weg`,
 `851-mutate-konsum-narrow-sensor-skip`, `852-mutate-rot-key-gitignore-ausnahme` (Anlage nach
-[`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)).
+[`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md));
+die Lesung des Result-Files liest nur Fall-Urteil-Zeilen — die Kopf-, Fortschritts-,
+Summen- und eingerückten Worker-Exzert-Zeilen und die Treiber-BEFUND-Zeilen mit ihren
+Namen-Klassen (`worker-<N>`, `vollstaendigkeit`, `zeitschranke`, `host-baum`,
+`zeit-bilanz`) skippen, ein Result-File ohne Fall-Urteil-Zeile bricht vor dem ersten Zug
+(Fälle `877-stamp-keys-kopf-zeilen-skippen`, `878-stamp-keys-exzert-zeile-skippt`,
+`879-stamp-keys-treiber-befund-skippt`).
 Die Nacht-Verdrahtung belegt der reale Nacht-Lauf, nicht ein lokaler Wächter;
 [`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md) §Fitness Function
 „Was hier nicht behauptet wird". **Grenze (ungenannt wäre die Zusage zu viel):** kein Wächter
