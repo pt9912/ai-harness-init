@@ -2009,7 +2009,18 @@ konkurrenz_lauf_pruefen() {
   # wie jeden zweiten Lauf (kein Stub-ersetzt-argv).
   NB_ROOT="$(mktemp -d)"
   mkdir -p "$NB_ROOT/harness/tools"
-  printf '%s\n' '#!/usr/bin/env bash' 'sleep 240; exit 1' >"$NB_ROOT/harness/tools/mutate.sh"
+  # Stub-Koerper: `sleep 240 &` plus TERM-Trap — der kill des Tests trifft den
+  # Interpreter, der Trap killt sein einziges Kind und endet; eine blosse
+  # `sleep 240; exit 1`-Sequenz haengt beim kill des Interpreters als Waise an PID 1.
+  # Die Kommandozeile bleibt je Aufruf-Form unberuehrt · seit
+  # slice-mutations-befund-attribution-konkurrenz.
+  cat >"$NB_ROOT/harness/tools/mutate.sh" <<'NBSTUB'
+#!/usr/bin/env bash
+sleep 240 &
+trap 'kill "${!}" 2>/dev/null; exit 0' TERM
+wait
+exit 1
+NBSTUB
   chmod +x "$NB_ROOT/harness/tools/mutate.sh"
   "$NB_ROOT/harness/tools/mutate.sh" 99 &
   nachbar=$!
@@ -2032,7 +2043,18 @@ konkurrenz_lauf_pruefen() {
   teillauf_fake
   NB_ROOT="$(mktemp -d)"
   mkdir -p "$NB_ROOT/harness/tools"
-  printf '%s\n' '#!/usr/bin/env bash' 'sleep 240; exit 1' >"$NB_ROOT/harness/tools/mutate.sh"
+  # Stub-Koerper: `sleep 240 &` plus TERM-Trap — der kill des Tests trifft den
+  # Interpreter, der Trap killt sein einziges Kind und endet; eine blosse
+  # `sleep 240; exit 1`-Sequenz haengt beim kill des Interpreters als Waise an PID 1.
+  # Die Kommandozeile bleibt je Aufruf-Form unberuehrt · seit
+  # slice-mutations-befund-attribution-konkurrenz.
+  cat >"$NB_ROOT/harness/tools/mutate.sh" <<'NBSTUB'
+#!/usr/bin/env bash
+sleep 240 &
+trap 'kill "${!}" 2>/dev/null; exit 0' TERM
+wait
+exit 1
+NBSTUB
   chmod +x "$NB_ROOT/harness/tools/mutate.sh"
   "$NB_ROOT/harness/tools/mutate.sh" 99 &
   nachbar=$!
@@ -2047,14 +2069,15 @@ konkurrenz_lauf_pruefen() {
   rm -rf "$NB_ROOT" "$TL_ROOT"
 }
 
-# Nicht-Treiber-Grenze des Fingerprints (Review F-1): ein Prozess, der mutate.sh nur als
+# Nicht-Treiber-Grenze des Fingerprints: ein Prozess, der mutate.sh nur als
 # SPAETERES Argument (tail -f auf eine Datei namens mutate.sh) oder als Teilzeichenkette
 # im bash -c-String (Warteschleifen-Beobachter vergangener Läufe, die am selben Host
 # roamen) bzw. unter der Grenze am Dateinamen (konkurrenz-nachbar-mutate.sh) traegt,
 # liest der /proc-argv-Zug nicht. Die Markierung nennt die gemessenen Nicht-Treiber-
 # PIDs nicht — wie ein echter zweiter Treiber sie nennt (Happy oben); dass ein echter
 # Treiber GELESEN wird, ist dort gemessen, nicht hier. Die Attribution-Seite der
-# Grenze tragen die Attribution-Wachen unten je Marker-Zustand.
+# Grenze tragen die Attribution-Wachen unten je Marker-Zustand · seit
+# slice-mutations-befund-attribution-konkurrenz.
 @test "driver: ein Nicht-Treiber-Prozess mit mutate.sh je Kommandozeile liest der Konkurrenz-Fingerprint nicht" {
   konkurrenz_fixture full-smoke
   printf 'beobachtet\n' >"$KF_ROOT/beobachtete-mutate.sh"
