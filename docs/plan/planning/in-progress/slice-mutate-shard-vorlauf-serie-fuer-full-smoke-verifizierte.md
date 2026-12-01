@@ -56,38 +56,49 @@ verlorenem Zahn am selben Ort.
 
 ## 2. Definition of Done
 
-- [ ] **LP 1 — Treiber-Heal:** nach dem Heal trägt ein Konsum-Lauf je `verify: full-smoke`-Fall
+- [x] **LP 1 — Treiber-Heal:** nach dem Heal trägt ein Konsum-Lauf je `verify: full-smoke`-Fall
       die Vorlauf-Spur (serielle Serie oder Vorlauf-Wiederholung) vor der Fall-Färbe — belegt
       am realen Treiber, nicht über eine nachgebaute Stub-Form; die Meldung „BEFUND (kein
       Ergebnis im Log)" trägt danach nur noch die verlorene-Zahn-Lesart, die Treiber-Klasse
-      benennt der Log-Ort je Fall.
-- [ ] **LP 2 — Konsum-Nachbelegung:** die Fälle 897 und 900 (und die übrige
+      benennt der Log-Ort je Fall. — Bestätigt je Verify-Report: Vorlauf je Fall am echten
+      Treiber (455,24 s je `full-smoke`-Fall gemessen, Fall 305 färbt am benannten Zahn;
+      121 ok je `test/mutate-driver.bats`).
+- [x] **LP 2 — Konsum-Nachbelegung:** die Fälle 897 und 900 (und die übrige
       je-kein-Ergebnis-Menge des Vollsweeps) sind je Fall am Konsum eines Healed-Laufs
       belegt — je-Fall-Rot-Stempel ([ADR-0116](../../adr/0116-mutations-rot-stempel-je-fall.md))
       je Konsum-Ergebnis; ein Fall, der weiterhin „kein Ergebnis im Log" endet, ist am
-      Lerneintrag namentlich benannt, nicht still.
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+      Lerneintrag namentlich benannt, nicht still. — Bestätigt je Branch-ergebnis: Konsum
+      je `gruen` 66/66 (`mutate-ergebnis.txt` auf
+      `mutate/slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte-de3d3e5d`,
+      Shards 0–9 Exit 0, keine „BEFUND (kein Ergebnis im Log)"-Zeile); die laufende
+      Nachbelegung trägt der nächtliche Vollsweep.
+- [x] `make gates` grün — SKIP je je-Check-Key-Satz, Exit 0 je Verify; Stempel-Zug
+      `93952e19` deckt den Merge `8c090570` (je `record-gates` je Coordinator-Kette).
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des Minimal Agent
-      Workflow ([AGENTS.md](../../../../AGENTS.md) §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt — Abschnitt CI-Branch in
+      Workflow ([AGENTS.md](../../../../AGENTS.md) §6), kein Self-Review (Modul 8). — 0 HIGH /
+      1 MEDIUM / 1 LOW / 2 INFO; MEDIUM-1/LOW-1 je `51a62830` geheilt.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt — Abschnitt CI-Branch in
       [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md), falls die
       Vorlauf-Spur den Konsum-Vertrag ändert; sonst Grenze im Review-Report benannt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
-      angefallen" in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — hier geprüft
-      (Repo ohne Wellen-Betrieb).
+      — Berührt und geändert: §CI-Branch und der `--stamp-records`-Abschnitt je
+      `8650398f`/`51a62830`.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag — siehe §7.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
+      angefallen", je §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang — beide entfallen, je §6.
+- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind geprüft — geprüft nach
+      dem `git mv` nach `done/` je Vorlage.
 
 ## 3. Plan (vor Code)
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `harness/tools/mutate.sh` | update | Vorlauf-Kante je Shard: Fälle mit `verify: full-smoke`-Konsum (bzw. die Treiber-Klasse je Shard-Job) fahren Vorlauf-Wiederholung oder serielle Spur vor der Färbe; die „kein Ergebnis im Log"-Meldung bekommt die je-Fall-Treiber-Zuordnung |
-| `.github/workflows/mutate-branch.yml` | update | Job-Anordnung je Shard-Job (Vorlauf vor Konsum, serielles Strang-Budget), dass der Konsum-Lauf der `verify: full-smoke`-Fälle auf dem Vorlauf-Ergebnis steht |
-| `test/mutate-driver.bats` | update | Happy (Vorlauf vor Konsum, je `verify`-Klasse) und Negativ (Vorlauf fehlt → Konsum-Lauf bricht fail-closed, kein Urteil „BEFUND (kein Ergebnis)") nach LP 1 |
-| `docs/reviews/…` | neu | je LP der Rot-Beleg und die Konsum-Nachbelegung je Fall |
+| `harness/tools/mutate.sh` | update | je-Fall-Voll-Vorlauf der Stufe `full-smoke` vor der Fall-Färbe ([ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md) Festlegung 2 je Schnitt — die Verbreiterung je Fall über der Narrow-Form hinaus geht als Übergabe aus §6 an den Architect); ein roter je-Fall-Vorlauf liest als Treiber-Befund dieses Falls statt den Lauf zu brechen — je Fall sein Urteil, die satzweise Meldung „BEFUND (kein Ergebnis im Log)" entfällt; fail-closed bleibt am Konsum bei unlesbaren Formen |
+| `.github/workflows/mutate-branch.yml` | update | die Vorläufe fahren im selben `make mutate`-Konsum-Aufruf (Kommentarblock „DER KONSUM-LAUF TRAEGT SEINE VORLAUFE SELBST", `mutate-branch.yml:114-121`) — der Konsum-Lauf trägt seine Vorläufe selbst statt getrennter Job-Anordnung je Shard-Job; nur Kommentarzeilen |
+| `test/mutate-driver.bats` | update | Happy (Vorlauf je Fall vor der Fall-Färbe, je `verify`-Klasse) und Negativ (roter Vorlauf liest als Treiber-Befund dieses Falls, ohne den Lauf fail-closed zu brechen; der Abbruch-Zahn der übrigen Stufen — Fall 192, Modus `test-go` — bleibt unberührt) |
+| `test/mutations/902-vorlauf-je-fall-stufe-inert.sh`, `test/mutations/903-treiber-befund-bricht-den-lauf.sh` | neu | je Rot-Beleg der zwei Treiber-Wächter (§3.6) am echten Treiber — ohne Plan-Zeile gebaut, je Verify nachgetragen; Grenze je Fall-Kopf: geprüft ist der je-Fall-Zug, nicht der Konsum-Lauf-Kontext am CI |
+| `docs/reviews/…` | neu | Review-Report und Verify-Report — je LP der Rot-Beleg und die Konsum-Nachbelegung je Fall |
 
 ## 4. Trigger
 
@@ -114,19 +125,69 @@ ihn namentlich, nicht als „kein Ergebnis im Log") + der Lerneintrag §7 trägt
 
 ## 6. Risiken und offene Punkte
 
-- Die Vorlauf-Spur verlängert die Shard-Jobs über die CI-Zeit-Grenze — **Ausgang:** offen;
-  tritt sie ein, greift die Rückführung zu groß (LP 2 trennt), kein Carveout an der
-  Laufzeit-Grenze.
+- Die Vorlauf-Spur verlängert die Shard-Jobs über die CI-Zeit-Grenze — **Ausgang:** entfallen:
+  der Vorlauf ist je Fall gemessen (455,24 s je `full-smoke`-Fall je Konsum-Lauf,
+  Verify-Report) und der geheilte Konsum je Branch-ergebnis trug die Shard-Zeit grün
+  (66/66, Shards 0–9 Exit 0, längster Shard 635 s); greift die Laufzeit eines künftigen
+  Nacht-Vollsweeps, greift die Plan-Rückführung „zu groß, LP 2 trennen" — kein Carveout
+  an der Laufzeit-Grenze.
 - Der Heal heilt nur die Vorlauf-Hälfte; tritt der Kotlin/Gradle-Konflikt auch auf dem
-  Healed-Konsum ein, bleiben Fälle ohne CI-Beleg — **Ausgang:** offen; dann trägt die
-  je-Fall-Meldung die Treiber-Klasse als Grund (LP 1), und der verbleibende Rest geht an
-  die Runner-Klasse (`BEO-ALL/gruen-vorlauf-eines-mutate-workers-faellt-unter-runner-last`),
-  nicht still.
+  Healed-Konsum ein, bleiben Fälle ohne CI-Beleg — **Ausgang:** entfallen: je Fall trägt
+  der Konsum sein Urteil (66/66 je Branch-ergebnis, keine „BEFUND (kein Ergebnis im
+  Log)"-Zeile), die Treiber-Klasse liest je Fall am Log-Ort (LP 1); der Runner-Last-Rest
+  bleibt am Register-Eintrag `BEO-ALL/gruen-vorlauf-eines-mutate-workers-faellt-unter-runner-last`
+  geführt.
+- **Architect-Übergabe (offen):** die je-Fall-Stufen-Vorlauf-Verbreiterung über der
+  Narrow-Form hinaus ([ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+  Festlegung 2 trägt den Vorlauf eines Narrow-Falls am benannten Wächter) ist je Review
+  INFO-2 deklariert, nicht still; Annahme oder Folge-ADR trägt der Architect-Lauf — mit
+  diesem Slice kein ADR-Commit.
 
 ## 7. Closure-Notiz
 
-*(wird beim Übergang nach `done/` gefüllt — §6 je Risiko ein Ausgang, §7 trägt den
-Steering-Loop-Eintrag der drei Formen.)*
+**Datum:** 2026-12-01 · **Closure:** Planner-Lauf (Modul 5,
+[AGENTS.md](../../../../AGENTS.md) §3.10, frischer Kontext).
+
+- **Was hat funktioniert:** LP 1 am echten Treiber belegt — Vorlauf je Fall je
+  Konsum-Lauf (455,24 s je `full-smoke`-Fall gemessen, Fall 305 färbt am benannten
+  Zahn); der geheilte Konsum je Branch-ergebnis trägt je Fall ein Urteil (Konsum je
+  `gruen` 66/66, Shards 0–9 Exit 0, keine „BEFUND (kein Ergebnis im Log)"-Zeile).
+  Review 0 HIGH / 1 MEDIUM / 1 LOW / 2 INFO; MEDIUM-1/LOW-1 je `51a62830` geheilt.
+- **Was ging anders als geplant:** die Negativ-Seite (§3 `test/mutate-driver.bats`)
+  liest am Treiber-Befund: ein roter je-Fall-Vorlauf liest als Treiber-Befund dieses
+  Falls, ohne den Lauf fail-closed zu brechen — fail-closed bleibt am Konsum bei
+  unlesbaren Formen. Die Job-Anordnung (§3 `mutate-branch.yml`) fährt die Vorläufe im
+  selben `make mutate`-Konsum-Aufruf statt je eigenem Schritt. Beides je Review (INFO-1)
+  und Verify fortgeschrieben; die Treiber-Befund-Form trägt der Sensor-Text seit
+  `51a62830`.
+- **Übernimmt:** der Sammel-Ausgang der drei Konsum-Urteile „Urteil: BEFUND" aus
+  `slice-report-stub-adopter-abweichung` ist je Heal beantwortet — die Meldung liest
+  je Fall seine Treiber-Klasse am Log-Ort; die Fälle 897/900 sitzen in der 66-Fallmenge
+  je geheiltem Zug, die laufende Nachbelegung trägt der nächtliche Vollsweep (kein Zug
+  dieses Slices). Kein Fall endet „kein Ergebnis im Log".
+- **Steering-Loop-Eintrag:** [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
+  §CI-Branch geschärft: das Konsum-Urteil trägt je Fall die Treiber-Klasse statt des
+  satzweisen „kein Ergebnis im Log" — je-Fall-Voll-Vorlauf der Stufe `full-smoke` vor
+  der Fall-Färbe, roter Vorlauf liest als Treiber-Befund dieses Falls
+  ([ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+  Festlegung 2 je Schnitt), Qualifikations-Trennung `--qualifikator infra` am
+  Konsum-Aufruf — liegt in `harness/sensors/mutate.md §CI-Branch`. Auslöser: Klasse
+  F-2 → F-Δ-1 → F-2-1 (Konsum-Urteile „Urteil: BEFUND" je CI-Zug; Übergabe aus
+  `slice-report-stub-adopter-abweichung`). Grenze je Sensor-Text: die
+  `--qualifikator`-Kopplung trägt keinen Wächter und keinen heutigen Aufrufer
+  (LOW-1-Rest).
+- **Beobachtungs-Register (`../observations/`):** keine Beobachtung angefallen — der
+  Konsum-Urteil-Satz-Zustand trägt kein Register-Eintrag; die §8-Sichtung steht (zwei
+  Treffer, jeweils unter der Schwelle).
+- **Folge-Slices:** — (keines geplant; der LOW-1-Rest und der ADR-0120-Schnitt stehen
+  als Übergabe je §6).
+- **Konsum-Branch:** Konsum je `gruen` 66/66 je Branch-ergebnis
+  (`mutate-ergebnis.txt` auf
+  `mutate/slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte-de3d3e5d`,
+  geprüfter Commit `de3d3e5d`); die Löschung des Branches nach dieser Lesung trägt der
+  Coordinator-Lauf je Ablage-Regel.
+- **Risiken aus §6:** beide entfallen — siehe §6; die Paarungen je Vorlage nach dem
+  `git mv`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
