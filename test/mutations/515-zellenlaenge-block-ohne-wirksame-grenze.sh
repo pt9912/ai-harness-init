@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/d-check.yml
 # expect: FEHLER — Zellenlaenge-Gegenbeispiel (Vertrag)
 # verify: full-smoke

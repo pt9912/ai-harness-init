@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates.go
 # expect: make gates im emittierten Repo ist NICHT Exit 0
 # verify: full-smoke

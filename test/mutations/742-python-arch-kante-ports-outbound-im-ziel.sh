@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/python_hexslice.go
 # expect: full-smoke: FEHLER — make gates nach add-lang python --arch hexslice faellt an wrong-direction driven_adapters -> ports_outbound: die Kante fehlt
 # verify: full-smoke

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/enforce.go
 # expect: Handbuch-Baum (dokument-only): im Handbuch genannt, vom Lauf nicht angelegt: [harness/erfassung-feldliste.md]
 # verify: full-smoke

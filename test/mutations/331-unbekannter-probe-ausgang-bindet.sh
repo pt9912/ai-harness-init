@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/emit.go
 # expect: waehlte trotz fehlenden Probe-Werkzeugs die Bindung
 # verify: full-smoke

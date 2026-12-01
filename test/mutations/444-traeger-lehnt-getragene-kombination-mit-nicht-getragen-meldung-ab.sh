@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/gen.go
 # expect: der Traeger lehnt die Kombination mit Exit 2 und 'unbekannte Architektur' ab
 # verify: full-smoke

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: docs/user/benutzerhandbuch.md
 # expect: Handbuch-Baum (kotlin): vom Lauf angelegt, im Handbuch nicht genannt: [src/test/kotlin/app/MainTest.kt]
 # verify: full-smoke

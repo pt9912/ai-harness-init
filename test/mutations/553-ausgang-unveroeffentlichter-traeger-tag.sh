@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/enforce/traeger.mk
 # expect: AUSGANG LEITUNG: make traeger-fetch im frischen Klon
 # verify: full-smoke

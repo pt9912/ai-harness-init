@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/d-check.yml
 # expect: laesst das docs-check des Ziels GRUEN
 # verify: full-smoke

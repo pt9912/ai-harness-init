@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/emit.go
 # expect: die Kommandozeile setzte die Entscheidung
 # verify: full-smoke

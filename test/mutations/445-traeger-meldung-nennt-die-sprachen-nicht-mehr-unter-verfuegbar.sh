@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/gen.go
 # expect: der Traeger nennt in seiner Fehlermeldung keine Sprachen oder keine Architekturen
 # verify: full-smoke

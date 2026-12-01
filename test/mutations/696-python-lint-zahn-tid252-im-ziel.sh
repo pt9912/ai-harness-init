@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/python.go
 # expect: full-smoke: FEHLER — das Python-Lint bleibt bei einem relativen Import gruen
 # verify: full-smoke

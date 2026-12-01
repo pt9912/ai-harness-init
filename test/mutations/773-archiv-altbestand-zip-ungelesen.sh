@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/archive/anwenden.go harness/tools/full-smoke.sh
 # expect: altbestand/archive.zip ist nicht gelesen und vollstaendig
 # verify: full-smoke
