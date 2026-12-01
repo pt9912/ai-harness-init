@@ -1957,7 +1957,7 @@ STUB
 # Attributions-Zug und die beiden faerben an der fehlenden Klasse rot (MR-071/MR-090).
 # GRENZE am Ort: die Abwesenheits-Seite des Fingerprints am REALEN Host-State traegt
 # dieser bats-Ort nicht — ein zeitgleicher entfernter Lauf (etwa ein Vollsweep im
-# Nachbar-Arbeitsbaum) liest der pgrep-Zug mit und liesse eine Abwesenheits-Aussage
+# Nachbar-Arbeitsbaum) liest der /proc-argv-Zug mit und liesse eine Abwesenheits-Aussage
 # umspringen; die Negative-Seite der Attribution misst der Marker-Leerlauf unten.
 konkurrenz_fixture() {
   KF_ROOT="$(mktemp -d)"
@@ -1986,28 +1986,55 @@ konkurrenz_lauf() {
     run_case '$KF_ROOT/cases/01-konkurrenz.sh'"
 }
 
+# dieselbe Iso-Lauf-Form aus konkurrenz_lauf, aber nur bis zur Fingerprint-Messung —
+# KONKURRENZ_PIDS entsteht aus konkurrenz_pruefen, nicht aus dem Marker-Argument;
+# kein run_case: die Markierung misst den REALEN Host-State, und ein einbettender
+# Treiber (etwa ein Mutations-Iso-Lauf ueber dieser Suite) ist ein echter
+# Konkurrenz-Treiber, dessen PIDs die Abwesenheits-Abfrage nicht verspricht.
+konkurrenz_lauf_pruefen() {
+  run bash -c "source '$DRIVER' 2>/dev/null || true
+    trap - EXIT INT TERM
+    TMPDIR='$KF_ROOT/tmp'
+    konkurrenz_pruefen
+    echo \"MARK[\$KONKURRENZ_PIDS]\""
+}
+
 @test "driver: der Konkurrenz-Fingerprint meldet einen echten zweiten Mutations-Treiber je Warnung und bricht nicht ab" {
   teillauf_fake
-  # Der Nachbar ist ein echter Prozess mit einer mutate.sh-Kommandozeile — denselben
-  # Namens-Anteil, den eine zweite Treiber-Kopie an ihrem Pfad traegt; der pgrep-Zug des
-  # echten Treibers liest ihn wie jeden zweiten Lauf (kein Stub-ersetzt-pgrep).
-  bash -c 'exec -a konkurrenz-nachbar-mutate.sh sleep 90' &
+  # Der Nachbar ist ein echter Prozess, dessen vorderstes argv-Element auf
+  # harness/tools/mutate.sh zeigt — denselben Pfad-Anteil, den eine zweite Treiber-Kopie
+  # an ihrem Pfad traegt. Beide Aufruf-Formen je Prozess: die direkte (Skript am
+  # argv[0]) und die make-Aufruf-Form (`bash <Pfad>/mutate.sh`, Skript am argv[1], das
+  # `mutate`-Target ruft so auf); der /proc-argv-Zug des echten Treibers liest beide
+  # wie jeden zweiten Lauf (kein Stub-ersetzt-argv).
+  NB_ROOT="$(mktemp -d)"
+  mkdir -p "$NB_ROOT/harness/tools"
+  printf '%s\n' '#!/usr/bin/env bash' 'sleep 240; exit 1' >"$NB_ROOT/harness/tools/mutate.sh"
+  chmod +x "$NB_ROOT/harness/tools/mutate.sh"
+  "$NB_ROOT/harness/tools/mutate.sh" 99 &
   nachbar=$!
+  bash "$NB_ROOT/harness/tools/mutate.sh" 99 &
+  nachbar2=$!
   teillauf '01-ok'
-  kill "$nachbar" 2>/dev/null || true
-  wait "$nachbar" 2>/dev/null || true
+  kill "$nachbar" "$nachbar2" 2>/dev/null || true
+  wait "$nachbar" "$nachbar2" 2>/dev/null || true
   [ "$status" -eq 0 ]
   grep -qF 'mutate: Warnung — aktive Konkurrenz: ein zweiter Mutations-Treiber faehrt auf diesem Host' <<<"$output"
   # Die Meldung nennt den gemessenen Prozess — der Fingerabdruck, nicht nur die Klasse.
   grep -qF "$nachbar" <<<"$output"
+  grep -qF "$nachbar2" <<<"$output"
   # Die Markierung bricht nicht: derselbe Lauf, derselbe Fall-Ausgang wie ohne sie.
   grep -qE 'mutate: ok +01-ok ' <<<"$output"
-  rm -rf "$TL_ROOT"
+  rm -rf "$NB_ROOT" "$TL_ROOT"
 }
 
 @test "driver: der Konkurrenz-Fingerprint sitzt hinter den Vorabzuegen — ein gebrochener Carrier endet an Exit 4, ohne zu markieren" {
   teillauf_fake
-  bash -c 'exec -a konkurrenz-nachbar-mutate.sh sleep 90' &
+  NB_ROOT="$(mktemp -d)"
+  mkdir -p "$NB_ROOT/harness/tools"
+  printf '%s\n' '#!/usr/bin/env bash' 'sleep 240; exit 1' >"$NB_ROOT/harness/tools/mutate.sh"
+  chmod +x "$NB_ROOT/harness/tools/mutate.sh"
+  "$NB_ROOT/harness/tools/mutate.sh" 99 &
   nachbar=$!
   rm -f "$TL_FAKE/.harness/state/bin/d-check"
   run env "PATH=$TL_ROOT/bin:$PATH" MUTATE_JOBS=1 "TMPDIR=$TL_ROOT/tmp" MUTATE_CASES='01-ok' \
@@ -2017,7 +2044,34 @@ konkurrenz_lauf() {
   [ "$status" -eq 4 ]
   grep -qF "mutate: ABBRUCH — Umgebungs-Befund: Carrier 'd-check' fehlt:" <<<"$output"
   ! grep -qF 'aktive Konkurrenz' <<<"$output"
-  rm -rf "$TL_ROOT"
+  rm -rf "$NB_ROOT" "$TL_ROOT"
+}
+
+# Nicht-Treiber-Grenze des Fingerprints (Review F-1): ein Prozess, der mutate.sh nur als
+# SPAETERES Argument (tail -f auf eine Datei namens mutate.sh) oder als Teilzeichenkette
+# im bash -c-String (Warteschleifen-Beobachter vergangener Läufe, die am selben Host
+# roamen) bzw. unter der Grenze am Dateinamen (konkurrenz-nachbar-mutate.sh) traegt,
+# liest der /proc-argv-Zug nicht. Die Markierung nennt die gemessenen Nicht-Treiber-
+# PIDs nicht — wie ein echter zweiter Treiber sie nennt (Happy oben); dass ein echter
+# Treiber GELESEN wird, ist dort gemessen, nicht hier. Die Attribution-Seite der
+# Grenze tragen die Attribution-Wachen unten je Marker-Zustand.
+@test "driver: ein Nicht-Treiber-Prozess mit mutate.sh je Kommandozeile liest der Konkurrenz-Fingerprint nicht" {
+  konkurrenz_fixture full-smoke
+  printf 'beobachtet\n' >"$KF_ROOT/beobachtete-mutate.sh"
+  tail -f "$KF_ROOT/beobachtete-mutate.sh" >/dev/null 2>&1 &
+  fremd1=$!
+  bash -c 'exec -a konkurrenz-nachbar-mutate.sh sleep 240' &
+  fremd2=$!
+  bash -c "until ! pgrep -f 'harness/tools/mutate.sh' >/dev/null; do sleep 0.2; done" &
+  fremd3=$!
+  konkurrenz_lauf_pruefen
+  kill "$fremd1" "$fremd2" "$fremd3" 2>/dev/null || true
+  wait "$fremd1" "$fremd2" "$fremd3" 2>/dev/null || true
+  local markzeile
+  markzeile="$(grep -F 'MARK[' <<<"$output")"
+  [ -n "$markzeile" ]
+  case "$markzeile" in *"$fremd1"* | *"$fremd2"* | *"$fremd3"*) return 1 ;; esac
+  rm -rf "$KF_ROOT"
 }
 
 @test "driver: der Befund eines full-smoke-Falls liest bei aktiver Konkurrenz die Konkurrenz-Klasse statt dem Baum-Verdikt" {

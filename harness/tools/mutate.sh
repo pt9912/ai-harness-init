@@ -112,7 +112,8 @@
 # TMPDIR der E2E-Modi —, ohne an dessen Lock zu liegen: der Lock serialisiert denselben
 # Repo-Weg, nicht den Host. Je Lauf-Start misst der Konkurrenz-Fingerprint
 # (konkurrenz_pruefen, nach dem Carrier-Vorabzug) die aktive Konkurrenz ueber
-# `pgrep -f mutate.sh` ausserhalb der eigenen Prozesskette und MARKIERT sie mit einer
+# /proc/<pid>/cmdline — vorderstes argv-Element auf harness/tools/mutate.sh —
+# ausserhalb der eigenen Prozesskette und MARKIERT sie mit einer
 # Warnung — kein ABBRUCH und keine Umgebungs-Vorbedingung, die Exit-Klassen (1/2/4/130)
 # bleiben unberuehrt. Den Befund eines smoke/full-smoke-Falls liest der Attributions-Zug
 # (run_case, konkurrenz_attribution) darunter als Konkurrenz-Klasse statt dem Baum-Verdikt
@@ -572,8 +573,14 @@ ppid_von() {
 
 # DER KONKURRENZ-FINGERPRINT (LP1):
 # je Lauf-Start misst er die aktive Konkurrenz — weitere Mutations-Treiber auf diesem Host,
-# deren Prozesse `pgrep -f mutate.sh` treffen und deren Ahnenkette NICHT zu $$ fuehrt (die
-# eigenen Worker und Forks tragen dieselbe Kommandozeile wie der Lauf selbst). Er MARKIERT,
+# deren vorderste argv-Elemente auf harness/tools/mutate.sh zeigen und deren Ahnenkette NICHT
+# zu $$ fuehrt (die eigenen Worker und Forks tragen dieselbe Kommandozeile wie der Lauf
+# selbst). GRENZE je argv: die Kandidaten-Lesung liest /proc/<pid>/cmdline (NUL-getrennt)
+# und zaehlt nur, wer den Skript-Pfad an argv[0] (direkte Aufruf-Form) oder argv[1]
+# (`bash <Pfad>/mutate.sh`, die make-Aufruf-Form) traegt, mit der Grenze am Dateinamen;
+# ein Prozess, der mutate.sh nur als SPAETERES Argument oder als Teilzeichenkette traegt —
+# ein tail -f auf eine Datei namens mutate.sh, ein Warteschleifen-Beobachter im bash -c-
+# String — ist kein Treiber. Er MARKIERT,
 # er bricht nicht — anders als der Lock bricht er keinen zweiten Lauf: der Lock
 # serialisiert denselben Repo-Weg; die Konkurrenz laeuft auf einem ANDEREN Repo und teilt
 # nur die je-Host-Ressourcen (Docker-Tags, Build-Cache, TMPDIR der E2E-Modi). Die Meldung
@@ -584,12 +591,35 @@ ppid_von() {
 # /proc-Fenster — ein zwischen Lesung und Fall-Start endender Nachbar wird gemeldet, ein
 # zwischenzeitlich startender nicht. Sensor: test/mutate-driver.bats „driver: der
 # Konkurrenz-Fingerprint meldet einen echten zweiten Mutations-Treiber je Warnung und
-# bricht nicht ab" und „… sitzt hinter den Vorabzuegen …" · seit
-# slice-mutations-befund-attribution-konkurrenz.
+# bricht nicht ab" (je zwei Aufruf-Formen), „… sitzt hinter den Vorabzuegen …" und
+# „driver: ein Nicht-Treiber-Prozess mit mutate.sh je Kommandozeile liest der
+# Konkurrenz-Fingerprint nicht" · seit slice-mutations-befund-attribution-konkurrenz.
+# konkurrenz_argv_ist_treiber traegt die Grenze je argv: Treiber ist nur, wer den Skript-Pfad
+# an den zwei vordersten argv-Elementen traegt, gemessen am Pfad-Ende auf den Dateinamen
+# mutate.sh (Grenze am `/` bzw. exakt) — argv[1] liest die make-Aufruf-Form `bash
+# harness/tools/mutate.sh`, argv[0] die direkte. Ein Pfad-Ende wie
+# `konkurrenz-nachbar-mutate.sh` faellt an der Grenze, keine Teilzeichenkette an spaeteren
+# Argumenten; ein Editor, der das Skript als erstes Argument offen haelt, bleibt Rest-Form.
+konkurrenz_argv_ist_treiber() {
+  local t
+  for t in "$1" "$2"; do
+    case "$t" in
+      mutate.sh | */mutate.sh) return 0 ;;
+    esac
+  done
+  return 1
+}
+
 konkurrenz_pruefen() {
-  local pid p hop own_mark own=""
-  while IFS= read -r pid; do
-    case "$pid" in '' | *[!0-9]*) continue ;; esac
+  local pid_dir pid cmd0 cmd1 p hop own_mark own=""
+  for pid_dir in /proc/[0-9]*; do
+    pid="${pid_dir##*/}"
+    cmd0=""
+    cmd1=""
+    { IFS= read -r -d '' cmd0 || true
+      IFS= read -r -d '' cmd1 || true
+    } <"$pid_dir/cmdline" 2>/dev/null || true
+    if ! konkurrenz_argv_ist_treiber "$cmd0" "$cmd1"; then continue; fi
     p="$pid"
     own_mark=""
     for ((hop = 0; hop < 64; hop++)); do
@@ -598,7 +628,7 @@ konkurrenz_pruefen() {
       case "$p" in '' | 1 | 0) break ;; esac
     done
     if [ -z "$own_mark" ]; then own="$own $pid"; fi
-  done < <(pgrep -f 'mutate\.sh' 2>/dev/null || true)
+  done
   KONKURRENZ_PIDS="$own"
   [ -n "$own" ] || return 0
   echo "mutate: Warnung — aktive Konkurrenz: ein zweiter Mutations-Treiber faehrt auf diesem Host (PID$own)."
