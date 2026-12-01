@@ -8,4 +8,4 @@
 # schliesst ihn laut aus; ein fremder Carveout-Wert bricht je Form (MR-017).
 # Fall 907 entzieht die ABBRUCH-Kasse am Workflow-Text — die Wache
 # (test/ci-runner-ohne-docker.bats) liest die Meldung je realen Text.
-sed 's/unbekannter Carveout-Wert/GELOESCHTER-WERT/' -i "$WORK" .github/workflows/mutate.yml
+sed -i "s|unbekannter Carveout-Wert|GELOESCHTER-WERT|" .github/workflows/mutate.yml
