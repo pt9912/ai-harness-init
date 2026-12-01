@@ -37,7 +37,7 @@ geschlossen je Closure:
 die offene Adresse der 3x-Lücke
 ([slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache](../open/slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache.md))
 liegt in `open/`, ebenso
-[der Treiber-Heal je Shard-Vorlauf](../in-progress/slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.md)
+[der Treiber-Heal je Shard-Vorlauf](../done/slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.md)
 (je Konsum je Kotlin-Gradle-Spur je Shard-Job, Report-Stub-Closure).
 
 ## Nächste Wellen
