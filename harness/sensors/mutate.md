@@ -274,11 +274,16 @@ Festlegungen 1–2) · seit slice-mutations-vorlauf-split-v1:
    („rot, aber … falscher Grund“). Den env-Auszug trägt auch dieser
    Direktaufruf (`env -u MUTATE_CASES …`, Carrier-Pfad wie beim `make`-Zug).
 
-**Fälle ohne Narrow-Target** bleiben bei der heutigen Form: `# verify:`-Stufen oberhalb
-der beiden Test-Stufen (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`) und Erwartungen,
-die keinen einzelnen Namen tragen (leer, mehrzeilig) — für sie fährt der Stufen-Vorlauf
-weiter faul je Worker und Modus in dessen Kopie, und der Fall-Sensor-Lauf bleibt
-`make <modus>`. Die Abbruch-Meldung des Basis-Zugs nennt die Stufe; die eines
+**Fälle ohne Narrow-Target** bleiben bei der heutigen Form, mit einer Stufe daneben:
+`# verify:`-Stufen oberhalb der beiden Test-Stufen (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`)
+und Erwartungen, die keinen einzelnen Namen tragen (leer, mehrzeilig) — für sie fährt der
+Stufen-Vorlauf weiter faul je Worker und Modus in dessen Kopie (`smoke`, `ci-lint`, `shell-lint`), und
+der Fall-Sensor-Lauf bleibt `make <modus>`. Die Stufe `full-smoke` trägt seit
+slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte ihren Voll-Vorlauf **je Fall**,
+unmittelbar vor der Fall-Färbe; ein roter Vorlauf liest als benannter Treiber-Befund dieses
+Falls („Treiber: der Voll-Vorlauf 'make full-smoke' ist in der Kopie rot …"), ohne den Lauf zu
+brechen — ihr Fall-Satz trägt je Fall ein Urteil statt ohne Ergebnis zu stehen. Die
+Abbruch-Meldung des Basis-Zugs nennt die Stufe; die eines
 Narrow-Vorlaufs steht am Fall-Namen im Bericht mit dem Tail des Logs. Das Reichweiten-Negativ
 trägt die ADR Festlegung 3: ein Fall, dessen Scheitern zwischen Basis-Zug und
 Wächter-Zug liegt (Fixtur, Träger-Ablage der Kopie, Umfeld-Befund), hat keinen je-Fall-
@@ -607,7 +612,11 @@ Tip, überspringt einen Tip, der allein `mutate-ergebnis.txt` ändert, und gibt 
 Matrix aus `CI_SHARDS` (`harness/tools/mutate-auswahl.sh`) aus; Job `shard` und Job `ergebnis` lesen
 beide diesen Output, keine Shard-Zahl steht im Workflow. Die Shards fahren je `make mutate` über ihren Teil (Zuteilung wie im Nacht-Workflow: schwere Fälle — die
 Modi der seriellen Spur von `mutate.sh` — reihum, leichte nach Last aus angenommenen Gewichten je
-Sensor-Modus); Schritt `ergebnis` schreibt die Datei, committet sie über dem geprüften Commit und
+Sensor-Modus) · seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte: je Fall der
+`verify:`-Stufe `full-smoke` trägt der Lauf seinen Voll-Vorlauf unmittelbar vor der Fall-Färbe; ein
+roter Vorlauf liest als benannter Treiber-Befund dieses Falls, und der Fall-Satz des Shards trägt
+je Fall ein Urteil — „BEFUND (kein Ergebnis im Log)" liest nur, wenn ein Worker ohne Fall-Urteil
+endete · Schritt `ergebnis` schreibt die Datei, committet sie über dem geprüften Commit und
 pusht ohne `--force` nach genau `refs/heads/<ref>`. Allein dieser Job trägt `contents: write`.
 Die `concurrency`-Gruppe ist der Ref: Läufe zu verschiedenen Commits desselben Slice brechen
 einander nicht ab.

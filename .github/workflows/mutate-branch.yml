@@ -111,6 +111,13 @@ jobs:
           # ihre Suite-Züge lesen den a-check-Carrier aus derselben Umgebung
           # (dieselbe Form wie DCHECK_CARRIER).
           A_CHECK_CARRIER: ${{ github.workspace }}/.harness/state/bin/a-check
+        # DER KONSUM-LAUF TRAEGT SEINE VORLAUFE SELBST, ueber denselben
+        # `make mutate`-Aufruf: je Fall der Stufe `verify: full-smoke` faehrt der
+        # Treiber seinen Voll-Vorlauf unmittelbar vor der Fall-Faerbe, und ein
+        # roter Vorlauf liest als benannter Treiber-Befund dieses Falls in
+        # mutate-ergebnis.txt. „BEFUND (kein Ergebnis im Log)" liest nur, wenn ein
+        # Worker ohne Fall-Urteil endete.
+        # · seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.
         run: make --no-print-directory mutate-branch SCHRITT=shard
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
