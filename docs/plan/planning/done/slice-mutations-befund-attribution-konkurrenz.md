@@ -218,7 +218,7 @@ entfallen → Grund | weiter offen → `BEO-<KUERZEL>/<slug>` im Register.)*
   die Fall-895-Messung am Endstand haben Reviewer und Verifier nachgezogen
   (rot je `not ok 4`/`not ok 5`); der Konsum je Endstand trägt der
   nächtliche Vollsweep.
-- **Steering-Loop-Eintrag:** [`harness/sensors/mutate.md`](../../harness/sensors/mutate.md)
+- **Steering-Loop-Eintrag:** [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
   §Attribution ergänzt: Die Befund-Attribution liest bei aktiver Konkurrenz
   die Konkurrenz-Klasse statt dem Baum-Verdikt; die Klasse benennt die
   Umgebung, nicht die Ursache, und ihr `/proc`-Fenster bleibt ungemessen —
