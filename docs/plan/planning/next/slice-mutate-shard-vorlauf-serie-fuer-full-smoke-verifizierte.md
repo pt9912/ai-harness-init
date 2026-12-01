@@ -17,7 +17,7 @@ Festlegung 4 (je-Fall-Rot-Stempel je Konsum),
 **Berührte Spec-Stellen:** `—` — der Mutations-Treiber trägt seine Zusage im
 Sensor-Text und den ADRs, nicht in der Spec.
 
-**Verantwortlich:** —
+**Verantwortlich:** Coordinator-Planner (Zweig shard-vorlauf)
 
 **Autor:** Planner (Lauf `ai-harness-init-w1`). **Datum:** 2026-11-30.
 
