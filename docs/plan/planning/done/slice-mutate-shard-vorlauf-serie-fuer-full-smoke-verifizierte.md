@@ -182,7 +182,7 @@ ihn namentlich, nicht als „kein Ergebnis im Log") + der Lerneintrag §7 trägt
 - **Beobachtungs-Register (`../observations/`):** keine Beobachtung angefallen — der
   Konsum-Urteil-Satz-Zustand trägt kein Register-Eintrag; die §8-Sichtung steht (zwei
   Treffer, jeweils unter der Schwelle).
-- **Folge-Slices:** — (keines geplant; der LOW-1-Rest und der ADR-0120-Schnitt stehen
+- **Folge-Slices:** — (keines geplant; der LOW-1-Rest und der [ADR-0120](../../adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)-Schnitt stehen
   als Übergabe je §6).
 - **Konsum-Branch:** Konsum je `gruen` 66/66 je Branch-ergebnis
   (`mutate-ergebnis.txt` auf
