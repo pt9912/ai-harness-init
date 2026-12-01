@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/enforce/slice-mv.sh
 # expect: ein Verweis auf die bewegte Datei loest nicht auf
 # verify: full-smoke

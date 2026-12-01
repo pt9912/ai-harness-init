@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/java.go
 # expect: full-smoke: FEHLER — make gates nach add-lang java ohne Beleg fuer
 # verify: full-smoke

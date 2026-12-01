@@ -216,3 +216,19 @@ _bats_fassungszug() {
 	grep -q 'traegt nach dem Install keine JVM' <<<"$code" \
 		|| { echo "kein fail-closed-Abbruch, wenn der Install kein JVM der Mindestform trägt" >&2; return 1; }
 }
+
+@test "mutate.yml: die Zuteilung liest je bestellten Fall seinen Anlagen-Kopf und schliesst den Carveout laut aus" {
+  # Carveout ausnahme22 (Carveout-ADR je Auftraggeber-Beschluss 2026-12-01,
+  # Festlegung 1): die Night-Zuteilung filtert je bestellten Fall seine
+  # Anlagen-Kopf-Zeile `# carveout: ausnahme22` laut aus; ein fremder
+  # Carveout-Wert bricht je Form (MR-017 — verkleinert je benannter Ausnahme,
+  # nie still). Die Wache liest die Zeilenformen am realen Workflow-Text:
+  # die Lesung-Stelle (Kopf-Pfad), die laut-Meldung je Ausschluss, die
+  # ABBRUCH-Klasse je fremdem Wert und den Treibel-freien Träger (je Anlage,
+  # nicht je Treibel-Code).
+  grep -qF 'CARVEOUT_AUSNAHME' .github/workflows/mutate.yml
+  grep -qF 's/^# carveout: //p' .github/workflows/mutate.yml
+  grep -qF 'unbekannter Carveout-Wert' .github/workflows/mutate.yml
+  grep -qF 'je Night-Kasse ausgeschlossen' .github/workflows/mutate.yml
+  grep -qF '"$CARVEOUT_AUSNAHME") removed=$((removed+1))' .github/workflows/mutate.yml
+}

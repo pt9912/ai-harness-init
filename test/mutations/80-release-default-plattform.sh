@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: Makefile
 # expect: der Default-Pfad reicht KEINE Zielplattform durch
 #

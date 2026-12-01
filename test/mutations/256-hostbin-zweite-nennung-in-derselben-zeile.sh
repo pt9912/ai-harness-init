@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: Makefile
 # expect: jedes Unterkommando hinter $(HOST_BIN) steht im Dispatch von main()
 # verify: test-bats

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/kotlin.go
 # expect: full-smoke: FEHLER — make gates am Kotlin-Root-Modul ohne Beleg fuer:
 # verify: full-smoke

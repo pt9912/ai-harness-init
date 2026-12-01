@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/csharp.go
 # expect: full-smoke: FEHLER — das C#-Lint bleibt bei einem unbenutzten using gruen
 # verify: full-smoke

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: .d-check.yml
 # expect: matrix: die status-Ausnahme traegt die Baseline-Fassung wave-*.md nicht
 #

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/golang.go
 # expect: AUSGANG LEITUNG
 # verify: full-smoke

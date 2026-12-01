@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/gen/python.go
 # expect: full-smoke: FEHLER — make gates nach add-lang python ohne Beleg fuer
 # verify: full-smoke

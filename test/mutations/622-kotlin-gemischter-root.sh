@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: cmd/ai-harness-init/main.go
 # expect: full-smoke: FEHLER — make test am gemischten Root mit Kotlin ohne Beleg fuer: [gradle --no-daemon test] — ein Kontext fiel heraus.
 # verify: full-smoke

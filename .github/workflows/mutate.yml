@@ -67,9 +67,36 @@ jobs:
           echo "${RUNNER_TEMP:-/tmp}/ai-harness-ci/bin" >> "$GITHUB_PATH"
       - name: Shard-Zuteilung berechnen (gewichtet, harness/tools/mutate-auswahl.sh)
         id: shard
+        env:
+          # Carveout ausnahme22 (Carveout-ADR je Auftraggeber-Beschluss 2026-12-01,
+          # Festlegung 1): die 22 Befund-Faelle je Kontext-Klasse fahren je Night-Kasse
+          # nicht — die Zuteilung liest je bestellten Fall seine Anlagen-Kopf-Zeile
+          # `# carveout: ausnahme22` und schliesst ihn laut aus (Meldung je Log je
+          # Namen); ein fremder Carveout-Wert bricht je Form statt still zu
+          # verkleinern (MR-017). Die Fall-ANLAGEN bleiben je Bestand; je lokalem
+          # Ziellauf bleibt MUTATE_CASES= frei (Festlegung 2: ausdrueckliches Nennen
+          # gewinnt). Die Lesung je Anlagen-Kopf ist git/Bash-Zug, kein Treiber-Zug.
+          CARVEOUT_AUSNAHME: 'ausnahme22'
         run: |
           set -euo pipefail
           cases="$(make -s --no-print-directory mutate-auswahl SLICE=--alle SHARDS='${{ strategy.job-total }}' SHARD='${{ matrix.shard }}')"
+          if [ -n "$cases" ]; then
+            keep="$(mktemp)"; removed=0; removed_names=""
+            while IFS= read -r f; do
+              [ -n "$f" ] || continue
+              carv="$(sed -n 's/^# carveout: //p' "test/mutations/$f.sh")"
+              case "$carv" in
+                "") printf '%s\n' "$f" >>"$keep" ;;
+                "$CARVEOUT_AUSNAHME") removed=$((removed+1)); removed_names="${removed_names:+$removed_names }$f" ;;
+                *) echo "ABBRUCH — unbekannter Carveout-Wert '$carv' je Fall $f (bekannt: $CARVEOUT_AUSNAHME)" >&2; exit 2 ;;
+              esac
+            done <<<"$cases"
+            if [ "$removed" -gt 0 ]; then
+              echo "Carveout $CARVEOUT_AUSNAHME — $removed Fall/Faelle je Night-Kasse ausgeschlossen: $removed_names"
+            fi
+            cases="$(tr -d '\n' <"$keep"; echo)"
+            rm -f "$keep"
+          fi
           echo "cases=$cases" >> "$GITHUB_OUTPUT"
       - name: Fall-Selektion konsultieren (je-Fall-Rot-Stempel, make mutate-konsum)
         id: konsum

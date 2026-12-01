@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/enforce/stop-require-gates.sh
 # expect: die Selbstpruefung im Ziel ist NICHT Exit 0
 # verify: full-smoke

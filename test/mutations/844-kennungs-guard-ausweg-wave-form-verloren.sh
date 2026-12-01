@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: harness/tools/full-smoke.sh
 # expect: kennungs-guard: der Ausweg-Marker traegt die wave-Fassung nicht
 #

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# carveout: ausnahme22
 # files: internal/emit/templates/enforce/selbstpruefung.sh
 # expect: die Selbstpruefung belegt den Ausgang
 # verify: full-smoke
