@@ -41,7 +41,9 @@ Treiber-Anatomie zweimal Exit 0 fuhr (`make full-smoke` grün je
 Nachbar-`mutate.sh` parallel
 (`/proc/<pid>/cwd` je belegt). Die Kopie-Träger-Hypothese ist je
 `slice-mutate-isolation-traeger` (geschlossen) erschöpft — die Carrier liegen
-je Kopie; der Befund ist damit weder kopie- noch Die Attribution liest heute nur die
+je Kopie; der Befund ist damit weder kopie- noch treiber-seitig — die Kopie fuhr
+denselben Baum zweimal Exit 0, je gebrochenem Anlauf lief ein
+Nachbar-`mutate.sh` parallel. Die Attribution liest heute nur die
 fünf Netz-Artefakt-Formen des Vorabzugs (Inventar-Check ·
 Docker-Daemon-Vorbedingung · Carrier fehlt · Carrier nicht ausführbar · Probe
 schweigt — [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
@@ -73,38 +75,54 @@ Befund fällt heute aufs Baum-Verdikt zurück.
 
 ## 2. Definition of Done
 
-- [ ] **LP1 — Konkurrenz-Fingerprint je Lauf-Start**, Wache referenziert: je
+- [x] **LP1 — Konkurrenz-Fingerprint je Lauf-Start**, Wache referenziert: je
   Lauf-Start registriert der Treiber den Fingerabdruck aktiver Konkurrenz
   (`pgrep -f mutate.sh` außerhalb der eigenen PIDs) und meldet ihn je Warnung
   wie die Lock-Meldung — Wache-Block je
   [`test/mutate-driver.bats`](../../../../test/mutate-driver.bats); die
   Fall-Anlage misst ihr sed-Muster gegen den Quell-Bestand
   ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)).
-- [ ] **LP2 — Befund-Attribution liest die Konkurrenz-Klasse**, Mutations-Fall
+  — bestätigt je Verifier (Konkurrenz-Block 7/7 grün am echten Treiber je
+  zwei argv-Formen; Fingerprint-Entzug → `not ok 1`, übrige 6 grün, selbst gefahren).
+- [x] **LP2 — Befund-Attribution liest die Konkurrenz-Klasse**, Mutations-Fall
   referenziert: ein `full-smoke`/`smoke`-Befund liest bei aktiver Konkurrenz
   je benannter Konkurrenz-Form statt dem Baum-Verdikt („AUSGANG BAUM“) — der
   Mutations-Fall entzieht den Attributions-Zug und färbt am erwarteten
   Wächter rot (Konkurrenz je Form erzeugt je Befund-Attribution, rot je Form —
   [`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md)).
-- [ ] **LP3 — Sensor-Doku trägt je §Attribution je Form**, Doku-Update:
+  — bestätigt je Verifier (Fall 895: Entzug im Klon → `not ok 4`/`not ok 5`,
+  übrige grün; Ende-zu-Ende je echtem Treiber, selbst gefahren).
+- [x] **LP3 — Sensor-Doku trägt je §Attribution je Form**, Doku-Update:
   [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md) benennt
   die Konkurrenz-Klasse, ihre Grenze (die Klasse benennt die Umgebung, nicht
   die Ursache des Befunds) und den nicht gemessenen Rest (`/proc`-Fenster).
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+  — bestätigt je Verifier (Klasse samt drei Grenzen, Reichweite je Doku).
+- [x] `make gates` grün. — bestätigt je Verifier (voller Lauf, Exit 0 am
+  Stand `3bfe34ba`, je-Check-Satz gedeckt; bats-Voll-Lauf und `mutate-greift`
+  fuhren mit. Konsum je Endstand: der Erstzug steht „grün“ 61/61 je
+  `dcf483a2`, die Fall-895-Messung am Endstand haben Reviewer und Verifier
+  nachgezogen; der Konsum je Endstand trägt der nächtliche Vollsweep).
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update für `make mutate` — der öffentliche Vertrag des Sensors,
+      — Erstrunde `2026-11-30-slice-mutations-befund-attribution-konkurrenz.md`
+      (0 HIGH/1 MEDIUM/2 INFO, geheilt je argv-Grenze), Zweit-Runde
+      `…-folgeschlag.md` (0 HIGH/0 MEDIUM/2 LOW, geheilt je `3bfe34ba`),
+      Verifikations-Bericht `…-verify.md`.
+- [x] Doku-Update für `make mutate` — der öffentliche Vertrag des Sensors,
   geführt als LP3 in [`harness/sensors/mutate.md`](../../../../harness/sensors/mutate.md)
   und deren Sensoren-Zeile in [`harness/README.md`](../../../../harness/README.md),
-  falls die Grenze ihre Form dort verschiebt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben —
+  falls die Grenze ihre Form dort verschiebt. — konditional nicht getriggert
+  je Verifier: die Sensoren-Zeile liest unverändert.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag (§7, je Übergabe).
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben —
   `evidence/slice-mutations-befund-attribution-konkurrenz.md` in
   [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/observation.md)
   ergänzt (zweiter Beleg: Anläufe 3/4/5 je Nachbar-Lauf); keine weitere
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+  — ergänzt; das `/proc`-Fenster ist als neue Beobachtung angefallen und
+  trägt den eigenen Eintrag `BEO-ALL/konkurrenz-fenster-am-proc-lesen/` (§6).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen) — §6 und §7.
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
 ## 3. Plan (vor Code)
@@ -113,8 +131,10 @@ Befund fällt heute aufs Baum-Verdikt zurück.
 |---|---|---|
 | `harness/tools/mutate.sh` | update | Fingerprint-Zug je Lauf-Start (Warnung je Lock-Meldungs-Form, kein Abbruch) und Attributions-Zug: Konkurrenz-Klasse je benannter Form statt Baum-Verdikt; je-fall-Stempel-Semantik unberührt ([`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md)) |
 | `test/mutate-driver.bats` | update | Wache-Block je Fingerprint- und je Attributions-Zug (Happy: Konkurrenz an → Meldung je Konkurrenz-Form; Negative: Konkurrenz ab → Baum-Verdikt unverändert; Markierung bricht nicht, die ABBRUCH-Klassen Exit 2/4 bleiben getrennt — je [`LH-QA-01`](../../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6)) |
-| `test/mutations/<NN>-konkurrenz-attribution-entzug.sh` | neu | Fall-Anlage: Entzug des Attributions-Zugs färbt den Wache-Zug rot — Anker aus dem heutigen Quell-Bestand ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md), Sensor [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) |
+| `test/mutations/895-konkurrenz-attribution-entzug.sh` | neu | Fall-Anlage: Entzug des Attributions-Zugs färbt den Wache-Zug rot — Anker aus dem heutigen Quell-Bestand ([`MR-071`](../../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md), Sensor [`MR-090`](../../../../harness/conventions.md#mr-090--ein-sensor-hält-den-anker-eines-mutations-falls-am-commit)) |
 | `harness/sensors/mutate.md` | update | je §Attribution je Form (LP3): Konkurrenz-Klasse, Grenze, `/proc`-Fenster als nicht gemessener Rest |
+| `harness/tools/mutate.sh` | update (nachgezogen je Übergabe) | argv-Grenze je Fingerprint (`konkurrenz_argv_ist_treiber`): Treiber ist nur, wer den Skript-Pfad an den zwei vordersten argv-Elementen trägt, gemessen am Pfad-Ende auf den Dateinamen — Heilung des Review-Befunds F-1 (das Teilzeichenketten-Muster las Fremd-Prozesse als Treiber, Report `docs/reviews/2026-11-30-slice-mutations-befund-attribution-konkurrenz.md`); kein Plan-Zug der Erstfassung |
+| `test/mutate-driver.bats` | update (nachgezogen je Übergabe) | Nicht-Treiber-Wache je Kommandozeile und Happy je zwei Aufruf-Formen (argv[0]/argv[1]) je Fingerprint-Zug — je Zweit-Runde (`docs/reviews/2026-11-30-slice-mutations-befund-attribution-konkurrenz-folgeschlag.md`) |
 
 - Der Fingerprint-Zug sitzt je Lauf-Start neben den übrigen Vorabzügen
   (Inventar-Check, Carrier-Vorabzug) und **bricht nicht** — er markiert;
@@ -157,20 +177,63 @@ Lerneintrag trägt die Klasse in die Sensor-Doku (LP3).
   trägt die Grenze am selben Ort (Sensor-Doku): die Klasse benennt die
   Umgebung, nicht die Ursache, und der Befund bleibt rot je Fall
   ([`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) bleibt
-  unberührt). — **Ausgang:** bei Closure benannt.
+  unberührt). — **Ausgang:** entfallen — die Zurechnungs-Lage, gegen die das
+  Risiko behauptete, trifft der Bestand nicht mehr: der Fingerprint liest die
+  argv-Grenze (Treiber nur an den zwei vordersten argv-Elementen je
+  Dateinamen-Grenze), die Nicht-Treiber-Wache je Kommandozeile hält sie, und
+  die Klasse benennt umgebung-nicht-Ursache am selben Ort (Sensor-Doku
+  §Attribution) — der Fall-Befund bleibt rot je Fall.
 - `/proc`-Fenster: ein zwischen `pgrep`-Lesung und Fall-Start endender
   Nachbar-Lauf wird gemeldet, ein zwischenzeitlich startender nicht — die
   Doku nennt das Fenster als nicht gemessenen Rest, ohne die Zusage zu
-  verbreitern. — **Ausgang:** bei Closure benannt.
+  verbreitern. — **Ausgang:** weiter offen —
+  [`BEO-ALL/konkurrenz-fenster-am-proc-lesen`](../observations/BEO-ALL/konkurrenz-fenster-am-proc-lesen/observation.md)
+  im Beobachtungs-Register (das Fenster bleibt ungemessen; die Doku benennt
+  ihn als Rest, die Form behauptet keine laufzeitnahe Präsenz).
 
 *(Form je Ausgang: eingetreten → Folge-Slice-Kennung oder Carveout |
 entfallen → Grund | weiter offen → `BEO-<KUERZEL>/<slug>` im Register.)*
 
 ## 7. Closure-Notiz
 
-*(Wird vor dem `git mv` nach `done/` gefüllt — §7 trägt dann die
-Beobachtungs-Register-Zeilen, den Lerneintrag und je Risiko seinen Ausgang;
-hier leer.)*
+- **Zwei beobachtbare Closure-Kriterien:** der Wache-Block rot bei entzogener
+  Konkurrenz-Erkennung — je Verifier: Fingerprint-Entzug im Klon → `not ok 1`,
+  Fall-895-Entzug → `not ok 4`/`not ok 5`, übrige Wachen grün, selbst
+  gefahren am Stand `3bfe34ba`; die Sensor-Doku nennt Klasse samt Grenzen —
+  je Verifier: §Attribution trägt Klasse, Umgebung-nicht-Ursache,
+  `/proc`-Fenster und argv-Grenze samt Rest-Formen.
+- **Was hat funktioniert:** Fingerprint und Attributions-Zug als Markierung
+  ohne Bruch — die Exit-Klassen blieben unberührt, die Fall-Anlage 895
+  entzieht genau den Attributions-Zug und färbt an genau den zwei
+  Befund-Wachen rot (4 von 6 Block-Wachen bleiben grün); Treiber und
+  Sensor-Doku tragen dieselbe Grenze-Grammatik.
+- **Was ging anders als geplant:** der Erst-Fingerprint las per
+  Teilzeichenkette und meldete Fremd-Prozesse als Treiber (Review F-1,
+  17 PIDs je Probe) — Heilung je argv-Grenze, je §3 nachgezogen; die
+  Zweit-Runde trug zwei LOW (Kommentar-Herkunft je Befund-Kennung;
+  verwaise `sleep`-Kinder der Happy-Wache) — geheilt je `3bfe34ba`. Die
+  Fall-Nummer wanderte je Coordinator-Zuweisung auf 895, die Plan-Zeile 44
+  brach mitten im Satz (F-3) — je Übergabe berichtigt.
+- **Konsum-Stand je Übergabe:** je Erstzug-Baum „grün“ 61/61 je `dcf483a2`;
+  die Fall-895-Messung am Endstand haben Reviewer und Verifier nachgezogen
+  (rot je `not ok 4`/`not ok 5`); der Konsum je Endstand trägt der
+  nächtliche Vollsweep.
+- **Steering-Loop-Eintrag:** [`harness/sensors/mutate.md`](../../harness/sensors/mutate.md)
+  §Attribution ergänzt: Die Befund-Attribution liest bei aktiver Konkurrenz
+  die Konkurrenz-Klasse statt dem Baum-Verdikt; die Klasse benennt die
+  Umgebung, nicht die Ursache, und ihr `/proc`-Fenster bleibt ungemessen —
+  liegt in `harness/tools/mutate.sh`. Auslöser:
+  [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/observation.md)
+  (Beleg je diesem Slice — der Zähler steht damit bei 2x, unter der Schwelle).
+- **Beobachtungs-Register (`../observations/`):**
+  `evidence/slice-mutations-befund-attribution-konkurrenz.md` in
+  [`BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/`](../observations/BEO-ALL/full-smoke-fall-erstlauf-befund-ohne-ursache/observation.md)
+  ergänzt — Zähler steht damit bei 2x;
+  [`BEO-ALL/konkurrenz-fenster-am-proc-lesen/`](../observations/BEO-ALL/konkurrenz-fenster-am-proc-lesen/observation.md)
+  neu angelegt, Beleg `evidence/slice-mutations-befund-attribution-konkurrenz.md`.
+- **Risiken aus §6:** siehe §6 — Risiko 1 entfallen (argv-Grenze +
+  Nicht-Treiber-Wache am selben Ort, Klasse benennt umgebung-nicht-Ursache),
+  Risiko 2 weiter offen je Register (`BEO-ALL/konkurrenz-fenster-am-proc-lesen`).
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
