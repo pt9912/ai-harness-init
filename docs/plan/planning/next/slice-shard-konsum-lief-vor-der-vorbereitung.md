@@ -11,7 +11,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer.
 
 **Berührte Spec-Stellen:** `—` — [`spec/spezifikation.md`](../../../../spec/spezifikation.md) nennt den Night-Konsum nicht als Zusage ([CI je [`MR-014`](../../../../harness/conventions.md#mr-014--ci-auf-frischem-klon-github-actions) trägt die Läufer-Aussage]; der Slice ändert keinen ihrer Zusagen — er verschiebt, *wann* eine bestehende Lesung (je-fall-Stempel-Konsum je [`ADR-0116`](../../adr/0116-mutations-rot-stempel-je-fall.md) Festlegung 4) ihre Antwort liefert, und fügt einen Abbruch-Zug je Gesamt-Deckung hinzu. Der Verweis zeigt **aufwärts**: keine Spec-Stelle nennt dies.
 
-**Verantwortlich:** —
+**Verantwortlich:** Coordinator-Planner (Zweig konsum-vorlauf)
 
 **Autor:** Planner (Rolle Coordinator-Planner). **Datum:** 2026-12-01.
 
