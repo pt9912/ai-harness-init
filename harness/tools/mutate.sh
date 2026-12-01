@@ -107,6 +107,24 @@
 # kopiert wird" und „driver: ein gueltiger Beleg entlastet den Aufruf vor der
 # Vollauf-Sperre".
 #
+# KONKURRENZ-KLASSE: ein zeitgleicher zweiter Mutations-Treiber auf demselben HOST teilt
+# mit diesem Lauf die Ressourcen, die je Host gelten — Docker-Image-Tags, Build-Cache und
+# TMPDIR der E2E-Modi —, ohne an dessen Lock zu liegen: der Lock serialisiert denselben
+# Repo-Weg, nicht den Host. Je Lauf-Start misst der Konkurrenz-Fingerprint
+# (konkurrenz_pruefen, nach dem Carrier-Vorabzug) die aktive Konkurrenz ueber
+# /proc/<pid>/cmdline — vorderstes argv-Element auf harness/tools/mutate.sh —
+# ausserhalb der eigenen Prozesskette und MARKIERT sie mit einer
+# Warnung — kein ABBRUCH und keine Umgebungs-Vorbedingung, die Exit-Klassen (1/2/4/130)
+# bleiben unberuehrt. Den Befund eines smoke/full-smoke-Falls liest der Attributions-Zug
+# (run_case, konkurrenz_attribution) darunter als Konkurrenz-Klasse statt dem Baum-Verdikt
+# („AUSGANG BAUM"): der Befund bleibt ein Fall-Befund — das Rot am benannten Waechter und
+# der je-fall-Rot-Stempel aendern sich nicht (ADR-0116). ZWEI GRENZEN: die Klasse benennt
+# die Umgebung eines Befunds, nicht seine Ursache; und die Lesung ist ein /proc-Fenster —
+# ein zwischen Lesung und Fall-Start endender Nachbar wird gemeldet, ein zwischenzeitlich
+# startender nicht. Sensor: test/mutate-driver.bats, Block-Gruppe "Konkurrenz-Fingerprint
+# und -Attribution"; Zahn: test/mutations/895 (MR-071/MR-090) · seit
+# slice-mutations-befund-attribution-konkurrenz.
+#
 # NICHT in `make gates` — der Grund ist die LAUFZEIT: je Fall ein voller Sensor-Lauf,
 # und die Fall-Menge waechst mit jedem bewachten Waechter. Was der Lauf HEUTE kostet,
 # sagt er selbst am Ende (`report_times`), statt es hier als Zahl zu behaupten, die mit
@@ -171,6 +189,11 @@ HOST_BEFORE=""
 
 LOCK="$REPO/.harness/state/mutate.lock"
 HAVE_LOCK=""
+
+# KONKURRENZ_PIDS: die Markierung des Konkurrenz-Fingerprints — die PIDs zweiter
+# Mutations-Treiber auf diesem Host, ausserhalb der eigenen Prozesskette. Leer ohne
+# Konkurrenz-Lesung; gelesen wird sie vom Attributions-Zug (run_case), nicht von main().
+KONKURRENZ_PIDS=""
 
 # BELIEF ist der Ablageort des Beleg-Schluessels eines vollstaendig gruenen Laufs —
 # dieselbe Ablage wie der Gate-Nachweis (.harness/state/gates-passed.diffsha), aber ein
@@ -534,6 +557,103 @@ carrier_vorabzug() {
     fi
   done
   echo "mutate: Carrier-Vorabzug ok — d-check und a-check zeichnen an der Probe (--help)."
+}
+
+# ppid_von liest die Eltern-PID von /proc/<1>/stat: nach der schliessenden Klammer des
+# comm-Felds — das Leerzeichen und Klammern tragen kann — steht der Prozess-Zustand (Feld 3),
+# danach die Eltern-PID (Feld 4). Kein ps/awk-Zug; der Ahnen-Walk des Fingerprints laeuft
+# ueber /proc allein.
+ppid_von() {
+  local s rest
+  s="$(cat "/proc/$1/stat" 2>/dev/null)" || return 1
+  rest="${s##*) }"
+  rest="${rest#* }"
+  printf '%s' "${rest%% *}"
+}
+
+# DER KONKURRENZ-FINGERPRINT (LP1):
+# je Lauf-Start misst er die aktive Konkurrenz — weitere Mutations-Treiber auf diesem Host,
+# deren vorderste argv-Elemente auf harness/tools/mutate.sh zeigen und deren Ahnenkette NICHT
+# zu $$ fuehrt (die eigenen Worker und Forks tragen dieselbe Kommandozeile wie der Lauf
+# selbst). GRENZE je argv: die Kandidaten-Lesung liest /proc/<pid>/cmdline (NUL-getrennt)
+# und zaehlt nur, wer den Skript-Pfad an argv[0] (direkte Aufruf-Form) oder argv[1]
+# (`bash <Pfad>/mutate.sh`, die make-Aufruf-Form) traegt, mit der Grenze am Dateinamen;
+# ein Prozess, der mutate.sh nur als SPAETERES Argument oder als Teilzeichenkette traegt —
+# ein tail -f auf eine Datei namens mutate.sh, ein Warteschleifen-Beobachter im bash -c-
+# String — ist kein Treiber. Er MARKIERT,
+# er bricht nicht — anders als der Lock bricht er keinen zweiten Lauf: der Lock
+# serialisiert denselben Repo-Weg; die Konkurrenz laeuft auf einem ANDEREN Repo und teilt
+# nur die je-Host-Ressourcen (Docker-Tags, Build-Cache, TMPDIR der E2E-Modi). Die Meldung
+# ist eine Warnung in der Form der Lock-Meldung, jede Zeile mit dem `mutate:`-Praefix, das
+# die Konsum-Lesung als Kopf-/Summen-Klasse skippt; sie ist keine Umgebungs-Vorbedingung
+# (Exit 4 bleibt den Inventar-/Carrier-Abbruechen, Exit 1 den Fall- und Lauf-Befunden).
+# Die Markierung liest konkurrenz_attribution je Fall-Befund. GRENZE: die Lesung ist ein
+# /proc-Fenster — ein zwischen Lesung und Fall-Start endender Nachbar wird gemeldet, ein
+# zwischenzeitlich startender nicht. Sensor: test/mutate-driver.bats „driver: der
+# Konkurrenz-Fingerprint meldet einen echten zweiten Mutations-Treiber je Warnung und
+# bricht nicht ab" (je zwei Aufruf-Formen), „… sitzt hinter den Vorabzuegen …" und
+# „driver: ein Nicht-Treiber-Prozess mit mutate.sh je Kommandozeile liest der
+# Konkurrenz-Fingerprint nicht" · seit slice-mutations-befund-attribution-konkurrenz.
+# konkurrenz_argv_ist_treiber traegt die Grenze je argv: Treiber ist nur, wer den Skript-Pfad
+# an den zwei vordersten argv-Elementen traegt, gemessen am Pfad-Ende auf den Dateinamen
+# mutate.sh (Grenze am `/` bzw. exakt) — argv[1] liest die make-Aufruf-Form `bash
+# harness/tools/mutate.sh`, argv[0] die direkte. Ein Pfad-Ende wie
+# `konkurrenz-nachbar-mutate.sh` faellt an der Grenze, keine Teilzeichenkette an spaeteren
+# Argumenten; ein Editor, der das Skript als erstes Argument offen haelt, bleibt Rest-Form.
+konkurrenz_argv_ist_treiber() {
+  local t
+  for t in "$1" "$2"; do
+    case "$t" in
+      mutate.sh | */mutate.sh) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+konkurrenz_pruefen() {
+  local pid_dir pid cmd0 cmd1 p hop own_mark own=""
+  for pid_dir in /proc/[0-9]*; do
+    pid="${pid_dir##*/}"
+    cmd0=""
+    cmd1=""
+    { IFS= read -r -d '' cmd0 || true
+      IFS= read -r -d '' cmd1 || true
+    } <"$pid_dir/cmdline" 2>/dev/null || true
+    if ! konkurrenz_argv_ist_treiber "$cmd0" "$cmd1"; then continue; fi
+    p="$pid"
+    own_mark=""
+    for ((hop = 0; hop < 64; hop++)); do
+      if [ "$p" = "$$" ]; then own_mark=1; break; fi
+      p="$(ppid_von "$p")" || { p=""; break; }
+      case "$p" in '' | 1 | 0) break ;; esac
+    done
+    if [ -z "$own_mark" ]; then own="$own $pid"; fi
+  done
+  KONKURRENZ_PIDS="$own"
+  [ -n "$own" ] || return 0
+  echo "mutate: Warnung — aktive Konkurrenz: ein zweiter Mutations-Treiber faehrt auf diesem Host (PID$own)."
+  echo "mutate: Warnung — kein ABBRUCH und keine Umgebungs-Vorbedingung: der Lauf faehrt weiter, die Exit-Klassen bleiben unberuehrt."
+  echo "mutate: Warnung — ein Fall-Befund von smoke/full-smoke liest darunter die Konkurrenz-Klasse statt dem Baum-Verdikt; die Klasse benennt die Umgebung, nicht die Ursache."
+}
+
+# DER ATTRIBUTIONS-ZUG (LP2): der Kopf-Test <1> liest die Stufe des
+# Falls — die Klasse gilt fuer die zwei ressourcenschweren Modi smoke und full-smoke,
+# die Docker-Tags, Build-Cache und TMPDIR je Host teilen — und die Markierung des
+# Fingerprints. Beides zusammen liest run_case den Befund-Grund eines Fall-Befunds als
+# Konkurrenz-Klasse statt dem Baum-Verdikt. KEINE Wirkung auf das Urteil selbst: der
+# Befund bleibt ein Fall-Befund, report_fail faerbt denselben Fall rot und der
+# je-fall-Rot-Stempel (ADR-0116 Festlegung 4) liest dieselbe Klasse — nur die
+# Begruendung, die der Lauf ausspricht, liest die Umgebung statt dem Baum. Sensor:
+# test/mutate-driver.bats „driver: der Befund eines full-smoke-Falls liest bei aktiver
+# Konkurrenz die Konkurrenz-Klasse statt dem Baum-Verdikt"; Zahn: test/mutations/895
+# (MR-071/MR-090) · seit slice-mutations-befund-attribution-konkurrenz.
+konkurrenz_attribution() {
+  case "$1" in
+    smoke | full-smoke) ;;
+    *) return 1 ;;
+  esac
+  [ -n "${KONKURRENZ_PIDS:-}" ] || return 1
+  return 0
 }
 
 # require_isolated ist die fail-closed Schranke VOR jedem Zugriff auf $WORK. Ohne sie
@@ -1106,7 +1226,11 @@ run_case() {
   # dort wirkungslos (Review-Befund slice-026 F-1, per Sonde nachgestellt). Erst die
   # Fehlschlag-Form ist eine Aussage — und sie ist je Sensor eine andere.
   if ! form_matched "$form" "$out" "$expect"; then
-    report_fail "$name" "rot, aber '$expect' faellt nicht — falscher Grund"
+    local grund_falsch="rot, aber '$expect' faellt nicht — falscher Grund"
+    if konkurrenz_attribution "$verify"; then
+      grund_falsch="$grund_falsch — Konkurrenz-Klasse: ein zweiter Mutations-Treiber war bei Lauf-Start auf diesem Host aktiv; der Befund liest die Konkurrenz statt dem geprueften Baum"
+    fi
+    report_fail "$name" "$grund_falsch"
     show_tail "$out"
     restore
     return
@@ -2482,6 +2606,11 @@ main() {
   # (Exit 4) liegt vor Beleg-Lesung, Beleg-Entwertung und Isolationskopie — und vor dem
   # Basis-Vorlauf, dessen make-Zug die Carrier erst nach der Isolation faehrt.
   carrier_vorabzug
+
+  # DER KONKURRENZ-FINGERPRINT je Lauf-Start, hinter den brechenden Vorabzuegen (Sensor:
+  # test/mutate-driver.bats „driver: der Konkurrenz-Fingerprint sitzt hinter den
+  # Vorabzuegen“): er fragt und markiert nur, er bricht nicht.
+  konkurrenz_pruefen
 
   [ -d "$CASES_DIR" ] || { echo "mutate: $CASES_DIR fehlt" >&2; exit 1; }
 

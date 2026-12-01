@@ -156,6 +156,75 @@ des Trockenplans aus `docker build`/`docker run` besteht; das Kriterium ist die 
 Spur-Klassifikation an die host-Rezept-Pläne nachzieht, gemessen an den Trockenplänen von
 `test-go`, `test-bats`, `ci-lint` und `full-smoke`.
 
+## Attribution bei aktiver Konkurrenz
+
+Ein zeitgleicher zweiter `mutate.sh`-Lauf auf demselben **Host** liegt nicht an diesem
+Laufs Lock — der Lock serialisiert denselben Repo-Weg, nicht den Host —, teilt aber die
+Ressourcen, die je Host gelten: Docker-Image-Tags, Build-Cache und das `TMPDIR` der
+E2E-Modi. Diese Lage ist die **Konkurrenz-Klasse**, und sie trägt zwei Meldungs-Formen:
+
+1. **Die Warnung je Lauf-Start** (`konkurrenz_pruefen` in `harness/tools/mutate.sh`,
+   hinter den brechenden Vorabzügen Inventar-Check und Carrier-Vorabzug): der
+   Fingerprint liest `/proc/<pid>/cmdline` und nimmt von jedem Treffer nur die Prozesse,
+   deren vorderstes argv-Element auf `harness/tools/mutate.sh` zeigt und deren Ahnenkette
+   nicht zum eigenen Lauf führt — die eigenen Worker und Forks tragen dieselbe
+   Kommandozeile wie der Lauf selbst. Sie meldet `mutate: Warnung — aktive
+   Konkurrenz …` (jede Zeile mit dem `mutate:`-Präfix, das die Konsum-Lesung als
+   Kopf-Klasse skippt) und **bricht nicht**: kein ABBRUCH und keine
+   Umgebungs-Vorbedingung — die Exit-Klassen (1/2/4/130) bleiben unberührt, die
+   Markierung liest der Attributions-Zug, nicht `main()`.
+2. **Der Attributions-Zug je Fall-Befund** (`konkurrenz_attribution`, gelesen am
+   falscher-Grund-Zweig von `run_case`): trägt ein Fall `# verify: smoke` oder
+   `# verify: full-smoke` (die zwei ressourcenschweren Modi) und der Fingerprint
+   markierte Konkurrenz, liest der Befund-Grund die Konkurrenz-Klasse statt dem
+   Baum-Verdikt („AUSGANG BAUM“): `… falscher Grund — Konkurrenz-Klasse: ein zweiter
+   Mutations-Treiber war bei Lauf-Start auf diesem Host aktiv …`. Er bleibt ein
+   Fall-Befund — das Rot am benannten Wächter, der Exit und der je-fall-Rot-Stempel
+   ([`ADR-0116`](../../docs/plan/adr/0116-mutations-rot-stempel-je-fall.md)
+   Festlegung 4) ändern sich nicht; ein Befund an einer Test-Stufe (`test`, `test-go`,
+   `test-bats`) liest die Klasse nicht mit.
+
+**Grenze — die Klasse benennt die Umgebung, nicht die Ursache.** Die Meldung sagt,
+dass bei Lauf-Start ein zweiter Treiber auf dem Host fuhr; sie sagt nicht, dass er
+diesen Fall verursachte. Ein Fall-Befund unter Konkurrenz bleibt rot je Fall, und die
+Ursachen-Messung — was der Tail und der zweite Lauf über demselben Prüfgegenstand
+sagen — bleibt bei dem, was sie heute trägt (§Grenze, §Zwei Läufe, eine Aussage). Sie
+ist kein Deckel-Verdikt und entlastet keinen Fall.
+
+**Grenze — das /proc-Fenster.** Die Lesung misst einmal je Lauf-Start: ein Nachbar,
+der zwischen dieser Lesung und dem Fall-Start endet, wird gemeldet, ohne dass er den
+Fall noch traf; ein Nachbar, der zwischenzeitlich startet, wird nicht gemeldet, obwohl
+er den Fall trägt. Der Rest bleibt ungemessen — die Form behauptet keine
+laufzeitnahe Präsenz.
+
+**Grenze — die argv-Grenze des Fingerprints.** Treiber ist ein lebender Prozess,
+dessen vorderstes argv-Element auf `harness/tools/mutate.sh` zeigt, gemessen am
+Pfad-Ende auf den Dateinamen (`mutate.sh` exakt oder mit `/` davor): argv[1] liest die
+make-Aufruf-Form (`bash harness/tools/mutate.sh`), argv[0] die direkte; ein Prozess,
+der `mutate.sh` nur als späteres Argument oder als Teilzeichenkette trägt — ein
+`tail -f` auf eine Datei namens `mutate.sh`, ein Warteschleifen-Beobachter im
+`bash -c`-String — liest der Fingerprint nicht, ein Editor, der das Skript als erstes
+Argument offen hält, bleibt Rest-Form. Und die Reichweite der Klasse endet am
+Fall-Befund: der Grün-Vorlauf-Abbruch der Herkunft liest die Markierung nicht — unter
+Konkurrenz wiederholt sich der Herkunfts-Anlauf in der Baum-Form („AUSGANG BAUM“), die
+Konkurrenz-Klasse trägt der Fall-Befund allein.
+
+**Wachen:** die Block-Gruppe „Konkurrenz-Fingerprint und -Attribution" in
+[`test/mutate-driver.bats`](../../test/mutate-driver.bats) — der Fingerprint am echten
+/proc-argv-Zug gegen einen realen Treiber-Prozess je Aufruf-Form (Happy: Meldung mit
+PID und Lauf bricht nicht), die Nicht-Treiber-Grenze je Kommandozeile (die Markierung
+nennt die Nicht-Treiber-PIDs nicht), die Reihenfolge hinter den Vorabzügen
+(gebrochener Carrier endet an Exit 4 ohne Markierung) und die Attribution je
+Marker-Zustand (Happy smoke/full-smoke; Baum-Verdikt unverändert ohne Markierung;
+Reichweite nur smoke/full-smoke). Zahn
+des Attributions-Zugs:
+[`895-konkurrenz-attribution-entzug`](../../test/mutations/895-konkurrenz-attribution-entzug.sh)
+(entzieht den Aufruf, die beiden Befund-Fälle färben rot). **Was kein Wächter hält:**
+die Abwesenheits-Seite des Fingerprints am realen Host-State — ein zeitgleicher
+entfernter Lauf liest der /proc-argv-Zug mit, so dass eine „keine Konkurrenz“-Aussage
+über dem lebenden Host umspringen kann; die Negative-Seite mißt die Marker-Leerlauf-
+Seite der Attribution, nicht den Host-State.
+
 ## Gültige Färbungs-Läufe (seit slice-sprach-gates-host-wege-v1)
 
 Ein Färbungs-Beleg der Fall-Anlage trägt nur aus einem Lauf, der die Vorabzüge
