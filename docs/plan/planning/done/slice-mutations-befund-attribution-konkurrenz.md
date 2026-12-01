@@ -123,7 +123,7 @@ Befund fällt heute aufs Baum-Verdikt zurück.
   — ergänzt; das `/proc`-Fenster ist als neue Beobachtung angefallen und
   trägt den eigenen Eintrag `BEO-ALL/konkurrenz-fenster-am-proc-lesen/` (§6).
 - [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen) — §6 und §7.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
 ## 3. Plan (vor Code)
 
@@ -234,6 +234,14 @@ entfallen → Grund | weiter offen → `BEO-<KUERZEL>/<slug>` im Register.)*
 - **Risiken aus §6:** siehe §6 — Risiko 1 entfallen (argv-Grenze +
   Nicht-Treiber-Wache am selben Ort, Klasse benennt umgebung-nicht-Ursache),
   Risiko 2 weiter offen je Register (`BEO-ALL/konkurrenz-fenster-am-proc-lesen`).
+- **Drei Paarungen:** geprüft am 2026-12-01 je Übergabe nach dem Move —
+  Anker: `harness/tools/mutate.sh` trägt `seit
+  slice-mutations-befund-attribution-konkurrenz` je Anker-Form (`grep -c` → 2);
+  Folge-Slice: `slice-isolations-umbau-faehrt-waechter-neu-und-nennt-die-ursache`
+  liegt in `open/`, `slice-mutate-isolation-traeger` in `done/`; Register: die
+  vier genannten `BEO-ALL/`-Verzeichnisse tragen Belege 2/1/3/3, keiner ohne.
+  Beleg: die `grep`-/`ls`-Ausgaben der Prüfung je Übergabe 2026-12-01 (Anker 2,
+  Folge-Slice-Dateien je Zweig, Belegdateien je Verzeichnis).
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
