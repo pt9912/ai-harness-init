@@ -87,8 +87,11 @@ verlorenem Zahn am selben Ort.
 - [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — oder „keine Beobachtung
       angefallen", je §7 notiert.
 - [x] Jedes Risiko aus §6 trägt einen Ausgang — beide entfallen, je §6.
-- [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind geprüft — geprüft nach
-      dem `git mv` nach `done/` je Vorlage.
+- [x] Die drei Paarungen (Anker · Folge-Slice · Register) sind geprüft — nach dem
+      `git mv` je Vorlage: Anker — das Pflichtfeld `liegt in` je §7 zeigt auf
+      `harness/sensors/mutate.md §CI-Branch`, das die Herkunfts-Zeiger
+      `· seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte` trägt;
+      Folge-Slice — keines; Register — keine Änderung (siehe §7).
 
 ## 3. Plan (vor Code)
 
