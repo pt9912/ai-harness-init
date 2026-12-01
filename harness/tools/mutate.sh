@@ -2260,6 +2260,36 @@ worker_main() {
       # Ergebnis geblieben ist"; der Zahn dazu ist test/mutations/193.
       printf '%s\n' "$idx" >>"$RUN_DIR/draws.$id"
 
+      # Die Vorlauf-Spur je Fall faehrt die full-smoke-Stufe: je Fall sein eigener
+      # Voll-Vorlauf unmittelbar vor der Fall-Faerbe, in der seriellen Spur. Der
+      # einmal je Worker gefuehrte Vorlauf reicht fuer diese Stufe nicht: er steht
+      # beim ersten Fall des Modus, und ein Vorlauf, der an einem spaeteren Abschnitt
+      # des Kotlin/Gradle-Zugs bricht, liess unter dem einmaligen Vorlauf den ganzen
+      # Fall-Satz ohne Urteil zurueck. Je Fall gemessen steht ein roter Vorlauf als
+      # benannter Treiber-Befund DIESES Falls im Bericht — der Lauf faehrt weiter, und
+      # die Fall-Zeile traegt ein Urteil statt „kein Ergebnis im Log“.
+      # Sensor: test/mutate-driver.bats „driver: der Voll-Vorlauf der full-smoke-Stufe
+      # faehrt JE FALL vor der Fall-Faerbe“ und „driver: ein roter je-Fall-Vorlauf
+      # liest als Treiber-Befund dieses Falls, ohne den Lauf zu brechen“.
+      # · seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.
+      local t0v t1v name
+      if [ "$mode" = "full-smoke" ]; then
+        name="$(basename "$case_file" .sh)"
+        t0v="$(date +%s.%N)"
+        if ! green_prerun full-smoke >>"$RUN_DIR/prerun.$id.log" 2>&1; then
+          t1v="$(date +%s.%N)"
+          report_fail "$name" "Treiber: der Voll-Vorlauf 'make full-smoke' ist in der Kopie rot; der Fall ist gegen seine Mutation NICHT gemessen"
+          printf '%s\t%s\t%s\t%s\t%s\n' \
+            "$idx" "$name" "BEFUND" "$mode" "$(elapsed "$t0v" "$t1v")" \
+            >"$RUN_DIR/status.$idx"
+          printf 'mutate: [w%s] %-42s %s (%s s)\n' "$id" "$name" "TREIBER-VORLAUF" "$(elapsed "$t0v" "$t1v")" >&3
+          continue
+        fi
+        t1v="$(date +%s.%N)"
+        printf '%s\t%s\t%s\n' "$id" "$mode" "$(elapsed "$t0v" "$t1v")" >>"$RUN_DIR/prerun.times.$id"
+        seen="$seen $mode"
+      fi
+
       # Marker-Grep als Here-String, nicht `printf | grep -q`: unter pipefail bricht
       # ein grep, das frueh aussteigt, die Pipe mit EPIPE — und der Treffer saehe wie
       # ein Fehlschlag aus.

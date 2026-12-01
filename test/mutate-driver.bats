@@ -736,6 +736,80 @@ STUB
   grep -qF 'ABBRUCH-FLAGGE LIEGT' <<<"$output"
 }
 
+# DIE VORLAUF-SPUR JE FALL FAHRT DIE FULL-SMOKE-STUFE. Der einmal je Worker
+# gefuehrte Gruen-Vorlauf genuegt dieser Stufe nicht: er steht beim ersten Fall
+# des Modus, und faellt er spaeter an einem Abschnitt des Kotlin/Gradle-Zugs,
+# liest der Fall-Satz des Shards ohne Urteil. Je Fall gemessen liest ein roter
+# Vorlauf als Treiber-Befund DIESES Falls.
+# · seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte.
+@test "driver: der Voll-Vorlauf der full-smoke-Stufe faehrt JE FALL vor der Fall-Faerbe" {
+  local iso stub cases n_calls tline
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/w9/repo" "$iso/w9/tmp" "$iso/run" "$iso/baum"
+  printf 'alt\n' >"$iso/w9/repo/ziel.txt"
+  printf 'alt\n' >"$iso/baum/ziel.txt"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: TEST-EXPECT\n# verify: full-smoke\nprintf x >> ziel.txt\n' \
+    >"$cases/01-vorlauf-je-fall.sh"
+  printf '#!/usr/bin/env bash\n# files: ziel.txt\n# expect: TEST-EXPECT\n# verify: full-smoke\nprintf x >> ziel.txt\n' \
+    >"$cases/02-vorlauf-je-fall.sh"
+  cat >"$stub/make" <<'STUB'
+#!/usr/bin/env bash
+n="$(cat "$STUB_CALLS" 2>/dev/null || printf '0')"
+n=$((n + 1))
+printf '%s' "$n" >"$STUB_CALLS"
+if [ $((n % 2)) -eq 1 ]; then exit 0; fi
+printf '%s\n' 'full-smoke: FEHLER — TEST-EXPECT'
+exit 1
+STUB
+  chmod +x "$stub/make"
+  run env PATH="$stub:$PATH" STUB_CALLS="$iso/calls" bash -c "source '$DRIVER' 2>/dev/null || true
+    ISO_ROOT='$iso'; RUN_DIR='$iso/run'; REPO='$iso/baum'
+    printf '1\tfull-smoke\t%s\n2\tfull-smoke\t%s\n' '$cases/01-vorlauf-je-fall.sh' '$cases/02-vorlauf-je-fall.sh' | queue_new heavy
+    worker_main 9 '' heavy" 3>&2
+  # Je Fall EIN Voll-Vorlauf (ungerade Calls) vor der Fall-Faerbe (gerade Calls):
+  # zwei Faelle laufen hier vier make-Zuege, nicht zwei. Der einmal-je-Worker-Vorlauf
+  # faende den zweiten Fall ohne eigenen Vorlauf an — genau der Bruch, den dieser
+  # Wchter misst.
+  n_calls="$(cat "$iso/calls" 2>/dev/null || printf 'x')"
+  tline="$(wc -l <"$iso/run/prerun.times.9" 2>/dev/null || printf 'x')"
+  rm -rf "$iso"
+  [[ "$n_calls" == "4" ]]
+  [ "$tline" -eq 2 ]
+}
+
+# Ein roter je-Fall-Vorlauf ist ein Treiber-Befund DIESES Falls: benannt in der
+# Fall-Zeile, mit Urteil in der Statusdatei — und OHNE Lauf-Abbruch, damit die
+# uebrigen Faelle des Shards weiterfahren statt „kein Ergebnis im Log“ zu enden.
+@test "driver: ein roter je-Fall-Vorlauf liest als Treiber-Befund dieses Falls, ohne den Lauf zu brechen" {
+  local iso stub cases
+  iso="$(mktemp -d)"; stub="$iso/bin"; cases="$iso/cases"
+  mkdir -p "$stub" "$cases" "$iso/w9/repo" "$iso/w9/tmp" "$iso/run"
+  printf '#!/usr/bin/env bash\n# files: egal\n# expect: egal\n' >"$cases/01-vorlauf-rot.sh"
+  printf '#!/usr/bin/env bash\n# files: egal\n# expect: egal\n' >"$cases/02-vorlauf-rot.sh"
+  cat >"$stub/make" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' 'VORLAUF-KOPIE-ROT'
+exit 1
+STUB
+  chmod +x "$stub/make"
+  run env "PATH=$stub:$PATH" bash -c "source '$DRIVER' 2>/dev/null || true
+    ISO_ROOT='$iso'; RUN_DIR='$iso/run'
+    printf '1\tfull-smoke\t%s\n2\tfull-smoke\t%s\n' '$cases/01-vorlauf-rot.sh' '$cases/02-vorlauf-rot.sh' | queue_new heavy
+    rc=0; worker_main 9 '' heavy || rc=\$?
+    echo \"status=\$rc\"
+    [ -e '$iso/run/worker.9.done' ] && echo 'ABSLUSS-MARKE LIEGT'
+    [ -e '$iso/run/abort' ] && echo 'ABBRUCH-FLAGGE LIEGT'" 3>&2
+  rm -rf "$iso"
+  # Fall-Zeile mit Fall-Namen — die Form, die der Konsum als BEFUND liest, nicht
+  # als „kein Ergebnis im Log“.
+  grep -qE '^mutate: BEFUND +01-vorlauf-rot( |$)' <<<"$output"
+  grep -qE '^mutate: BEFUND +02-vorlauf-rot( |$)' <<<"$output"
+  grep -qF 'Treiber: der Voll-Vorlauf' <<<"$output"
+  grep -qF 'status=0' <<<"$output"
+  grep -qF 'ABSLUSS-MARKE LIEGT' <<<"$output"
+  ! grep -qF 'ABBRUCH-FLAGGE LIEGT' <<<"$output"
+}
+
 # DIE ZUORDNUNG DARF NICHT AN DER UMGEBUNG DES AUFRUFERS HAENGEN, und dieser Fall ist
 # nicht theoretisch: `make mutate` ruft den Treiber aus einer Rezeptur, ein `make` darin
 # ist ein SUB-make und schaltet `--print-directory` von selbst ein. Beim ersten Lauf ueber

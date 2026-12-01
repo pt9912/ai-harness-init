@@ -274,11 +274,25 @@ Festlegungen 1–2) · seit slice-mutations-vorlauf-split-v1:
    („rot, aber … falscher Grund“). Den env-Auszug trägt auch dieser
    Direktaufruf (`env -u MUTATE_CASES …`, Carrier-Pfad wie beim `make`-Zug).
 
-**Fälle ohne Narrow-Target** bleiben bei der heutigen Form: `# verify:`-Stufen oberhalb
-der beiden Test-Stufen (`smoke`, `full-smoke`, `ci-lint`, `shell-lint`) und Erwartungen,
-die keinen einzelnen Namen tragen (leer, mehrzeilig) — für sie fährt der Stufen-Vorlauf
-weiter faul je Worker und Modus in dessen Kopie, und der Fall-Sensor-Lauf bleibt
-`make <modus>`. Die Abbruch-Meldung des Basis-Zugs nennt die Stufe; die eines
+**Fälle ohne Narrow-Target** bleiben bei der heutigen Form:
+`# verify:`-Stufen oberhalb der beiden Test-Stufen (`smoke`, `ci-lint`, `shell-lint`)
+und Erwartungen, die keinen einzelnen Namen tragen (leer, mehrzeilig) — für sie fährt der
+Stufen-Vorlauf weiter faul je Worker und Modus in dessen Kopie, und
+der Fall-Sensor-Lauf bleibt `make <modus>`.
+
+**Die Stufe `full-smoke` fährt ihren Voll-Vorlauf je Fall der Stufe** · seit
+slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte: für jeden Fall mit
+`# verify: full-smoke`, unmittelbar vor der
+Fall-Färbe — der Treiber entscheidet an der Stufe, nicht am Narrow-Target
+(`mutate.sh`, `if [ "$mode" = "full-smoke" ]`); der Narrow-Kontext der Fall-Züge bleibt in der
+Herkunfts-Form von
+[ADR-0120](../../docs/plan/adr/0120-der-mutations-gruen-vorlauf-faehrt-die-basis-suite-einmal-je-lauf.md)
+Festlegungen 1–2 stehen und trägt die Reichweite dieser Stufe nicht. Nach dem Voll-Vorlauf fährt
+der Fall seine bisherige Form — Narrow-Zug am benannten Wächter, wo einer ableitbar ist, sonst
+`make full-smoke` (rot erwartet). Ein roter Vorlauf liest als benannter Treiber-Befund dieses
+Falls („Treiber: der Voll-Vorlauf 'make full-smoke' ist in der Kopie rot …"), ohne den Lauf zu
+brechen — ihr Fall-Satz trägt je Fall ein Urteil statt ohne Ergebnis zu stehen. Die
+Abbruch-Meldung des Basis-Zugs nennt die Stufe; die eines
 Narrow-Vorlaufs steht am Fall-Namen im Bericht mit dem Tail des Logs. Das Reichweiten-Negativ
 trägt die ADR Festlegung 3: ein Fall, dessen Scheitern zwischen Basis-Zug und
 Wächter-Zug liegt (Fixtur, Träger-Ablage der Kopie, Umfeld-Befund), hat keinen je-Fall-
@@ -607,7 +621,11 @@ Tip, überspringt einen Tip, der allein `mutate-ergebnis.txt` ändert, und gibt 
 Matrix aus `CI_SHARDS` (`harness/tools/mutate-auswahl.sh`) aus; Job `shard` und Job `ergebnis` lesen
 beide diesen Output, keine Shard-Zahl steht im Workflow. Die Shards fahren je `make mutate` über ihren Teil (Zuteilung wie im Nacht-Workflow: schwere Fälle — die
 Modi der seriellen Spur von `mutate.sh` — reihum, leichte nach Last aus angenommenen Gewichten je
-Sensor-Modus); Schritt `ergebnis` schreibt die Datei, committet sie über dem geprüften Commit und
+Sensor-Modus) · seit slice-mutate-shard-vorlauf-serie-fuer-full-smoke-verifizierte: je Fall der
+`verify:`-Stufe `full-smoke` trägt der Lauf seinen Voll-Vorlauf unmittelbar vor der Fall-Färbe; ein
+roter Vorlauf liest als benannter Treiber-Befund dieses Falls, und der Fall-Satz des Shards trägt
+je Fall ein Urteil — „BEFUND (kein Ergebnis im Log)" liest nur, wenn ein Worker ohne Fall-Urteil
+endete · Schritt `ergebnis` schreibt die Datei, committet sie über dem geprüften Commit und
 pusht ohne `--force` nach genau `refs/heads/<ref>`. Allein dieser Job trägt `contents: write`.
 Die `concurrency`-Gruppe ist der Ref: Läufe zu verschiedenen Commits desselben Slice brechen
 einander nicht ab.
@@ -715,7 +733,11 @@ Result-File · doppelte Bestimmung (derselbe Fall zweimal im Result-File, oder d
 Fall-Kennung. KEIN Anhängen für die Zeilen ohne Fall-Urteil: `FEHLT`, `UNERWARTET` und
 Fall-Zeilen der Form `BEFUND (kein Ergebnis im Log)` tragen keinen Fall-Ausgang, und
 ein Anhang behauptete ein Verdikt, das der Kanal nicht trägt (Festlegung 1: ein
-`FEHLT`-Ergebnis wird nicht angehängt). Der Konsum **urteilt nicht** — der Exit meldet
+`FEHLT`-Ergebnis wird nicht angehängt). Eine Fall-Zeile der Treiber-Klasse
+(`mutate: BEFUND  <fall>  Treiber: der Voll-Vorlauf …`) liest an `--stamp-records` mit der
+gleichen `befund`-Form wie ein Fall-Befund; die Trennung am Record trägt allein der
+Konsum-Aufruf seines Nachzugs — `--qualifikator infra` —, der Treiber schreibt keinen
+Qualifikator. Der Konsum **urteilt nicht** — der Exit meldet
 nur die Transformation — und **committe nicht und räumt nicht**: lesen → stampen →
 committen → dann räumen bleibt der Aufrufer-Reihenfolge (Festlegung 3/4). Wächter am
 Konsum: `test/stamp-records-mechanik.bats` (Happy: je Fall eine Zeile, Kopf je neuem
