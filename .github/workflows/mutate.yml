@@ -82,7 +82,8 @@ jobs:
           cases="$(make -s --no-print-directory mutate-auswahl SLICE=--alle SHARDS='${{ strategy.job-total }}' SHARD='${{ matrix.shard }}')"
           if [ -n "$cases" ]; then
             keep="$(mktemp)"; removed=0; removed_names=""
-            while IFS= read -r f; do
+            # Die Zuteilungs-Ausgabe ist leerzeichengetrennt (eine Zeile je Shard).
+            for f in $cases; do
               [ -n "$f" ] || continue
               carv="$(sed -n 's/^# carveout: //p' "test/mutations/$f.sh")"
               case "$carv" in
@@ -90,11 +91,11 @@ jobs:
                 "$CARVEOUT_AUSNAHME") removed=$((removed+1)); removed_names="${removed_names:+$removed_names }$f" ;;
                 *) echo "ABBRUCH — unbekannter Carveout-Wert '$carv' je Fall $f (bekannt: $CARVEOUT_AUSNAHME)" >&2; exit 2 ;;
               esac
-            done <<<"$cases"
+            done
             if [ "$removed" -gt 0 ]; then
               echo "Carveout $CARVEOUT_AUSNAHME — $removed Fall/Faelle je Night-Kasse ausgeschlossen: $removed_names"
             fi
-            cases="$(tr -d '\n' <"$keep"; echo)"
+            cases="$(tr '\n' ' ' <"$keep" | sed 's/ $//')"
             rm -f "$keep"
           fi
           echo "cases=$cases" >> "$GITHUB_OUTPUT"
