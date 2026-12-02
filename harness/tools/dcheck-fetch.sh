@@ -52,7 +52,7 @@ if ! [[ "$DCHECK_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
 	exit 2
 fi
 
-# Ref-Zerlegung aus dem Tag-Pin: ghcr.io/pt9912/d-check:v0.93.0 -> Registry ghcr.io,
+# Ref-Zerlegung aus dem Tag-Pin: ghcr.io/pt9912/d-check:v0.94.0 -> Registry ghcr.io,
 # Repo pt9912/d-check. Die Registry wird HARD gegen die gepragte Quelle gehalten:
 # Image-Weg und dieser Zug ziehen dieselbe Summe, und ein DCHECK_IMAGE mit
 # fremdem Registry-Praefix liesse die zwei Wege denselben Pin aus verschiedenen

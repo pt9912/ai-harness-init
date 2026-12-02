@@ -273,7 +273,7 @@ slice-environment-check-fuehrt-die-gates, dem Pin `go` über die `GO_VERSION ?=`
 Mischform, [`MR-098`](../conventions.md#mr-098--die-umgebungs-zusage-trägt-mischform-die-dogfood-gates-und-lab-läufer-fahren-am-host)).
 Je Quelle ein Ausdruck
 mit genau einer Fanggruppe; verglichen wird byte-genau — beim `d-check`-Pin die Tag-Referenz
-(`ghcr.io/pt9912/d-check:v0.93.0` an beiden Stellen), beim `go`-Pin die Versions-Fassung. Die
+(`ghcr.io/pt9912/d-check:v0.94.0` an beiden Stellen), beim `go`-Pin die Versions-Fassung. Die
 Form-Zusicherung hält
 [`test/pinsync-modul-wiring.bats`](../../test/pinsync-modul-wiring.bats) ohne Docker-Lauf.
 
@@ -285,7 +285,7 @@ unverändert →
 
 ```text
 internal/emit/emit.go:33  d-check  pinsync-mismatch  Pin "d-check": internal/emit/emit.go hat
-"ghcr.io/pt9912/d-check:v0.93.0", der Bezug d-check.mk hat "ghcr.io/pt9912/d-check:v9.9.9"
+"ghcr.io/pt9912/d-check:v0.94.0", der Bezug d-check.mk hat "ghcr.io/pt9912/d-check:v9.9.9"
 d-check: 2994 Datei(en) geprüft, 1 Befund(e)
 ```
 

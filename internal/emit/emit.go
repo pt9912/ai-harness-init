@@ -32,8 +32,8 @@ import (
 // (DCHECK_IMAGE/DCHECK_DIGEST) fuer bewussten Opt-in-Override ueberschreibbar; die
 // Semantik (Digest sticht Tag) ist dieselbe wie im emittierten Fragment.
 const (
-	DefaultImage  = "ghcr.io/pt9912/d-check:v0.93.0"
-	DefaultDigest = "sha256:f7fb90800be0e3953bd8a64bc325a97a48bcaee08417f975fbb5996171846212"
+	DefaultImage  = "ghcr.io/pt9912/d-check:v0.94.0"
+	DefaultDigest = "sha256:93734a1b3deb9c2c30195b84ba53e78a110e6b66de32cbdcc9b4f7968b49faf0"
 )
 
 //go:embed templates/d-check.yml
