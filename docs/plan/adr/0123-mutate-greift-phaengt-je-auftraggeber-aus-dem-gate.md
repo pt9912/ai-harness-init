@@ -3,7 +3,7 @@
 **Status:** Proposed
 **Datum:** 2026-12-02
 **Supersedes:** — (Teil-Supersede: [`ADR-0108`](0108-stempel-synthese-je-check-pruefgegenstand.md) Festlegungen insofern, als die Kante `record-gates:` den Check `mutate-greift` ab dem Beschluss nicht mehr führt; die je-Check-Synthese selbst bleibt.)
-**Bezug:** [`LH-QA-01`](../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`ADR-0116`](0116-mutations-rot-stempel-je-fall.md), [`ADR-0122`](0122-die-22-befund-faelle-der-mutations-kasse-ruhen-je-anlagen-kopf.md)
+**Bezug:** [`LH-QA-01`](../../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gates-f4-f5-f6), [`ADR-0116`](0116-mutations-rot-stempel-je-fall.md), [`ADR-0122`](0122-die-22-befund-faelle-der-mutations-kasse-ruhen-je-anlagen-kopf.md)
 
 ## Kontext
 
@@ -15,7 +15,7 @@ Die Kante ([`ADR-0108`](0108-stempel-synthese-je-check-pruefgegenstand.md)) lies
 
 1. `mutate-greift` verlässt die Gate-Kante (`record-gates:`) — je Kante 12 Checks. Der Check selbst bleibt als Werkzeug-Ziel (`make mutate-greift`) je Bestand.
 2. `make mutate` (Night-Workflow, kein Gate) bleibt je Bestand; der Carveout je [`ADR-0122`](0122-die-22-befund-faelle-der-mutations-kasse-ruhen-je-anlagen-kopf.md) bleibt unverändert.
-3. Die Fall-Anlagen (`test/mutations/`) und der Treiber bleiben je Bestand; nichts wird gelöscht. Der Anker [`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md) wird nicht berührt — die Anlage-Messung verliert ihren Gates-Laufort, nicht ihre Form.
+3. Die Fall-Anlagen (`test/mutations/`) und der Treiber bleiben je Bestand; nichts wird gelöscht. Der Anker [`MR-071`](../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md) wird nicht berührt — die Anlage-Messung verliert ihren Gates-Laufort, nicht ihre Form.
 
 ## Konsequenzen
 
@@ -26,7 +26,7 @@ Die Kante ([`ADR-0108`](0108-stempel-synthese-je-check-pruefgegenstand.md)) lies
 ## Alternativen
 
 - **mutate-greift je Kasse, mutate.yml gestrichen** — abgelehnt: der Auftraggeber nannte die Maschine, nicht nur den Night-Job.
-- **Alles löschen (Fall-Anlagen, Treiber)** — abgelehnt: verlöre je Fall den Rot-Beleg (§3.6) und [`MR-071`](../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md).
+- **Alles löschen (Fall-Anlagen, Treiber)** — abgelehnt: verlöre je Fall den Rot-Beleg (§3.6) und [`MR-071`](../../../harness/conventions/MR-071-die-fall-anlage-misst-ihre-sed-muster-gegen-den-quell-bestand.md).
 
 ## Trigger
 
