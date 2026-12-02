@@ -400,7 +400,7 @@ mutate-branch: ## Schritte des CI-Branch-Laufs der Mutations-Faelle (SCHRITT=lau
 	  *) echo "mutate-branch: SCHRITT=lauf|shard|ergebnis fehlt" >&2; exit 2 ;; \
 	esac
 
-mutate-greift: ## Greift jeder sed-Anker der Mutations-Faelle im Quellbestand? — ohne Container, jeder Fall, in gates (MR-071)
+mutate-greift: ## Greift jeder sed-Anker der Mutations-Faelle im Quellbestand? — ohne Container, jeder Fall; NICHT je gates je Auftraggeber-Beschluss 2026-12-02 (ADR-0123) (MR-071)
 	@unset MUTATE_CASES; bash harness/tools/mutate.sh --greift
 
 # shellcheck über die harness-eigenen Shell-Hooks/-Helfer (erster Aufruf, volle Schwelle)
@@ -1009,7 +1009,7 @@ docs-check-host: ## Doku-Referenzen pruefen docker-los (fetched d-check, make dc
 # Host-Werkzeuge); `GATES_FORCE=1` erzwingt den vollen Lauf. Wächter:
 # test/gate-nachweis-kante.bats (die Verdrahtungs-Zusagen an der Wrapper-Form gezogen),
 # test/gates-fastpfad.bats und test/gates-keys.bats.
-record-gates: environment-check baseline-verify docs-check-host lint build test shell-lint ci-lint comment-claims register-ausgang mutate-greift host-bin span-check ## Checks + Gate-Nachweis (Working-Tree-Hash für den Stop-Hook)
+record-gates: environment-check baseline-verify docs-check-host lint build test shell-lint ci-lint comment-claims register-ausgang host-bin span-check ## Checks + Gate-Nachweis (Working-Tree-Hash für den Stop-Hook)
 	@bash harness/tools/record-gates.sh
 
 gates: ## alle aktuell lauffähigen Gates + Nachweis — Fast-Pfad Tier 2 (ADR-0108): SKIP über dem vollständig gedeckten je-Check-Satz, bei Teildrift genau die gedrifteten Checks, sonst voller Lauf
