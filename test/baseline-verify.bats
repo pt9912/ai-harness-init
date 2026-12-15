@@ -94,7 +94,7 @@ run_verify() { run bash "$TMP/harness/tools/baseline-verify.sh"; }
 }
 
 @test "verify: zwei <tag>-Verzeichnisse -> rot (Setzung: ein Tag zur Zeit)" {
-  cp -r "$TMP/.harness/baseline/vTESTTAG-1a2b" "$TMP/.harness/baseline/vTESTTAG-alt"
+  cp -R "$TMP/.harness/baseline/vTESTTAG-1a2b" "$TMP/.harness/baseline/vTESTTAG-alt"
   run_verify
   [ "$status" -eq 1 ]
   printf '%s' "$output" | grep -q 'ein Tag zur Zeit'

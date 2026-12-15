@@ -83,7 +83,7 @@ arch_gate_belegt() {
 # Ursprungs-Kommentar) — nur die Ausgabe kann interleaven, was auf einem 3.81-Host in
 # Kauf genommen wird, statt den ganzen Zahn dort abzubrechen.
 MAKE_JFLAGS=(-j)
-if make --version 2>/dev/null | head -1 | grep -qE 'GNU Make ([4-9]|[0-9]{2,})\.'; then
+if make_version="$(make --version 2>/dev/null)" && grep -qE 'GNU Make ([4-9]|[0-9]{2,})\.' <<<"${make_version%%$'\n'*}"; then
 	MAKE_JFLAGS=(-j -Otarget)
 fi
 
@@ -559,7 +559,7 @@ feldliste_verfuegbarkeit_im_ziel() {
 review_vorlagen_im_ziel() {
 	local repo="$1" label="$2"
 	local yml="$repo/.d-check.yml" fehlend="" zeile flach
-	if grep -E '^modules:' "$yml" | grep -q 'reviews' || grep -qE '^reviews:' "$yml"; then
+	if grep -qE '^modules:.*reviews|^reviews:' "$yml"; then
 		echo "full-smoke: FEHLER — $label: die emittierte .d-check.yml schaltet reviews aktiv — ein frisches Ziel startet damit rot." >&2
 		exit 1
 	fi
@@ -2769,7 +2769,7 @@ slice_mv_im_ziel "$tmprepo" "golang"
 # Fehler/keine Ausgabe wo Block erwartet wird = rot.
 guard="$tmprepo/.claude/hooks/pretooluse-command-guard.sh"
 block_out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"go build ./..."}}' | bash "$guard" || true)"
-if ! printf '%s' "$block_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$block_out"; then
 	echo "full-smoke: FEHLER — emittierter Guard blockt 'go build' NICHT (BLOCKED-Set/awk-Pfad kaputt? slice-032). Ausgabe: [$block_out]" >&2
 	exit 1
 fi
@@ -2781,7 +2781,7 @@ fi
 # slice-036: der Guard traegt den universellen Boden GEBACKEN + vereinigt blocked/*. Mit
 # --lang go blockt er go (via blocked/go, oben) UND pip (Boden).
 pip_out="$(printf '%s' '{"tool_input":{"command":"pip install x"}}' | bash "$guard" || true)"
-if ! printf '%s' "$pip_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$pip_out"; then
 	echo "full-smoke: FEHLER — emittierter Guard blockt 'pip' NICHT (gebackener Boden kaputt? slice-036). Ausgabe: [$pip_out]" >&2
 	exit 1
 fi
@@ -2789,7 +2789,7 @@ fi
 # blockt der gebackene Boden weiter — pip bleibt geblockt, auch ohne jedes Fragment.
 rm -f "${tmprepo:?}/tools/harness/blocked/"* 2>/dev/null || true
 failsafe_out="$(printf '%s' '{"tool_input":{"command":"pip install x"}}' | bash "$guard" || true)"
-if ! printf '%s' "$failsafe_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$failsafe_out"; then
 	echo "full-smoke: FEHLER — Guard blockt pip NICHT mehr nach geleertem blocked/ (fail-OPEN! ADR-0007 NEU-H1). Ausgabe: [$failsafe_out]" >&2
 	exit 1
 fi
@@ -2844,7 +2844,7 @@ if [ -n "$doc_missing" ]; then
 fi
 # ... und die Code-Gates (lint/build/test) DUERFEN NICHT laufen (kein halluziniertes
 # Code-Gate ohne Sprache): weder ein --target-Aufruf im Output noch ein Skelett am Ziel.
-if printf '%s\n' "$doc_out" | grep -qE -- '--target (lint|build|test)'; then
+if grep -qE -- '--target (lint|build|test)' <<<"$doc_out"; then
 	echo "full-smoke: FEHLER — sprachloser make gates faehrt ein Code-Gate (--target ...) OHNE Sprache (halluziniertes Gate, LH-QA-01)." >&2
 	exit 1
 fi
@@ -2859,7 +2859,7 @@ done
 # aber KEIN blocked/go (sprachlos wird kein Fragment emittiert), also blockt er go NICHT.
 guard_doc="$tmprepo_doc/.claude/hooks/pretooluse-command-guard.sh"
 docpip_out="$(printf '%s' '{"tool_input":{"command":"pip install x"}}' | bash "$guard_doc" || true)"
-if ! printf '%s' "$docpip_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$docpip_out"; then
 	echo "full-smoke: FEHLER — sprachloser Guard blockt 'pip' NICHT (gebackener Boden kaputt? slice-036). Ausgabe: [$docpip_out]" >&2
 	exit 1
 fi
@@ -2918,7 +2918,7 @@ if [ -n "$addlang_missing" ]; then
 fi
 # Der Guard blockt jetzt go (blocked/go via add-lang) — vorher (sprachlos) tat er das nicht.
 addlanggo_out="$(printf '%s' '{"tool_input":{"command":"go build ./..."}}' | bash "$guard_doc" || true)"
-if ! printf '%s' "$addlanggo_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$addlanggo_out"; then
 	echo "full-smoke: FEHLER — Guard blockt 'go' nach add-lang NICHT (blocked/go via add-lang kaputt, slice-037). Ausgabe: [$addlanggo_out]" >&2
 	exit 1
 fi
@@ -2966,7 +2966,7 @@ if [ -n "$cpp_missing" ]; then
 fi
 # Der Guard blockt jetzt eine C++-Host-Toolchain (blocked/cpp via add-lang) — cmake geblockt.
 cppguard_out="$(printf '%s' '{"tool_input":{"command":"cmake -B build"}}' | bash "$guard_doc" || true)"
-if ! printf '%s' "$cppguard_out" | grep -q '"decision": "block"'; then
+if ! grep -q '"decision": "block"' <<<"$cppguard_out"; then
 	echo "full-smoke: FEHLER — Guard blockt 'cmake' nach add-lang cpp NICHT (blocked/cpp kaputt, slice-039). Ausgabe: [$cppguard_out]" >&2
 	exit 1
 fi
@@ -5848,7 +5848,7 @@ aktivierung_im_klon() {
 			printf '%s\n' "$out" >&2
 			exit 1
 		fi
-		if ! grep -E '^hooks-install: ' <<<"$out" | grep -qF -- "$pfad"; then
+		if ! grep -E '^hooks-install: ' <<<"$out" | grep -F -- "$pfad" >/dev/null; then
 			echo "full-smoke: FEHLER — $kennung: make hooks-install bricht ab ($fall, Exit $rc), aber keine Zeile des Ziels nennt $pfad — der Abbruch kommt nicht aus der Traeger-Pruefung. Ausgabe:" >&2
 			printf '%s\n' "$out" >&2
 			exit 1

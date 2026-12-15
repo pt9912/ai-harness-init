@@ -280,7 +280,7 @@ fi
 # gehoben, nicht oben abgebrochen.
 JVM_SOLL_PRUEF="${JVM_SOLL:-21}"
 JVM_SOLL=21
-jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+jvm_ist="$(grep -m1 -oE '[0-9]+(\.[0-9]+)+' < <(java -version 2>&1) || true)"
 jvm_ist_major="${jvm_ist%%.*}"
 if [ "${jvm_ist_major:-0}" -ge "$JVM_SOLL" ]; then
 	meldung java "$JVM_SOLL (Mindestform)" "$jvm_ist" "am PATH — OK"
@@ -308,7 +308,7 @@ else
 	fi
 	PATH="$jvm21_bin:$PATH"
 	export PATH
-	jvm_ist="$(java -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	jvm_ist="$(grep -m1 -oE '[0-9]+(\.[0-9]+)+' < <(java -version 2>&1) || true)"
 	if [ -z "$jvm_ist" ] || [ "${jvm_ist%%.*}" -lt "$JVM_SOLL" ]; then
 		echo "ci-runner-setup: java traegt nach dem Install keine JVM $JVM_SOLL (Ist: ${jvm_ist:-fehlt})" >&2
 		exit 2
@@ -325,7 +325,7 @@ fi
 # Mindestform (die Schwelle des Nachbaus liest JVM_SOLL_PRUEF aus der Umgebung).
 if [ -z "$PLAN_MODE" ] && command -v java >/dev/null 2>&1; then
 	JAVA_HOME="$(cd "$(dirname "$(readlink -f "$(command -v java)")")/.." && pwd)"
-	JAVA_HOME_IST="$("$JAVA_HOME/bin/java" -version 2>&1 | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+	JAVA_HOME_IST="$(grep -m1 -oE '[0-9]+(\.[0-9]+)+' < <("$JAVA_HOME/bin/java" -version 2>&1) || true)"
 	if [ -z "$JAVA_HOME_IST" ] || [ "${JAVA_HOME_IST%%.*}" -lt "$JVM_SOLL_PRUEF" ]; then
 		echo "ci-runner-setup: JAVA_HOME=$JAVA_HOME traegt keine JVM der Mindestform $JVM_SOLL_PRUEF (Ist: ${JAVA_HOME_IST:-fehlt}) — der Gradle-Launcher waehlt die Daemon-JVM ueber JAVA_HOME, nicht ueber den PATH" >&2
 		exit 2
@@ -339,10 +339,10 @@ fi
 
 # gradle: Distributions-Zip nach $HARNESS_CI_DIR; die Pruefform ist die Gradle-Meldung.
 GRADLE_DIST=9.9.2
-gradle_ist="$(gradle --version 2>/dev/null | grep -m1 -oE '[0-9]+(\.[0-9]+)+' || true)"
+gradle_ist="$(grep -m1 -oE '[0-9]+(\.[0-9]+)+' < <(gradle --version 2>/dev/null) || true)"
 if [ "$gradle_ist" = "$GRADLE_DIST" ]; then
 	meldung gradle "$GRADLE_DIST" "$gradle_ist" "am PATH — OK"
-elif [ -x "$PREFIX/gradle" ] && "$PREFIX/gradle" --version 2>/dev/null | grep -q "(Gradle $GRADLE_DIST)"; then
+elif [ -x "$PREFIX/gradle" ] && gradle_prefix_ist="$("$PREFIX/gradle" --version 2>/dev/null)" && grep -q "(Gradle $GRADLE_DIST)" <<<"$gradle_prefix_ist"; then
 	meldung gradle "$GRADLE_DIST" "$GRADLE_DIST" "im PREFIX — OK"
 elif [ -n "$PLAN_MODE" ]; then
 	meldung gradle "$GRADLE_DIST" "${gradle_ist:-fehlt}" "Install ausgesetzt (PLAN)"

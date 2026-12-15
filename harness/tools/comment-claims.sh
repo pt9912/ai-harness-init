@@ -102,7 +102,7 @@ for n in $(printf '%s' "$names" | sort -u); do
 	# Gegenbeispiel benutzt — der Check haette sich selbst bestaetigt (real gesehen).
 	# find+grep statt `grep --include`, damit der Gate auch im Alpine-basierten
 	# bats-Image laeuft (busybox-grep kennt die Option nicht, ebenfalls real gesehen).
-	if ! find . -name '*_test.go' -print0 | xargs -0 grep -lE "^func ${n}\(" 2>/dev/null | grep -q .; then
+	if ! find . -name '*_test.go' -print0 | xargs -0 grep -lE "^func ${n}\(" 2>/dev/null | grep . >/dev/null; then
 		findings="${findings}(erfundener Sensor)"$'\t'"${n} — kein solcher Test im Repo"$'\n'
 		status=1
 	fi

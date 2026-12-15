@@ -89,7 +89,7 @@ empty_tree=4b825dc642cb6eb9a060e54bf8d69288fbee4904
 # `--amend`-Token vorkommt, sonst 0. Kein git-, kein /proc-Zugriff.
 has_amend_flag() {
   local cmdline="$1"
-  if printf '%s\n' "$cmdline" | grep -qxF -- '--amend'; then
+  if grep -qxF -- '--amend' <<<"$cmdline"; then
     echo 1
   else
     echo 0

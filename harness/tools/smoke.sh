@@ -203,7 +203,7 @@ dc_rc=0
 # (DCHECK_CARRIER ?= .harness/state/bin/d-check) loest am Ziel auf.
 out="$(make -C "$tmprepo" docs-check-host "DCHECK_CARRIER=$carrier" 2>&1)" || dc_rc=$?
 # Erst: lief es ueberhaupt (kein Config-Crash)?
-if ! printf '%s\n' "$out" | grep -q "geprüft"; then
+if ! grep -q "geprüft" <<<"$out"; then
 	echo "smoke: FEHLER — d-check lief nicht (Config-Crash / halluzinierte Config?):" >&2
 	printf '%s\n' "$out" >&2
 	exit 1
