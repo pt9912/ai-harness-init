@@ -26,9 +26,10 @@ type Sperre struct {
 // welche Dateien einen Verweis auf etwas Bewegtes tragen und welche Sperren dem
 // schreibenden Lauf im Weg stuenden.
 type Bericht struct {
-	Bestand Bestand
-	Funde   []Fund
-	Sperren []Sperre
+	Bestand     Bestand
+	Funde       []Fund
+	Sperren     []Sperre
+	ReportStubs int
 	// UmzugsStubs sind die Funde-Zeilen des Differenzials (ADR-0112 Festlegung 3):
 	// je verweisender Datei aus Suchraum \ SuchraumNachzug die bewegte Ziel-Datei,
 	// "<Datei> -> <Ziel>" — was der Nachzug nicht erreicht und der Umzugs-Stub
@@ -62,20 +63,28 @@ func Vorschau(root, welleID, porcelain string, dateien []string, a Abstammung) (
 	if ber.UmzugsStubs, err = UmzugsFunde(root, dateien, b.Verschwindend()); err != nil {
 		return Bericht{}, err
 	}
-	// Seit ADR-0061 loescht der Lauf kein Zeitdokument mehr ersatzlos: jeder
-	// Review-Report ueberlebt als Stub an unveranderter Adresse, die Bewegten
-	// ziehen mit ihrem Nachzug. Die Haenger-Ziele sind darum leer und die
-	// Sperre traegt keine Report-Ziele mehr; der Waechter selbst bleibt als
-	// Apparat stehen (ADR-0033 Abnahme-Kriterium 1, Suchraum-Achse), und seine
-	// Sperre liegt ausserhalb der altbestand-Aufhebung (ADR-0041 Festlegung 4).
+	// Report-Verweise trägt die Stub-Auswahl. Die Hänger-Sperre liegt
+	// außerhalb der Altbestand-Aufhebung (ADR-0041 Festlegung 4).
 	haenger, err := Haenger(root, dateien, nil, b.Verschwindend())
 	if err != nil {
 		return Bericht{}, err
 	}
 	ber.Sperren = sperren(b, porcelain, haenger)
-	// Die Vorlagen-Klasse ausserhalb der altbestand-Aufhebung (wie grenzSperren):
-	// die zwei Betriebsarten lesen dieselben Stub-Vorlagen.
-	ber.Sperren = append(ber.Sperren, vorlagenSperren(root, b, ber.UmzugsStubs)...)
+	vorlagen, err := VorlagenVerzeichnis(root)
+	if err != nil {
+		ber.Sperren = append(ber.Sperren, Sperre{
+			Kennung: "vorlage",
+			Grund:   "der Stub-Vorlagen-Satz ist nicht aufloesbar: " + err.Error(),
+			Zeilen:  []string{"erst den Satz wiederherstellen — der schreibende Lauf liest jede Stub-Vorlage dort"},
+		})
+		return ber, nil
+	}
+	reportPlan, err := planeReportStubs(root, vorlagen, b, dateien)
+	if err != nil {
+		return Bericht{}, err
+	}
+	ber.ReportStubs = len(reportPlan.behalten)
+	ber.Sperren = append(ber.Sperren, vorlagenSperren(root, vorlagen, b, reportPlan, ber.UmzugsStubs)...)
 	return ber, nil
 }
 
@@ -160,12 +169,8 @@ func sperren(b Bestand, porcelain string, haenger []string) []Sperre {
 	}
 	out = append(out, grenzSperren(b)...)
 	if len(haenger) > 0 {
-		// Seit ADR-0061 Festlegung 1 traegt die Liste keinen Fall mehr: kein
-		// Zeitdokument wird noch ersatzlos geloescht, jeder Review-Report
-		// ueberlebt als Stub an unveranderter Adresse. Der Zweig bleibt als
-		// Apparat stehen (ADR-0033 Abnahme-Kriterium 1) und ist an der
-		// Vorschau-Kante unerreicht; erreichbar ist er an der Test-Kante
-		// (SperrenFuerTest, TestAltbestandBehaeltHaengerSperre).
+		// Die Stub-Auswahl trägt bleibende Report-Links. Die Sperre dient als
+		// Schutz für ersatzlos verschwindende Zielklassen (ADR-0033).
 		out = append(out, Sperre{
 			Kennung: "haenger",
 			Grund:   "ein Zeitdokument-Pfad wuerde ersatzlos geloescht, auf den noch verwiesen wird",
@@ -240,7 +245,8 @@ func Schreibe(b Bericht) string {
 	fmt.Fprintf(&sb, "  wellenlos (seit der letzten Closure): %d\n", len(be.Wellenlose))
 	fmt.Fprintf(&sb, "  bleibt liegen (nach der Grenze):      %d\n", len(be.NachGrenze))
 	fmt.Fprintf(&sb, "  fremd (andere Welle, bleibt liegen):  %d\n", len(be.Fremde))
-	fmt.Fprintf(&sb, "  Review-Reports (mit Stub):            %d\n", len(be.Reviews))
+	fmt.Fprintf(&sb, "  Review-Reports (Archiv):              %d\n", len(be.Reviews))
+	fmt.Fprintf(&sb, "  Review-Reports (mit Stub):            %d\n", b.ReportStubs)
 	schreibeVerweise(&sb, b.Funde)
 	schreibeUmzugsFunde(&sb, b.UmzugsStubs)
 	schreibeSperren(&sb, b.Sperren)

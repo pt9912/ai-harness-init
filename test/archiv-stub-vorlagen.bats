@@ -36,6 +36,7 @@ setup() {
   KONST="$REPO/internal/archive/collect.go"
   VORLAGEN_KONST="$REPO/internal/archive/stub.go"
   TDIR="$(echo "$REPO"/.harness/baseline/*/templates/docs/plan/planning)"
+  RDIR="$(echo "$REPO"/.harness/baseline/*/templates/docs/reviews)"
   PLANNING="$REPO/docs/plan/planning"
   # Die vier Bloecke, benannt ueber die Konstante, mit der der Code seine Vorlage
   # waehlt. Wer eine fuenfte Stub-Art baut, ohne sie hier zu ergaenzen, faellt
@@ -52,7 +53,11 @@ setup() {
 # nicht eine Auswahl daraus und nicht die Vereinigung mehrerer. Der Start-Anker
 # ermoeglicht das Zwischenargument (die Umzugs-Marke steht im selben Ruf).
 ersetzungs_zeilen() {
-  sed -n "/$1), .*Ersetzung{\$/,/^\t})\$/p" "$QUELLE" | grep -E '^[[:space:]]+\{'
+  if [ "$1" = stubVorlageReport ]; then
+    sed -n '/^func reportStub(/,/^}/p' "$QUELLE" | grep -E '^[[:space:]]+\{'
+  else
+    sed -n "/$1), .*Ersetzung{\$/,/^	})\$/p" "$QUELLE" | grep -E '^[[:space:]]+\{'
+  fi
 }
 
 # vorlage_pfad <konstante> loest den Dateinamen auf, den der Code unter dieser
@@ -66,10 +71,12 @@ vorlage_pfad() {
   datei="$(vorlage_datei "$1")" || return 1
   if [ -f "$TDIR/$datei" ]; then
     printf '%s\n' "$TDIR/$datei"
+  elif [ -f "$RDIR/$datei" ]; then
+    printf '%s\n' "$RDIR/$datei"
   elif [ -f "$PLANNING/$datei" ]; then
     printf '%s\n' "$PLANNING/$datei"
   else
-    echo "Vorlage '$datei' (aus '$1') liegt weder unter $TDIR noch unter $PLANNING" >&2
+    echo "Vorlage '$datei' (aus '$1') liegt weder unter $TDIR, $RDIR noch unter $PLANNING" >&2
     return 1
   fi
 }
@@ -132,40 +139,12 @@ platzhalter() {
   [ -f "$TDIR/archive-stub-wave.template.md" ]
 }
 
-@test "die Report-Stub-Vorlage liegt repo-eigen unter docs/plan/planning" {
-  [ -f "$PLANNING/archive-stub-report.template.md" ]
+@test "die Report-Stub-Vorlage liegt im vendorten Review-Ordner" {
+  [ -f "$RDIR/archive-stub-report.template.md" ]
 }
 
 @test "die Umzugs-Stub-Vorlage liegt repo-eigen unter docs/plan/planning" {
   [ -f "$PLANNING/archive-stub-umzug.template.md" ]
-}
-
-# Die Kopplung der beiden Faesser derselben Form, seit die emittierte Fassung
-# ihren Adopter-Verweis statt der ADR-Kennung traegt (slice-report-stub-adopter-
-# abweichung): die repo-eigene Vorlage bleibt bei der Bestands-Kennung — sie ist
-# kein Emit und der Träger liest sie an derselben Stelle weiter —, die
-# mitgetragene traegt den Verweis auf den emittierten Adaptions-Eintrag. Die
-# FORM (H1, Archiv-Zeiger, Feld-Block) traegt die mitgetragene Fassung weiter;
-# nur die Kennung wechselt. Treibt eine Seite die Form auseinander, faellt der
-# Fall; tauscht jemand die zwei Faesser aus, faellt der Fall darunter.
-@test "die mitgetragene Report-Stub-Vorlage traegt die Stub-Form und den Adopter-Verweis" {
-  EMIT="$REPO/internal/emit/templates/planning/archive-stub-report.template.md"
-  head -n 1 "$EMIT" | grep -q '^# '
-  grep -q '^> \*\*ARCHIVIERT\*\*' "$EMIT"
-  tail -n 1 "$EMIT" | grep -q '^\*\*'
-  grep -q 'MR-072' "$EMIT"
-  if grep -q 'ADR-0061' "$EMIT"; then
-    echo "die mitgetragene Fassung traegt die Bestands-Kennung des Dogfoods — der Adopter-Verweis ist die emittierte Zusage" >&2
-    false
-  fi
-}
-
-@test "die repo-eigene Report-Stub-Vorlage traegt die Bestands-Kennung weiter" {
-  grep -q 'ADR-0061' "$PLANNING/archive-stub-report.template.md"
-  if grep -q 'MR-072' "$PLANNING/archive-stub-report.template.md"; then
-    echo "die repo-eigene Fassung traegt den Adopter-Verweis der Emission — die zwei Faesser sind vertauscht" >&2
-    false
-  fi
 }
 
 @test "die Umzugs-Stub-Vorlage ist byte-gleich zur mitgetragenen des Bootstraps" {

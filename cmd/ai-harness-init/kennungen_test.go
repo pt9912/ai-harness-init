@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -129,26 +128,9 @@ func erlaubteKennungen() map[string][]string {
 		// last am Ort, keine zweite Norm-Fassung.
 		"tools/harness/dcheck-fetch.sh":      {"ADR-0059", "ADR-0109", "LH-QA-02"},
 		"tools/harness/environment-check.sh": {"ADR-0109", "LH-QA-03", "SPEC-099"},
-		// Die Report-Stub-Vorlage traegt den Verweis auf den Adaptions-Eintrag,
-		// der mit dem Bootstrap ins Ziel reist — `MR-072` loest im Ziel auf: die
-		// emittierte Datei harness/conventions/MR-072-review-report-bekommt-beim-
-		// archivieren-einen-stub.md traegt die Adopter-Fassung der Adaption. Die
-		// ADR-Kennung des Dogfoods steht in keiner emittierten Vorlage mehr (LP 2,
-		// slice-report-stub-adopter-abweichung); die repo-eigene Vorlage dieses
-		// Repos ist von dem Wechsel nicht beruehrt, sie ist keine Emission.
-		"docs/plan/planning/archive-stub-report.template.md": {"MR-072"},
-		// Die Adopter-Fassung des Adaptions-Eintrags selbst: ihr Name traegt die
-		// Kennung, unter der die Vorlage sie zitiert — im Ziel ist der Eintrag da,
-		// wo er gelistet ist.
-		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md": {"MR-072"},
 		// Die Umzugs-Stub-Vorlage wie oben (ADR-0112 Festlegung 2): Kennung statt
 		// Adresse auf die Process-Norm der Klasse und ihr Gegenstueck ADR-0061.
 		"docs/plan/planning/archive-stub-umzug.template.md": {"ADR-0061", "ADR-0112"},
-		// Dieselbe Kennung in der emittierten Gate-Konfiguration: die
-		// scan.ignore-Begruendungs-Zeile nennt die Report-Stub-Vorlage als
-		// getroffenen Baum (ausnahmegrund, AGENTS.md 3.5 — die Begründung nennt
-		// ihren ganzen Gegenstand) und die Norm, die die Klasse einbracht hat.
-		".d-check.yml": {"ADR-0061"},
 		// Das emittierte Fetch-Script spiegelt die docker-lose Fassung byte-gleich
 		// (harness/tools/traeger-fetch-host.sh, ADR-0110): die Prosa nennt die
 		// Asset-Matrix der Release je Dogfood-Verweis — die Kennung löst im Dogfood
@@ -305,25 +287,6 @@ func TestEmittierteDateienTragenNurImZielAufloesendeKennungen(t *testing.T) {
 	}
 }
 
-// traegerAusnahmen ist die Ausnahme-Liste des Meldungs-Wächters: Datei →
-// Zeichenkette (das Literal-Value mit Anfuehrungszeichen — der Wächter gleicht
-// je Literal), deren Kennung funktionale Nutzlast ist. Sie führt einen Eintrag:
-// den Ziel-Relpfad des emittierten Adaptions-Eintrags MR-072 — der Träger gibt
-// ihn in keiner Meldung aus, der Lauf schreibt ihn als Zielpfad, und die Kennung
-// liegt im Dateinamen, wo sie im Ziel aufloest (die emittierte Datei selbst
-// trägt). Kein Eintrag verdeckt eine Meldung: die Commit-Kennung von
-// archive-welle nennt der Aufrufer (ADR-0090), der Traeger bringt keine mit; eine
-// Kennung oder ein Prosa-Verweis, der über zwei mit `+` verbundene Literale
-// laeuft, bleibt unter dem Wächter (GRENZE oben beim Test). Die emittierte
-// Spiegel-Datei ist von der Trennung nicht berührt: die Prosa-Kennung je Form
-// löst der emitted-Wächter je eigener Liste (die Spiegel-Fassung trägt die
-// Verweise je Text, nicht je Meldung).
-func traegerAusnahmen() map[string][]string {
-	return map[string][]string{
-		"internal/emit/templates.go": {`"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md"`},
-	}
-}
-
 // TestTraegerMeldungenTragenKeineKennung haelt, dass der Traeger in keiner Meldung eine
 // Kennung dieses Repos oder einen Prosa-Verweis auf seine Norm-Artefakte ausgibt
 // (LH-QA-01). Gelesen werden zwei Quellen: (1) jede Zeichenketten-Konstante im Quellcode
@@ -345,9 +308,7 @@ func traegerAusnahmen() map[string][]string {
 // prosaVerweisMuster und agentsAbschnittMuster; eine Abschnittsnummer in anderer Form
 // („§3.5 der AGENTS.md", „Abschnitt 3.5") nicht.
 func TestTraegerMeldungenTragenKeineKennung(t *testing.T) {
-	ausnahme := traegerAusnahmen()
 	var fehler []string
-	gesehen := map[string]bool{}
 	wurzel, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatalf("Repo-Wurzel: %v", err)
@@ -375,10 +336,6 @@ func TestTraegerMeldungenTragenKeineKennung(t *testing.T) {
 				if !ok || lit.Kind != token.STRING {
 					return true
 				}
-				if slices.Contains(ausnahme[rel], lit.Value) {
-					gesehen[rel+" "+lit.Value] = true
-					return true
-				}
 				wert, err := strconv.Unquote(lit.Value)
 				if err != nil {
 					wert = lit.Value
@@ -394,13 +351,7 @@ func TestTraegerMeldungenTragenKeineKennung(t *testing.T) {
 			t.Fatalf("Quellcode lesen: %v", err)
 		}
 	}
-	for f, ws := range ausnahme {
-		for _, w := range ws {
-			if !gesehen[f+" "+w] {
-				fehler = append(fehler, "  "+f+": die Ausnahme "+w+" steht dort nicht")
-			}
-		}
-	}
+
 	for _, args := range [][]string{{"--help"}, {"add-lang", "--help"}} {
 		var out, errb bytes.Buffer
 		run(args, t.TempDir(), testSources(t), &out, &errb)

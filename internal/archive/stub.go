@@ -38,7 +38,7 @@ const (
 	// §7-Stillgelegt-Fassung mit der **Gegenstand:**-Zeile ·
 	// seit slice-altbestand-stubs-voll-v1. Jede andere Überschrift bleibt
 	// form-widrig.
-	umzugsDoDHeaderUeberschrift   = "## 2. Definition of Done"
+	umzugsDoDHeaderUeberschrift    = "## 2. Definition of Done"
 	umzugsClosureNotizUeberschrift = "## 7. Closure-Notiz"
 )
 
@@ -80,45 +80,11 @@ func VorlagenVerzeichnis(root string) (string, error) {
 	return filepath.Join(basis, tags[0], filepath.FromSlash(templatesUnter)), nil
 }
 
-// vorlagenSperren traegt die Sperren-Klasse des Vorlagen-Satzes an der
-// Vorschau-Kante: fehlt eine Stub-Vorlage, die der schreibende Lauf liest, steht
-// eine Sperre mit den Pfaden ihrer fehlenden Kandidaten — der Lauf braeche statt
-// dessen erst NACH Commit 1 am "Vorlage fehlt"-Ausgang (AusVorlage) und der
-// reine Move waere im Baum.
-//
-// Gelesen wird dieselbe Aufloesung, die der Lauf nutzt, keine zweite
-// Quellen-Fassung des Vorlagen-Pfads: das Verzeichnis kommt aus
-// VorlagenVerzeichnis, die zwei repo-eigenen Vorlagen ueber
-// planningVorlagePfad. Nur eine Vorlage, die der Lauf WIRKLICH liest, sperrt
-// einzeln — je nach der Bedingung ihres eigenen Lesens: die Slice-Vorlage liest
-// schreibeStubs je eigenem Slice, nicht am Welle-Plan allein (traegtSliceVorlage),
-// die Welle-Vorlage nur der Lauf
-// mit Welle-Plan (traegtWelleVorlage — der Schluessel AltbestandSchluessel hat
-// keinen und liest sie nicht), die Report-Vorlage sobald Reviews eingesammelt
-// sind, die Umzugs-Vorlage, wenn ein Umzugs-Stub geschrieben wuerde — die
-// Fund-Menge dafuer ist dieselbe, aus der der Lauf seine Stub-Menge zieht
-// (referenzierteUmzuege). Die zwei Lesens-Bedingungen der vendored Vorlagen
-// stehen als Ableitungen bei schreibeStubs; keine zweite Fassung des Kriteriums.
-// Schlaegt die Aufloesung fehl oder ein zweiter <tag> steht daneben, sperrt die
-// Klasse ganz, ohne Vorlagen zu nennen — der Lauf haette am selben Ausgang
-// abgebrochen. Gedeckt von TestVorschauSperrtOhneFehlendeStubVorlageNamentlich,
-// TestVorschauMeldetKeineVorlagenSperreAmVollstaendigenSatz,
-// TestVorschauLiestDieWelleVorlageNurMitPlan und
-// TestVorschauLiestDieSliceVorlageNurMitUmzug; der Fall
-// test/mutations/896-archive-welle-go-vorlagen-sperre-weg.sh enthemmt die
-// Verdrahtung in vorschau.go. Die je-Vorlage-Lesens-Bedingung ist die
-// geschärfte Regel dieses Wächters: die Sperre liest jede Vorlage nur in der
-// Betriebsart, die sie auch schreiben würde · seit
-// slice-report-stub-adopter-abweichung.
-func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
-	vorlagen, err := VorlagenVerzeichnis(root)
-	if err != nil {
-		return []Sperre{{
-			Kennung: "vorlage",
-			Grund:   "der Stub-Vorlagen-Satz ist nicht aufloesbar: " + err.Error(),
-			Zeilen:  []string{"erst den Satz wiederherstellen — der schreibende Lauf liest jede Stub-Vorlage dort"},
-		}}
-	}
+// vorlagenSperren nennt die fehlenden Vorlagen, die der Schreibpfad liest.
+// Vorschau und Schreibpfad bestimmen den Report-Pfad und die Stub-Auswahl über
+// planeReportStubs. Die Slice- und Welle-Zweige folgen ihren jeweiligen
+// traegt-Funktionen, der Umzugs-Zweig seinen Funden.
+func vorlagenSperren(root, vorlagen string, b Bestand, reports reportStubPlan, umzugsFunde []string) []Sperre {
 	var kandidaten []string
 	if traegtSliceVorlage(b) {
 		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageSlice))
@@ -126,8 +92,8 @@ func vorlagenSperren(root string, b Bestand, umzugsFunde []string) []Sperre {
 	if traegtWelleVorlage(b) {
 		kandidaten = append(kandidaten, filepath.Join(vorlagen, stubVorlageWelle))
 	}
-	if len(b.Reviews) > 0 {
-		kandidaten = append(kandidaten, planningVorlagePfad(root, stubVorlageReport))
+	if len(reports.behalten) > 0 {
+		kandidaten = append(kandidaten, reports.vorlage)
 	}
 	if len(umzugsFunde) > 0 {
 		kandidaten = append(kandidaten, planningVorlagePfad(root, stubVorlageUmzug))
@@ -371,7 +337,7 @@ func FormOKUmzug(inhalt string) error {
 		fehlt = append(fehlt, "Archiv-Zeiger im Umzugs-Stub — der Volltext liegt an der neuen Adresse, nicht im Archiv")
 	}
 	fehlt = ohneUeberschriften(inhalt, fehlt, map[string]bool{
-		umzugsDoDHeaderUeberschrift:   true,
+		umzugsDoDHeaderUeberschrift:    true,
 		umzugsClosureNotizUeberschrift: true,
 	})
 	if len(fehlt) == 0 {

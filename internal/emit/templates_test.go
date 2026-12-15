@@ -48,15 +48,15 @@ func courseSet() fs.FS {
 	f := func(s string) *fstest.MapFile { return &fstest.MapFile{Data: []byte(s)} }
 	return fstest.MapFS{
 		// in scope — Singletons
-		"AGENTS.template.md":                    f(hint + body),
-		"spec/lastenheft.template.md":           f(hint + body),
-		"spec/architecture.template.md":         f(hint + body),
-		"spec/specification.template.md":        f(hint + body),
-		"harness/README.template.md":            f(hint + body + spitz + "\n## Sensors (Feedback-Gates)\n\nTabellen.\n"),
-		"harness/conventions.template.md":       f(hint + body + nurAnker + conventionsPathQuirk + adaptionsBlockAnker),
-		"docs/plan/adr/README.template.md":      f(hint + body),
+		"AGENTS.template.md":                     f(hint + body),
+		"spec/lastenheft.template.md":            f(hint + body),
+		"spec/architecture.template.md":          f(hint + body),
+		"spec/specification.template.md":         f(hint + body),
+		"harness/README.template.md":             f(hint + body + spitz + "\n## Sensors (Feedback-Gates)\n\nTabellen.\n"),
+		"harness/conventions.template.md":        f(hint + body + nurAnker + conventionsPathQuirk + adaptionsBlockAnker),
+		"docs/plan/adr/README.template.md":       f(hint + body),
 		"docs/plan/carveouts/README.template.md": f(hint + body),
-		"docs/plan/planning/README.template.md": f(hint + body + carveoutsDoneQuirk),
+		"docs/plan/planning/README.template.md":  f(hint + body + carveoutsDoneQuirk),
 		// Durchsetzungs-Skills (LH-FA-06 Skill-Teil, seit slice-030 emittiert; bleiben Fetch, ADR-0006)
 		".harness/skills/reviewer.template.md":              f(hint + body),
 		".harness/skills/closure-note-reviewer.template.md": f(hint + body),
@@ -65,27 +65,28 @@ func courseSet() fs.FS {
 		"docs/plan/planning/roadmap.template.md": f(hint + "# Roadmap\n" + eingebettet),
 		// in scope — Wiederkehrende (LH-FA-02 0.8.0: NICHT emittiert, referenziert
 		// aus der vendored Baseline) und derivative Indexe (nicht emittiert)
-		"docs/plan/adr/NNNN-title.template.md":       f(hint + body),
-		"docs/plan/planning/slice.template.md":       f(hint + body),
-		"docs/plan/planning/wave.template.md":       f(hint + body),
-		"docs/plan/carveouts/carveout.template.md":   f(hint + body),
-		"docs/reviews/review-report.template.md":     f(hint + body),
+		"docs/plan/adr/NNNN-title.template.md":     f(hint + body),
+		"docs/plan/planning/slice.template.md":     f(hint + body),
+		"docs/plan/planning/wave.template.md":      f(hint + body),
+		"docs/plan/carveouts/carveout.template.md": f(hint + body),
+		"docs/reviews/review-report.template.md":   f(hint + body),
 		// mit v5.12.0 dazugekommen, ebenfalls wiederkehrend: eine je Welle bzw. eine
 		// je Adaption (emit.isRecurring nennt die Ziel-Pfade beider)
-		"docs/plan/planning/wave-results.template.md": f(hint + body),
+		"docs/plan/planning/wave-results.template.md":  f(hint + body),
 		"harness/conventions/MR-NNN-title.template.md": f(hint + body),
 		// ebenfalls wiederkehrend, nur ohne Kopiere-Satz: die Archiv-Stubs bleiben
 		// je archiviertem Slice bzw. Welle-Plan unter done/<wave-id>/ liegen
 		// (emit.isRecurring, Verbleib-Satz)
 		"docs/plan/planning/archive-stub-slice.template.md": f(hint + body),
-		"docs/plan/planning/archive-stub-wave.template.md": f(hint + body),
+		"docs/plan/planning/archive-stub-wave.template.md":  f(hint + body),
+		"docs/reviews/archive-stub-report.template.md":      f(hint + body),
 		// ebenfalls wiederkehrend, eigene dritte Form (Lege-Satz statt Kopiere- oder
 		// Verbleib-Satz): eine Vorlage je Beobachtung, seit die Verzeichnis-Form die
 		// stehende Register-Datei abloest (ADR-0034, emit.isRecurring Lege-Satz)
 		"docs/plan/planning/observation.template.md": f(hint + body),
 		// ebenfalls wiederkehrend, wieder ein Kopiere-Satz: eine Sensor-Datei je
 		// Gate mit mehr als einem Satz Vertrag (emit.isRecurring)
-		"harness/sensors/gate.template.md": f(hint + body),
+		"harness/sensors/gate.template.md":       f(hint + body),
 		"runbooks/incident-runbook.template.md":  f(hint + body),
 		"runbooks/release-checklist.template.md": f(hint + body),
 
@@ -99,10 +100,10 @@ func courseSet() fs.FS {
 		// Repo aus dem Brownfield-Bootstrap (emit.isBrownfieldOnly)
 		"docs/plan/planning/reconciliation.template.md": f(hint + body),
 		// AUSSER Scope — jede Zeile ein eigener Grund, s. emit.inScope
-		"README.md":                                    f("# Set-Index\n"),
-		"project-readme.template.md":                   f(hint + body + spitz),
-		".d-check.yml":                                 f("modules: [links]\n"),
-		"Makefile":                                     f("all:\n\t@true\n"),
+		"README.md":                  f("# Set-Index\n"),
+		"project-readme.template.md": f(hint + body + spitz),
+		".d-check.yml":               f("modules: [links]\n"),
+		"Makefile":                   f("all:\n\t@true\n"),
 	}
 }
 
@@ -321,13 +322,11 @@ func TestTemplates_EmittierterBestandVollstaendig(t *testing.T) {
 		"docs/plan/planning/observations/README.md",
 		// Report-Stub-Vorlage: tool-autoriert (der Kurs-Satz fuehrt die Klasse
 		// nicht, ADR-0061 Festlegung 2) — der Träger liest sie im Ziel an diesem Pfad
-		"docs/plan/planning/archive-stub-report.template.md",
 		// Umzugs-Stub-Vorlage: tool-autoriert wie oben (ADR-0112 Festlegung 2)
 		"docs/plan/planning/archive-stub-umzug.template.md",
 		// Adaptions-Eintrag zum Report-Stub, Adopter-Fassung (MR-Form): die
 		// Report-Stub-Vorlage zitiert ihn, er reist mit dem Bootstrap mit und
 		// liegt im Ziel unter harness/conventions/
-		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md",
 	}
 	sort.Strings(want)
 	got := emittedTree(t, dir)
@@ -413,14 +412,14 @@ func TestTemplates_FalscheWurzelung(t *testing.T) {
 		src  fstest.MapFS
 	}{
 		{"Vorfahre mit Template an der eigenen Wurzel", fstest.MapFS{
-			"CHANGELOG.template.md":                &fstest.MapFile{Data: []byte("# <Projektname>\n")},
-			"templates/AGENTS.template.md":         &fstest.MapFile{Data: []byte("# <Projektname>\n")},
+			"CHANGELOG.template.md":                 &fstest.MapFile{Data: []byte("# <Projektname>\n")},
+			"templates/AGENTS.template.md":          &fstest.MapFile{Data: []byte("# <Projektname>\n")},
 			"templates/spec/lastenheft.template.md": &fstest.MapFile{Data: []byte("# <Projektname>\n")},
 		}},
 		{"Nachfahre mit Templates auf beiden Ebenen", fstest.MapFS{
-			"README.template.md":              &fstest.MapFile{Data: []byte("# <Projektname>\n")},
-			"planning/roadmap.template.md":    &fstest.MapFile{Data: []byte("# <Projektname>\n")},
-			"planning/slice.template.md":      &fstest.MapFile{Data: []byte("# <Projektname>\n")},
+			"README.template.md":           &fstest.MapFile{Data: []byte("# <Projektname>\n")},
+			"planning/roadmap.template.md": &fstest.MapFile{Data: []byte("# <Projektname>\n")},
+			"planning/slice.template.md":   &fstest.MapFile{Data: []byte("# <Projektname>\n")},
 		}},
 	} {
 		d := t.TempDir()
@@ -488,9 +487,7 @@ func TestTemplates_MinimalQuelle(t *testing.T) {
 		"docs/plan/planning/open/.gitkeep", "docs/plan/planning/next/.gitkeep", "docs/plan/planning/done/.gitkeep",
 		"harness/conventions/.gitkeep",
 		"docs/plan/planning/observations/README.md",
-		"docs/plan/planning/archive-stub-report.template.md",
 		"docs/plan/planning/archive-stub-umzug.template.md",
-		"harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md",
 	}
 	sort.Strings(want)
 	if got := emittedTree(t, dir); strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -1083,16 +1080,16 @@ func TestDispositionen_DeckenBezugsmengeVollstaendigUndDisjunkt(t *testing.T) {
 	// Vorlage dieser Bezugsmenge und steht darum nicht hier.
 	singletonBezugsmenge := map[string]bool{
 		"AGENTS.template.md":                                true,
-		"spec/lastenheft.template.md":                        true,
-		"spec/architecture.template.md":                      true,
-		"spec/specification.template.md":                     true,
-		"harness/README.template.md":                         true,
-		"harness/conventions.template.md":                    true,
-		"docs/plan/planning/README.template.md":               true,
-		".harness/skills/reviewer.template.md":                true,
-		".harness/skills/closure-note-reviewer.template.md":   true,
-		"docs/plan/planning/roadmap.template.md":              true,
-		"harness/sensors/environment-check.template.md": true,
+		"spec/lastenheft.template.md":                       true,
+		"spec/architecture.template.md":                     true,
+		"spec/specification.template.md":                    true,
+		"harness/README.template.md":                        true,
+		"harness/conventions.template.md":                   true,
+		"docs/plan/planning/README.template.md":             true,
+		".harness/skills/reviewer.template.md":              true,
+		".harness/skills/closure-note-reviewer.template.md": true,
+		"docs/plan/planning/roadmap.template.md":            true,
+		"harness/sensors/environment-check.template.md":     true,
 	}
 	// dispositionsAussagen ordnet jede der vier Dispositionen aus
 	// ADR-0057 Festlegung 1 einer Aussage in LH-FA-02 zu. isRecurring,

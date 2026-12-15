@@ -81,19 +81,19 @@ in_scope() {
   }
 }
 
-@test "fixture: der reale Satz liefert genau 27 in-scope-Templates" {
+@test "fixture: der reale Satz liefert genau 28 in-scope-Templates" {
   # Die Zahl haelt die Klassifikation am realen Vorlagen-Satz fest: 11 Singletons,
-  # 2 derivative Indexe, 13 wiederkehrende Vorlagen und 1 Brownfield-Register.
+  # 2 derivative Indexe, 14 wiederkehrende Vorlagen und 1 Brownfield-Register.
   local n
   n="$(real_paths | in_scope | wc -l | tr -d ' ')"
-  [ "$n" -eq 27 ] || {
-    echo "in-scope-Templates: $n, erwartet 27"
+  [ "$n" -eq 28 ] || {
+    echo "in-scope-Templates: $n, erwartet 28"
     real_paths | in_scope
     return 1
   }
 }
 
-@test "fixture: die dreizehn wiederkehrenden Templates existieren real" {
+@test "fixture: die vierzehn wiederkehrenden Templates existieren real" {
   # emit.isRecurring zaehlt sie namentlich auf (LH-FA-02). Ab 0.8.0 werden sie NICHT
   # emittiert, sondern aus der vendored Baseline je Artefakt kopiert (ADR-0005) —
   # verschwindet einer upstream, bricht genau dieses referenzierte Modell (der Nutzer
@@ -111,6 +111,7 @@ in_scope() {
     docs/plan/planning/wave.template.md \
     docs/plan/carveouts/carveout.template.md \
     docs/reviews/review-report.template.md \
+    docs/reviews/archive-stub-report.template.md \
     docs/plan/planning/wave-results.template.md \
     harness/conventions/MR-NNN-title.template.md \
     docs/plan/planning/archive-stub-slice.template.md \
@@ -178,7 +179,7 @@ ziel_ort() {
   awk '/^>/ { inb = 1; sub(/^>[ \t]?/, ""); buf = buf " " $0; next }
        inb  { exit }
        END  { print buf }' "$1" \
-    | grep -oE 'Kopiere[^`]* nach [^`]*`(<pfad>|[^`]+\.md)`|liegen bleibt[[:space:]]*\([[:space:]]*`[^`]+/`|Lege[^`]* unter[[:space:]]*`[^`]+/`' \
+    | grep -oE 'Kopiere[^`]* nach [^`]*`(<pfad>|[^`]+\.md)`|liegen bleibt[[:space:]]*\([[:space:]]*`[^`]+(/|\.md)`|Lege[^`]* unter[[:space:]]*`[^`]+/`' \
     | head -1 \
     | sed 's/.*`\(.*\)`/\1/'
 }

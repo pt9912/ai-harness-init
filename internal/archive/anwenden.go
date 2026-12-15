@@ -16,9 +16,8 @@ import (
 // steht als Schnittstelle, weil die zwei Eigenschaften, die an ihr haengen —
 // die Zwei-Commit-Trennung und das explizite Staging — sonst nur an einem
 // echten Repo pruefbar waeren. Der Aufrufer verdrahtet `git`, der Test einen
-// Mitschreiber ueber einem synthetischen Baum. `Rm` fehlt seit ADR-0061 mit
-// Bedacht: der Lauf loescht kein Zeitdokument mehr ersatzlos, jeder
-// Review-Report ueberlebt als Stub an unveranderter Adresse.
+// Mitschreiber ueber einem synthetischen Baum. Add stagt auch die gelöschten
+// Pfade der im ZIP verifizierten Reports.
 type Git interface {
 	Mv(alt, neu string) error
 	Add(pfade []string) error
@@ -34,7 +33,7 @@ type Umzug struct {
 
 // Umzuege nennt die Dateien, die der Lauf bewegt: die eingesammelten Slices und
 // den Welle-Plan. Die Review-Reports stehen NICHT darin — sie werden nicht
-// bewegt; ihr Stub tritt an dieselbe Adresse (ADR-0061 Festlegung 1).
+// bewegt; ein benötigter Stub tritt an dieselbe Adresse.
 func Umzuege(b Bestand) []Umzug {
 	ziel := doneDir + "/" + b.Welle
 	var out []Umzug
@@ -46,8 +45,7 @@ func Umzuege(b Bestand) []Umzug {
 }
 
 // ZuStagen nennt die Pfade, die der Inhalts-Commit stagt: das Archiv, die Stubs
-// der bewegten Dateien, die Report-Stubs an ihren UNVERAENDERTEN Adressen
-// (geaenderte Dateien, kein geloeschter Pfad — ADR-0061 Festlegung 3), die
+// der bewegten Dateien, die geänderten oder gelöschten Report-Pfade, die
 // Umzugs-Stubs an der ALTEN Adresse je referenziertem Umzug (ADR-0112
 // Festlegung 1) und die Dateien, deren Verweise nachgezogen wurden — und sonst
 // nichts.
@@ -83,8 +81,8 @@ func ZuStagen(b Bestand, umzugsStubs, nachgezogen []string) []string {
 }
 
 // Anwenden fuehrt die Archivierung aus: Move und Commit 1, das Zip, beide
-// Stub-Arten aus den vendored Vorlagen, den Report-Stub aus der repo-eigenen
-// Vorlage, der Verweis-Nachzug und Commit 2.
+// Stub-Arten aus den vendored Vorlagen, die ausgewählten Report-Stubs,
+// der Verweis-Nachzug und Commit 2.
 //
 // ZWEI COMMITS, und die Trennung ist die von AGENTS.md 3.3: Commit 1 traegt den
 // reinen Move und kein Byte Inhalt, Commit 2 traegt Archiv, Stubs und Nachzug.
@@ -124,6 +122,10 @@ func anwenden(root string, b Bestand, dateien []string, g Git, out io.Writer, sc
 	if err != nil {
 		return err
 	}
+	reportPlan, err := planeReportStubs(root, vorlagen, b, dateien)
+	if err != nil {
+		return err
+	}
 	ziel := doneDir + "/" + b.Welle
 	if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(ziel)), 0o755); err != nil {
 		return fmt.Errorf("%s anlegen: %w", ziel, err)
@@ -140,7 +142,7 @@ func anwenden(root string, b Bestand, dateien []string, g Git, out io.Writer, sc
 	}
 
 	// Ab hier traegt der Baum Commit 1. Jeder Fehler bekommt den Rueckweg mit.
-	if err := inhaltsSchritt(root, b, dateien, vorlagen, umzuege, g, out, schreibeZip); err != nil {
+	if err := inhaltsSchritt(root, b, dateien, vorlagen, reportPlan, umzuege, g, out, schreibeZip); err != nil {
 		return NachCommit1Fehler{Welle: b.Welle, Ziel: ziel, Ursache: err}
 	}
 	return nil
@@ -188,7 +190,7 @@ func (e NachCommit1Fehler) Unwrap() error { return e.Ursache }
 
 // inhaltsSchritt ist alles, was in Commit 2 landet: Zip, Stubs der bewegten
 // Dateien, Report-Stubs an unveranderter Adresse, Verweis-Nachzug, Staging.
-func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, umzuege []Umzug, g Git, out io.Writer, schreibeZip zipSchreiber) error {
+func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, reports reportStubPlan, umzuege []Umzug, g Git, out io.Writer, schreibeZip zipSchreiber) error {
 	ziel := doneDir + "/" + b.Welle
 	zipRel := ziel + "/" + archivName
 
@@ -215,11 +217,15 @@ func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, u
 		return err
 	}
 
+	abschluss, err := reportAbschluesse(root, b, reports, umzuege)
+	if err != nil {
+		return err
+	}
 	if err := schreibeStubs(root, b, vorlagen, umzuege, zipRel); err != nil {
 		return err
 	}
 
-	if err := schreibeReportStubs(root, b, zipRel); err != nil {
+	if err := schreibeReportStubs(root, b, zipRel, reports, abschluss); err != nil {
 		return err
 	}
 
@@ -260,7 +266,7 @@ func inhaltsSchritt(root string, b Bestand, dateien []string, vorlagen string, u
 		bytes = groesse.Size()
 	}
 	fmt.Fprintf(out, "  Commit 2 (Inhalt): %s (%d Bytes), %d Stub(s) bewegter Dateien, %d Report-Stub(s), %d Umzugs-Stub(s)\n",
-		archivName, bytes, len(umzuege), len(b.Reviews), len(umzugsStubs))
+		archivName, bytes, len(umzuege), len(reports.behalten), len(umzugsStubs))
 	// Dieselbe Zeile wie in der Vorschau, aus derselben Funktion: zwei Fassungen
 	// derselben Ausgabe drifteten.
 	schreibeVerweise(out, nachgezogen)
@@ -359,16 +365,18 @@ func sliceStub(root, vorlagen string, b Bestand, planBase, wDatum, zipRel, neu, 
 // test/mutations/819-archive-welle-go-report-stub-form-verdrahtung.sh.
 func reportForm(inhalt string) error { return FormOK(inhalt) }
 
-// schreibeReportStubs ersetzt jeden Review-Report durch seinen Stub an
-// UNVERAENDERTER Adresse (ADR-0061 Festlegung 1). Dieselbe Form-Verdrahtung wie
-// ueber den Umzuegen: die Pruefung VOR dem Schreibzugriff, damit ein
-// form-widriger Report-Stub den Baum nicht erreicht; der Lauf bricht zwischen
-// den zwei Commits ab und nennt den Rueckweg. Der Report-Zweig ist eigen
-// gedeckt (TestAnwendenBrichtBeiVerletzterReportStubFormAb,
-// test/mutations/819); die Logik der Pruefung haelt
-// TestFormOKMeldetStehengebliebeneUeberschrift.
-func schreibeReportStubs(root string, b Bestand, zipRel string) error {
+// schreibeReportStubs erhält die ausgewählten Report-Pfade mit einem Stub.
+// Die übrigen Volltexte liegen nach der Rückleseprobe allein im Archiv.
+func schreibeReportStubs(root string, b Bestand, zipRel string, plan reportStubPlan, abschluss reportAbschluss) error {
+	kennungen := lifecycleKennungen(root)
 	for _, r := range b.Reviews {
+		pfad := filepath.Join(root, filepath.FromSlash(r))
+		if !plan.behalten[r] {
+			if err := os.Remove(pfad); err != nil {
+				return fmt.Errorf("%s nach geprüfter Archivierung entfernen: %w", r, err)
+			}
+			continue
+		}
 		inhalt, ok, err := lies(root, r)
 		if err != nil {
 			return err
@@ -376,14 +384,19 @@ func schreibeReportStubs(root string, b Bestand, zipRel string) error {
 		if !ok {
 			return fmt.Errorf("%s vor dem Stub nicht lesbar", r)
 		}
-		text, err := reportStub(root, b.Welle, zipRel, r, inhalt)
+		var text string
+		if plan.alt {
+			text, err = reportStubAlt(plan.vorlage, b.Welle, zipRel, r, inhalt)
+		} else {
+			text, err = reportStub(plan.vorlage, b.Welle, zipRel, r, inhalt, abschluss, kennungen)
+		}
 		if err != nil {
 			return err
 		}
 		if ferr := reportForm(text); ferr != nil {
 			return fmt.Errorf("%s: %v", r, ferr)
 		}
-		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(r)), []byte(text), 0o644); err != nil {
+		if err := os.WriteFile(pfad, []byte(text), 0o644); err != nil {
 			return fmt.Errorf("%s schreiben: %w", r, err)
 		}
 	}
@@ -521,14 +534,22 @@ func planningVorlagePfad(root string, name string) string {
 	return filepath.Join(root, filepath.FromSlash(planningDir), name)
 }
 
-// reportStub baut den Stub eines Review-Reports. Die H1-Zeile kommt aus dem
-// Volltext (die Identitaet ist die des Reports, die Adresse bleibt dieselbe —
-// ADR-0061 Festlegung 1), der Zeiger zeigt auf den Archiv-Eintrag unter dem
-// repo-relativen Pfad des Reports — demselben Pfad, an dem der Stub liegt —
-// und `Archiviert mit:` nennt den Lauf, der den Report eingesammelt hat.
-func reportStub(root, welle, zipRel, review, inhalt string) (string, error) {
+func reportStub(vorlage, welle, zipRel, review, inhalt string, abschluss reportAbschluss, alleKennungen []string) (string, error) {
 	titel := strings.TrimSpace(rautenRE.ReplaceAllString(strings.TrimRight(Kopfzeile(inhalt), "\r"), ""))
-	return AusVorlage(planningVorlagePfad(root, stubVorlageReport), []Ersetzung{
+	kennung, datum := abschluss.fuerReview(review, alleKennungen)
+	return AusVorlage(vorlage, []Ersetzung{
+		{"<Überschrift des Reports, unverändert>", titel},
+		{"done/<wave-id>/" + archivName, zipRel},
+		{"docs/reviews/<datei>.md", review},
+		{"<wave-id>", welle},
+		{"<slice-Kennung>", kennung},
+		{"<JJJJ-MM-TT>", datum},
+	})
+}
+
+func reportStubAlt(vorlage, welle, zipRel, review, inhalt string) (string, error) {
+	titel := strings.TrimSpace(rautenRE.ReplaceAllString(strings.TrimRight(Kopfzeile(inhalt), "\r"), ""))
+	return AusVorlage(vorlage, []Ersetzung{
 		{"<Titel>", titel},
 		{"done/<wave-id>/" + archivName, zipRel},
 		{"<pfad-im-archiv>", review},

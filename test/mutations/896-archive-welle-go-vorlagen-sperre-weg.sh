@@ -16,4 +16,4 @@
 # TestArchiveWelleSperrtAmFehlendenReportStubVorlagePfad am Betriebs-Eingang.
 # · seit slice-report-stub-adopter-abweichung.
 set -euo pipefail
-sed -i 's~^\tber\.Sperren = append(ber\.Sperren, vorlagenSperren(root, b, ber\.UmzugsStubs)\.\.\.)$~\t// Vorlagen-Sperre enthemmt~' internal/archive/vorschau.go
+sed -i 's~^\tber\.Sperren = append(ber\.Sperren, vorlagenSperren(root, vorlagen, b, reportPlan, ber\.UmzugsStubs)\.\.\.)$~\t// Vorlagen-Sperre enthemmt~' internal/archive/vorschau.go

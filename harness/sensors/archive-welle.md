@@ -8,18 +8,18 @@ nicht ([`LH-QA-01`](../../spec/lastenheft.md#lh-qa-01--keine-halluzinierten-gate
 Träger ist das Produkt-Binär, die Operation sein Unterkommando
 ([`ADR-0033`](../../docs/plan/adr/0033-wellen-archivierung-als-unterkommando.md) Festlegung 1);
 das Target hängt an `host-bin` und fährt
-`.harness/state/bin/ai-harness-init archive-welle "1001 27 1000 1001WAVE)"`.
+`.harness/state/bin/ai-harness-init archive-welle "$(WAVE)"`.
 
 Eingesammelt wird **nach der Welle, nicht nach dem Verzeichnis**: die Slices, deren `Welle:`-Feld
 diese Welle nennt, und die wellenlosen, die seit der letzten Closure geschlossen wurden. Die
 Slice-Dateien, der Welle-Plan und die Review-Reports dieser Slices wandern nach
 `docs/plan/planning/done/<wave-id>/archive.zip`; an der Stelle von Slice und Plan bleibt je ein
-gekürzter Stub aus den zwei vendored Vorlagen, die Ergebnisnotiz bleibt vollständig und flach, an
-der Stelle des Review-Reports bleibt sein Stub am **unveränderten Pfad**
-`docs/reviews/<datei>.md` — aus der repo-eigenen Vorlage
-`docs/plan/planning/archive-stub-report.template.md`, die der Träger selbst liest
-([`ADR-0061`](../../docs/plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
-Festlegungen 1 und 2); der volle Report-Inhalt liegt wie bisher im Archiv-Zip (Festlegung 3).
+gekürzter Stub aus der jeweiligen Kursvorlage. Die Ergebnisnotiz bleibt vollständig und flach.
+Ab Regelwerk v7.2.0 bleibt an einem Review-Report ein Stub, wenn ein Markdown-Link aus einer
+verbleibenden, versionierten Datei auf den Report zeigt. Die Kursvorlage liegt unter
+`templates/docs/reviews/archive-stub-report.template.md` im vendorten Baum. Das ZIP enthält jeden
+Report im Volltext. Die Rückleseprobe geht der Kürzung oder Löschung voraus. Ein Report außerhalb
+des Git-Index sperrt vor dem ersten Move. [ADR-0126](../../docs/plan/adr/0126-report-stubs-nach-kursregel.md)
 
 Darüber hinaus bleibt je **referenziertem Umzug** ein **Umzugs-Stub** an der ALTEN Pfad-Adresse
 `done/<base>` stehen (Festlegung 1 derselben Mechanik wie
@@ -120,11 +120,7 @@ genau einen Lauf.
    eigenen Archiv selbst die Untergrenze setzt. **`haenger` liegt ausserhalb dieser Aufhebung** —
    seine Sperren-Verdrahtung bleibt stehen
    ([`ADR-0041`](../../docs/plan/adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md)
-   Festlegung 4); ihre Report-Ziele tragen seit dem Report-Stub-Weg keinen Fall mehr — jeder
-   Report überlebt am unveränderten Pfad
-   ([`ADR-0061`](../../docs/plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
-   Festlegung 1), der Verweis von [`slice-216`](../../docs/plan/planning/done/altbestand/slice-216-verweise-auf-review-reports-bekommen-ihren-ausgang.md)
-   hat damit seinen Ausgang. Die normative Sperre aus
+   Festlegung 4). Bleibende Referenzen auf Report-Dateien trägt die Stub-Auswahl. [ADR-0126](../../docs/plan/adr/0126-report-stubs-nach-kursregel.md) Die normative Sperre aus
    [`ADR-0042`](../../docs/plan/adr/0042-verweis-nachzug-im-eingefrorenen-artefakt.md) Festlegung 5
    bindet den ersten Archiv-Move zusätzlich daran, dass beide Träger `docs/plan/adr/` ausnehmen
    (Folgepflicht 1); beide Träger führen den Ausschluss (§Grenze Punkt 3, `slice-mv`-Sensor), diese
@@ -234,12 +230,8 @@ Abbruch-Meldung führt:
 - `untergrenze` **†** — kein `done/*/archive.zip` im wellenlosen Bestand → Altbestand als eigenen
   Vorgang archivieren, bevor die erste Welle läuft
 - `haenger` — ein lebender Verweis auf einen ersatzlos gelöschten Zeitdokument-Ziel-Pfad → den
-  Verweis lösen oder den betroffenen Vorgang aus dieser Welle herausnehmen. Seit
-  [`ADR-0061`](../../docs/plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
-  Festlegung 1 trägt sie keinen Fall mehr: kein Zeitdokument wird noch ersatzlos gelöscht
-  (jeder Report überlebt als Stub am unveränderten Pfad), der Apparat bleibt stehen
-  ([`ADR-0033`](../../docs/plan/adr/0033-wellen-archivierung-als-unterkommando.md)
-  Abnahme-Kriterium 1, Suchraum-Achse)
+  Verweis lösen oder den betroffenen Vorgang aus dieser Welle herausnehmen. Bleibende Markdown-Links
+  auf Report-Dateien hält die Stub-Auswahl nach Modul 6. [ADR-0126](../../docs/plan/adr/0126-report-stubs-nach-kursregel.md)
 - `altbestand-plan` **††** — nur unter `altbestand`: eine Datei `altbestand*.md` in `done/` (Plan
   oder Ergebnisnotiz), die der Lauf nicht bewegt → die Datei entfernen oder umbenennen
 
@@ -259,4 +251,4 @@ als root, ein Dateimodus löst dort keinen Schreibfehler aus.
 
 [`ADR-0033`](../../docs/plan/adr/0033-wellen-archivierung-als-unterkommando.md); kein
 Gate-Versprechen; Schritt 4 der Wellen-Closure
-([Modul 6](../../.harness/baseline/v7.1.0/regelwerk/modul-06-roadmap.md#wellen-closure-prozedur-modul-6)).
+([Modul 6](../../.harness/baseline/v7.2.0/regelwerk/modul-06-roadmap.md#wellen-closure-prozedur-modul-6)).

@@ -42,6 +42,7 @@ Verwendung:
   ai-harness-init archive-lesen <archiv.zip> [eintrag...]
   ai-harness-init vendor-baseline <tag> <sha256>
   ai-harness-init --version
+  ai-harness-init --licenses
 
 <zielordner> ist das Git-Repo, das der Init-Bootstrap einrichtet — er loest sein
 Ziel aus DIESEM Argument, nie aus dem Arbeitsverzeichnis. Das Standard-flag-Paket
@@ -72,6 +73,7 @@ Init-Flags:
 
 Fassungs-Auskunft:
   ai-harness-init --version
+  ai-harness-init --licenses
   Meldet die Fassung des geschnittenen Tags, die der Release-Bau per ldflags
   injiziert hat. Ein Bau ohne Injektion — der Quell-Bau, ein plain go build —
   meldet den Fehlt-Fall laut mit Exit 2: nicht leer, nicht der Pin-Stand des
@@ -197,6 +199,12 @@ func run(args []string, targetDir string, src sources, stdout, stderr io.Writer)
 	// (TestVersionFehltFallIstLaut).
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "-version") {
 		return runVersion(stdout, stderr)
+	}
+
+	if len(args) == 1 && args[0] == "--licenses" {
+		fmt.Fprintln(stdout, "Goldmark")
+		fmt.Fprint(stdout, goldmarkLicense)
+		return 0
 	}
 
 	fs := flag.NewFlagSet("ai-harness-init", flag.ContinueOnError)

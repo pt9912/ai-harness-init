@@ -16,7 +16,7 @@
 > genau diese zwei erlaubt FormOKUmzug, weil die structure-Regel und das
 > planning-Modul des Doku-Gates die Stub-Datei unter
 > `done/slice-*.md` als geschlossenen Slice lesen und §2 samt §7 mit
-> Kennung oder Grund verlangen. Gegenstück: `archive-stub-report.template.md`
+> Kennung oder Grund verlangen. Report-Stubs folgen Modul 6 des Baseline-Regelwerks
 > — derselbe Stub-Mechanismus am unveränderten Pfad eines Review-Reports
 > (ADR-0061).
 

@@ -5,8 +5,8 @@ scan:
   roots: ["."]
   # **/*.template.md: Ausfuell-Vorlagen tragen Platzhalter-Pfade und -Kennungen, die erst im
   # ausgefuellten Artefakt aufloesen. Getroffen werden sie in drei Baeumen: .harness/baseline/
-  # (der vendored Kurs-Satz), docs/plan/planning/ (die repo-eigene Report-Stub-Vorlage,
-  # ADR-0061 Festlegung 2) und internal/emit/templates/ (die mitgetragene Kopie des Bootstraps,
+  # (der vendored Kurs-Satz), docs/plan/planning/ (die Umzugs-Stub-Vorlage) und
+  # internal/emit/templates/ (die mitgetragene Vorlage des Bootstraps,
   # dieselbe Klasse: Platzhalter, keine Ziel-Kennungen); Wurzel-Namen
   #   git ls-files '*.template.md' | sed 's|/.*||' | sort -u   →  docs · .harness · internal
   # Das Muster nimmt jede kuenftige Vorlage in jedem Baum mit. Grenze, gemessen: der
@@ -704,8 +704,8 @@ commits:
 # Makefile-BASELINE_ZIP_SHA256 (MR-007; gemessen 0 Drift). test/sources-pin.bats koppelt beide
 # fail-closed (in gates) — Re-Baseline muss beide Pins bewegen.
 sources:
-  - url: https://github.com/pt9912/ai-harness-course/releases/download/v7.1.0/lab-regelwerk.zip
-    sha256: 84e86c4a095f143b752bc83af2eda48492379943636af31557b3cc4919c9811d
+  - url: https://github.com/pt9912/ai-harness-course/releases/download/v7.2.0/lab-regelwerk.zip
+    sha256: 965b94729bc6d3b0b2d730b3bb9762dedfcd4a38be90f311defc7bf55540d9fc
     unpack: none
 # trace: KEIN Modul — steuert nur `--trace`/`--require-complete` (`make doc-trace`/`make doc-complete`,
 # advisory, nicht in modules: und nicht in `make gates`). Der Default-Muster erwartet `FA-<Buchstaben>-<Zahl>`;

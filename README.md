@@ -111,4 +111,4 @@ dasteht.
 
 ## Lizenz
 
-[MIT](LICENSE) © 2026 pt9912.
+[MIT](LICENSE) © 2026 pt9912. `ai-harness-init --licenses` zeigt den Lizenzhinweis des eingebundenen CommonMark-Parsers. [Goldmark-Lizenz](cmd/ai-harness-init/goldmark.LICENSE)

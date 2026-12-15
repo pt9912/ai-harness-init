@@ -1,1 +1,1 @@
-../../.harness/baseline/v7.1.0/regelwerk/modul-05-planning-harness.md
+../../.harness/baseline/v7.2.0/regelwerk/modul-05-planning-harness.md

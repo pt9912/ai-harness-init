@@ -443,10 +443,12 @@ Alle fünf sind **keine Gates**: `make gates` fährt keine von ihnen mit. `archi
 | Kommando | Tut was |
 |---|---|
 | `make traeger-fetch` | Holt den Träger aus dem gepinnten Release nach und legt ihn im Zustands-Bereich ab. Braucht **einmalig** Netzwerk für diesen Aufruf; danach nicht mehr. `archive-welle` und `span-report` setzen ihn voraus. |
-| `make archive-welle WAVE=<wave-id>` | Archiviert die Zeitdokumente einer geschlossenen Welle (Slice-Dateien, Welle-Plan, Review-Reports) und committet den Vorgang im versionierten Baum. `WAVE=altbestand` archiviert die wellenlosen Slices samt ihren Review-Reports unter `done/altbestand/`; er ist die Untergrenze vor der ersten Wellen-Archivierung. `KENNUNG=<K>` nennt eine Kennung Ihres Repositorys, die beide Commits am Ende ihrer Nachricht tragen und die Ihr `commit-msg`-Träger annimmt; das Werkzeug prüft sie nicht. Für `WAVE=altbestand` ist sie **Pflicht** — ohne sie bricht das Programm mit Exit 2 ab, bevor es etwas bewegt, und eine Voreinstellung gibt es nicht —, für eine `<wave-id>` optional. Liegt eine Ergebnisnotiz in `done/`, nimmt ein Lauf nur die wellenlosen Slices, die vor einer Welle-Closure geschlossen wurden — gemessen an der Commit-Abstammung, nicht am Datum: `altbestand` die vor irgendeiner Closure, `WAVE=<wave-id>` die, deren früheste Closure diese Welle ist; später geschlossene bleiben flach liegen und stehen in der Vorprüfung unter *„bleibt liegen (nach der Grenze)"*. Liegt eine Ergebnisnotiz in `done/`, bricht der Lauf in einem flachen Klon (`git clone --depth 1`) mit der Sperre `flacher-klon` ab; ohne Ergebnisnotiz greift diese Sperre nicht, ein Pfad ohne Add-Commit mit `add-commit`. Fehlt dem Repository eine Stub-Vorlage, die ein Lauf liest, meldet die Vorprüfung das vor jedem Commit als Sperre `vorlage` und nennt die fehlenden Pfade — je Vorlage nach der Bedingung ihres Lesens: die Slice-Vorlage bei jedem eigenen Slice (der Welle-Plan allein liest sie nicht), die Welle-Vorlage erst mit Welle-Plan (der `altbestand`-Lauf hat keinen und liest sie nicht), die Report-Vorlage mit eingesammelten Reports, die Umzugs-Vorlage erst mit einem Umzugs-Verweis. Ohne die Sperre bräche der Lauf erst nach dem ersten Commit am Schreibzugriff mit *„Vorlage fehlt"* ab. Die Sperre `haenger` (Verweise auf verschwindende Review-Reports) besteht auch unter `altbestand` fort. Fehlt der Träger, schreibt das Kommando nichts und sagt das. |
+| `make archive-welle WAVE=<wave-id>` | Archiviert die Zeitdokumente einer geschlossenen Welle (Slice-Dateien, Welle-Plan, Review-Reports) und committet den Vorgang im versionierten Baum. `WAVE=altbestand` archiviert die wellenlosen Slices samt ihren Review-Reports unter `done/altbestand/`; er ist die Untergrenze vor der ersten Wellen-Archivierung. `KENNUNG=<K>` nennt eine Kennung Ihres Repositorys, die beide Commits am Ende ihrer Nachricht tragen und die Ihr `commit-msg`-Träger annimmt; das Werkzeug prüft sie nicht. Für `WAVE=altbestand` ist sie **Pflicht** — ohne sie bricht das Programm mit Exit 2 ab, bevor es etwas bewegt, und eine Voreinstellung gibt es nicht —, für eine `<wave-id>` optional. Liegt eine Ergebnisnotiz in `done/`, nimmt ein Lauf nur die wellenlosen Slices, die vor einer Welle-Closure geschlossen wurden — gemessen an der Commit-Abstammung, nicht am Datum: `altbestand` die vor irgendeiner Closure, `WAVE=<wave-id>` die, deren früheste Closure diese Welle ist; später geschlossene bleiben flach liegen und stehen in der Vorprüfung unter *„bleibt liegen (nach der Grenze)"*. Liegt eine Ergebnisnotiz in `done/`, bricht der Lauf in einem flachen Klon (`git clone --depth 1`) mit der Sperre `flacher-klon` ab; ohne Ergebnisnotiz greift diese Sperre nicht, ein Pfad ohne Add-Commit mit `add-commit`. Fehlt dem Repository eine Stub-Vorlage, die ein Lauf liest, meldet die Vorprüfung das vor jedem Commit als Sperre `vorlage` und nennt die fehlenden Pfade — je Vorlage nach der Bedingung ihres Lesens: die Slice-Vorlage bei jedem eigenen Slice (der Welle-Plan allein liest sie nicht), die Welle-Vorlage erst mit Welle-Plan (der `altbestand`-Lauf hat keinen und liest sie nicht), die Report-Vorlage ab Baseline v7.2.0 bei einem bleibenden Link auf einen eingesammelten Report, die Umzugs-Vorlage erst mit einem Umzugs-Verweis. Ohne die Sperre bräche der Lauf erst nach dem ersten Commit am Schreibzugriff mit *„Vorlage fehlt"* ab. Fehlt der Träger, schreibt das Kommando nichts und sagt das. |
 | `make span-report` | Zeigt eine Token-Bilanz je Rolle aus dem lokalen Erfassungs-Bestand — ein reiner, netzloser Bericht — und nennt je Fassung der Erfassungsregel, wie viele Zeilen sie trägt; eine Zeile ohne Fassungs-Angabe zählt als *Fassung nicht bekannt*. Fehlt der Träger, meldet das Kommando das als Aussage über den Leser, nicht über den Bestand. |
 | `make span-clean` | Entfernt den lokalen Erfassungs-Bestand. Läuft nur auf **ausdrücklichen** Aufruf; kein Automatismus räumt ihn sonst auf. |
 | `make slice-mv SLICE=slice-<Kennung> TO=<open\|next\|in-progress\|done>` | Wechselt den Lifecycle-Zustand eines Slice: verschiebt die Datei per `git mv`, committet den reinen Move als eigenen Commit und zieht danach die Verweise auf die Datei und in ihr nach — als zweiten Commit, falls einer anfällt. Verlangt einen sauberen Arbeitsbaum. `SLICE` ist der Dateiname mit oder ohne `.md`; der exakte Name gewinnt, auch wenn ein anderer Slice mit ihm beginnt. Nur ohne exakten Treffer gilt ein Präfix, und er endet an einer Bindestrich-Grenze (`slice-y` trifft `slice-y-z.md`, nicht `slice-yz.md`); zwei Treffer brechen ab, statt zu raten. |
+
+Ab Regelwerk v7.2.0 erhält ein archivierter Review-Report am bisherigen Pfad einen Stub, wenn ein Markdown-Link aus einer verbleibenden versionierten Datei auf den Report zeigt. Das ZIP enthält jeden eingesammelten Volltext. Absatzanker des ursprünglichen Reports sind über den Stub nur erreichbar, soweit seine Form sie enthält. Die Vorschau zählt archivierte Reports und benötigte Stubs separat.
 
 **Ergebnis:** Ein frischer Klon hat den Träger nicht (er ist gitignoriert); `make traeger-fetch` legt ihn ab, danach funktionieren `archive-welle` und `span-report` ohne weiteres Netzwerk. `span-clean` funktioniert unabhängig davon, mit oder ohne Träger.
 
@@ -512,7 +514,7 @@ Der Bootstrap läuft in **Phasen**: Ein **Aufsetzen ohne Sprache** legt die doku
 **Eine Ausnahme ist zusammengefasst:** `.harness/baseline/` steht als **ein** Eintrag. Darunter liegt das mitgelieferte Regelwerk samt Vorlagen und Prüfsummen, ein Unterordner je Stand; seine Dateien zählt, im aufgesetzten Repository ausgeführt:
 
 ```bash
-find .harness/baseline -type f | wc -l    # 58
+find .harness/baseline -type f | wc -l    # 59
 ```
 
 **Drei Einträge hängen an der Erfassungsschicht** und sind im Baum mit *(Erfassung)* markiert: das Programm selbst unter `.harness/state/bin/`, der Hook, der bei Werkzeug-Aufrufen eines Agenten einen Span schreibt, und die Feldliste darüber. Das Aufsetzen legt sie gemeinsam an, wenn es die Programmdatei ablegen kann, und sonst keinen der drei; es meldet dann den Grund und endet trotzdem erfolgreich. Der Baum zeigt den Fall, in dem die Ablage gelingt. `.harness/state/` ist von `git` ausgenommen (`.harness/.gitignore`) und reist darum nicht mit einem Klon. Was die Erfassung aufzeichnet und wie Sie sie auslesen, steht unter [Was die Erfassung aufzeichnet](#was-die-erfassung-aufzeichnet).
@@ -533,9 +535,8 @@ mein-projekt/
 ├── harness/                           Einstiegs- und Konventions-Dokumente
 │   ├── README.md                      Einstieg: Rangfolge der Quellen, Gate-Index (Ihr Teil)
 │   ├── conventions.md                 Abweichungen vom Regelwerk, Modus je Bereich
-│   ├── conventions/                   ein Eintrag je Abweichung; der Bootstrap legt einen mit
-│   │   ├── .gitkeep
-│   │   └── MR-072-review-report-bekommt-beim-archivieren-einen-stub.md   mitgelieferter Eintrag: Report-Stub beim Archivieren (Sie ergänzen Ihre eigenen)
+│   ├── conventions/                   ein Eintrag je Abweichung
+│   │   └── .gitkeep
 │   ├── erfassung-feldliste.md         welche Felder ein Span trägt (Erfassung)
 │   ├── sensors/                       Prosa zu einem Prüf-Ziel, die nicht in eine Tabellenzelle passt
 │   │   ├── .gitkeep
@@ -562,7 +563,6 @@ mein-projekt/
 │   │   │   └── .gitkeep
 │   │   └── planning/
 │   │       ├── README.md              wie Slices ihren Zustand wechseln
-│   │       ├── archive-stub-report.template.md  Vorlage der Report-Stubs beim Archivieren
 │   │       ├── archive-stub-umzug.template.md   Vorlage der Umzugs-Stubs bei bewegten Slices
 │   │       ├── open/                  Slices, noch nicht eingeplant
 │   │       │   └── .gitkeep
@@ -605,7 +605,7 @@ mein-projekt/
 │   ├── rules/                         Kontext-Pointer, je Quelle aufgelöst
 │   │   ├── AGENTS.md -> ../../AGENTS.md
 │   │   ├── harness-README.md -> ../../harness/README.md
-│   │   └── regelwerk-README.md -> ../../.harness/baseline/v7.1.0/regelwerk/README.md
+│   │   └── regelwerk-README.md -> ../../.harness/baseline/v7.2.0/regelwerk/README.md
 │   ├── commands/                      Arbeitsabläufe für Agenten
 │   │   ├── plan-welle.md
 │   │   ├── implement-slice.md

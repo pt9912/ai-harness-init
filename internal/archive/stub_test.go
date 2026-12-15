@@ -11,7 +11,7 @@ import (
 )
 
 // pruefTag ist der <tag> des synthetischen Baseline-Baums der Tests.
-const pruefTag = "v9.99.0"
+const pruefTag = "v7.1.0"
 
 // vorlagenMarker steht NUR in den Prueftext-Vorlagen und in keiner echten. Ein
 // Stub, der ihn traegt, kann seine Form nicht aus dem Code haben.
@@ -655,6 +655,7 @@ func TestVorschauSperrtOhneFehlendeStubVorlageNamentlich(t *testing.T) {
 	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
 		t.Fatal(err)
 	}
+	schreibe(t, filepath.Join(root, "README.md"), "[Review](docs/reviews/slice-100-a-eine-runde.md)\n")
 	b := vorschauVon(t, root, "wave-10", "")
 	var s *archive.Sperre
 	for i := range b.Sperren {

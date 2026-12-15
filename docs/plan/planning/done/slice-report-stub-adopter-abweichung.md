@@ -5,7 +5,7 @@
 **Bezug:** [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md),
 [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md),
 [ADR-0112](../../adr/0112-umzugs-stub-traegt-die-referenzen-die-der-nachzug-nicht-erreicht.md) *(Umzugs-Stub, Grenze — nicht Gegenstand)*,
-[MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
+[MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
 [LH-FA-01](../../../../spec/lastenheft.md#lh-fa-01--repo-bootstrappen),
 [LH-FA-02](../../../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3).
 
@@ -22,7 +22,7 @@ gegen [ADR-0033](../../adr/0033-wellen-archivierung-als-unterkommando.md) Festle
 Baseline Modul 6 Schritt 4: „Review-Reports bekommen keinen Stub"
 (`.harness/baseline/v7.0.0/regelwerk/modul-06-roadmap.md` Zeile 306);
 [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) dieses Repos
-entscheidet gleichwohl einen Report-Stub ([MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+entscheidet gleichwohl einen Report-Stub ([MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
 trägt die Abweichung — **in diesem Repo**).
 Am Adopter: die Vorlage `archive-stub-report.template.md` wird als Singleton emittiert
 (`internal/emit/templates.go`, `reportStubVorlageTarget`), trägt in der Ziel-Fassung den Verweis
@@ -46,7 +46,7 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- **Bestand bleibt bewusst stehen** — [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+- **Bestand bleibt bewusst stehen** — [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
   als Abweichung von der Baseline bleibt bestehen; der Slice macht sie am Adopter sichtbar und
   tragbar, er baut sie nicht zurück. Begründung:
   [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) trägt sie als
@@ -54,7 +54,7 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
 - **Es wäre ein anderer Vorgang** — die Baseline (Kurs) um die Report-Stub-Form zu ergänzen
   (= Issue-Alternative „Upstream-Änderung"). Vermerkt aus dem Issue, aber außerhalb dieses
   Repos: ein Upstream-Lauf am Kurs trägt sie, nicht dieser Slice; eine Annahme würde
-  [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+  [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
   zur Konformität machen (Abweichung entfiele), nicht diese Plan-Änderung.
 - **Schicht-Abgrenzung** — der Zeilenlängen-/Umbruch-Defekt der generierten Stubs bleibt
   außen: er ist eine andere Defekt-Klasse desselben Vorgangs und hat einen eigenen Slice
@@ -82,7 +82,7 @@ meldet eine fehlende Stub-Vorlage als Sperre, bevor der Lauf etwas anfasst.
       behauptet die neue Form über die Quelle, während das Ziel die alte trägt.
 - [x] **LP 3 — Die Abweichung ist am Adopter dokumentiert tragbar:** der Bootstrap liefert den
       Adaptions-Eintrag (MR-Form, Adopter-Fassung des
-      [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
+      [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
       in die emittierte `harness/conventions/` mit, und der Träger fährt die Wahl —
       kein Report-Stub (Baseline-Konformität) oder Report-Stub ([ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)-Fassung) — mit einem
       dokumentierten Default; die Wahl ist als Träger-Entscheidung dem Architect zur
@@ -162,7 +162,7 @@ Befund landet im Register).
   Idempotenz-Klasse der Emittenten-Sätze); die drei Bedingungen erweisen die Emit-Tests am
   Lieferstand (Verifikation, LP 3).
 - Die Bestands-Kennung [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) bleibt in der *Repo-eigenen* Vorlagen-Quelle des Dogfoods
-  tragbar (`docs/plan/planning/archive-stub-report.template.md` dieses Repos bleibt unter [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
+  tragbar ([Report-Stub-Vorlage im Stand v0.12.0](https://github.com/pt9912/ai-harness-init/blob/v0.12.0/docs/plan/planning/archive-stub-report.template.md) dieses Repos bleibt unter [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md))
   — nur die *emittierte* Fassung wechselt; ein Verständnis-Fehler in der
   Kennungs-Test-Logik würde den Bestand fälschlich melden — **Ausgang:** entfallen — der
   Kennungs-Wächter trennt Emit- und repo-eigene Fassung über die Zielpfade; der Rot-Beleg am
@@ -181,7 +181,7 @@ Befund landet im Register).
   binden über Bestands-Happy-Tests (Entzugs-Beleg r1: Bedingungs-Entzug färbt 11
   Bestands-Tests), die Grenze trägt der 896-Kopf; der Rest-Stand kuratiert vs. je-Wächter
   benennt der Lerneintrag §7, kein Stillstand.
-- **F-4 (r1)** — keine [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Zeile im emittierten Adapter-Index — **Ausgang:** Grenze
+- **F-4 (r1)** — keine [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Zeile im emittierten Adapter-Index — **Ausgang:** Grenze
   benannt und tragbar (r1): der Eintrag ist im Ziel über die mitgelieferte Datei
   auffindbar; der Nachzug einer Index-Zeile gehört an den ersten Adopter-Zusatz-Eintrag,
   nicht an diesen Slice.
@@ -240,7 +240,7 @@ nicht Archivierung, nicht Emit). **Keine Treffer** — notiert.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF — der Emit-Layer und der
 Archivierungs-Träger sind Doc-führende, phasenreife Sektionen (Phase 4–5): Konventionen-Dichte
-hoch ([MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+hoch ([MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
 am Gegenstand, [ADR-0061](../../adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
 am Verhalten), Evidenz-Risiko niedrig — der Code-Bestand ist die Quelle, die Doku-Differenz ist
 dieses Slice selbst.

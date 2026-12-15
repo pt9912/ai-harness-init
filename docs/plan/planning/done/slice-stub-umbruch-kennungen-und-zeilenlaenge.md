@@ -203,7 +203,7 @@ Fortsetzungs-Form — Feld `liegt in` am Träger) oder die benannte Spec-Lücke.
 
 **Vorgelagert — Sub-Area-Wahl prüfen:** die berührte Sub-Area — *Archivierungs-Träger*
 (`internal/archive`) — erfüllt die Schwelle ≥ 2 (eigene Datei-Basis, eigene Konventionen-
-Schnitt in [MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Gruppe,
+Schnitt in [MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)-Gruppe,
 Form-Kanten als Wächter am Bestand).
 
 **Vorgelagert — offene Beobachtungen sichten:** Register `../observations/` durchgegangen —
@@ -212,7 +212,7 @@ Archivierung). **Keine Treffer** — notiert.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF — der Träger ist Doc-führend und
 phasenreif (Phase 4–5): Konventionen-Dichte hoch (Trägerkopf trägt die GRENZE am Ort,
-[MR-072](../../../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
+[MR-072](../../../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md)
 am Gegenstand), Evidenz-Risiko niedrig — der Code-Bestand ist die Quelle, das Defekt-Bild ist
 dieses Slice selbst.
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"errors"
 	"os"
@@ -171,7 +172,7 @@ func TestArchiveWelleEchtSperrtAmUnsauberenArbeitsbaum(t *testing.T) {
 func TestArchiveWelleEchtArchiviertMitReportVerweisAusFremdemRang(t *testing.T) {
 	root := echtesRepo(t, map[string]string{
 		"spec/lastenheft.md": "# Lastenheft\n\nBeleg: [Runde 1](../" + echterReport + ")\n",
-		"docs/notizen.md": "Siehe [den Slice](done/slice-100-a.md).\n",
+		"docs/notizen.md":    "Siehe [den Slice](done/slice-100-a.md).\n",
 	})
 	aus, fehler, code := traegerLauf(t, root, "archive-welle", "wave-10")
 	if code != 0 {
@@ -200,6 +201,66 @@ func TestArchiveWelleEchtArchiviertMitReportVerweisAusFremdemRang(t *testing.T) 
 	}
 	if !strings.Contains(string(notizen), "done/wave-10/slice-100-a.md") {
 		t.Errorf("der Praefix-Verweis auf die bewegte Datei wurde nicht nachgezogen:\n%s", notizen)
+	}
+}
+
+func TestArchiveWelleEchtBehaeltNurReportsMitBleibendemLink(t *testing.T) {
+	const ohneLink = "docs/reviews/2026-01-02-slice-100-review.md"
+	const nurArchivLink = "docs/reviews/2026-01-03-slice-100-review.md"
+	root := echtesRepo(t, map[string]string{
+		"docs/reviews/2026-01-04-slice-200-review.md": "# Bleibender Report\n\n[Erste Runde][runde]\n\n[runde]: " + filepath.Base(echterReport) + "\n",
+		"docs/notizen.md": "Nur Dateiname: " + ohneLink + "\n\n`[Beispiel](../" + ohneLink + ")`\n",
+		ohneLink:          "# Zweite Runde\n\n[Untereinander](" + filepath.Base(nurArchivLink) + ")\n",
+		nurArchivLink:     "# Dritte Runde\n",
+		".harness/baseline/v7.1.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n\n> **ARCHIVIERT** — Volltext:\n> `unzip -p done/<wave-id>/archive.zip docs/reviews/<datei>.md`\n\n**Slice:** <slice-Kennung>\n**Archiviert mit:** <wave-id> · **Geschlossen:** <JJJJ-MM-TT>\n",
+	})
+	aus, fehler, code := traegerLauf(t, root, "archive-welle", "wave-10")
+	if code != 0 {
+		t.Fatalf("Exit %d:\n%s\n%s", code, aus, fehler)
+	}
+	stub, err := os.ReadFile(filepath.Join(root, echterReport))
+	if err != nil || !strings.Contains(string(stub), "> **ARCHIVIERT**") {
+		t.Fatalf("der verlinkte Report braucht einen Stub: %s (%v)", stub, err)
+	}
+	for _, report := range []string{ohneLink, nurArchivLink} {
+		if _, err := os.Stat(filepath.Join(root, report)); !os.IsNotExist(err) {
+			t.Errorf("%s: Report ohne bleibenden Link liegt noch im Arbeitsbaum (%v)", report, err)
+		}
+	}
+	inhalt, err := os.ReadFile(filepath.Join(root, "docs/plan/planning/done/wave-10/archive.zip"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	archiv, err := zip.NewReader(bytes.NewReader(inhalt), int64(len(inhalt)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	eintraege := make(map[string]bool)
+	for _, datei := range archiv.File {
+		eintraege[datei.Name] = true
+	}
+	for _, report := range []string{echterReport, ohneLink, nurArchivLink} {
+		if !eintraege[report] {
+			t.Errorf("%s fehlt im Archiv", report)
+		}
+	}
+}
+
+func TestArchiveWelleEchtSchuetztIgnoriertenReportVorDemMove(t *testing.T) {
+	root := echtesRepo(t, map[string]string{
+		".gitignore": "/" + echterReport + "\n",
+		".harness/baseline/v7.1.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n",
+	})
+	vorher := commitZahl(t, root)
+	aus, fehler, code := traegerLauf(t, root, "archive-welle", "wave-10")
+	if code == 0 || !strings.Contains(fehler, "Git-Index") || !strings.Contains(fehler, echterReport) {
+		t.Errorf("erwartet Abbruch am unversionierten Report, Exit %d:\n%s\n%s", code, aus, fehler)
+	}
+	if nachher := commitZahl(t, root); nachher != vorher {
+		t.Errorf("Commits %d -> %d trotz unversioniertem Report", vorher, nachher)
+	}
+	if inhalt, err := os.ReadFile(filepath.Join(root, echterReport)); err != nil || string(inhalt) != "# Review slice-100 — Runde 1\n" {
+		t.Errorf("ignorierter Volltext verändert: %q, %v", inhalt, err)
 	}
 }
 

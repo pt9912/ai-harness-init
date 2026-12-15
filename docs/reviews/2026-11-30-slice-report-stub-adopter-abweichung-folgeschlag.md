@@ -11,7 +11,7 @@ Keys `989fa7cc`) · **Erster Report:**
 [MR-091](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md)
 Setzung 1, [ADR-0041](../plan/adr/0041-wellenloser-altbestand-geht-in-ein-sammel-archiv.md)
 Festlegung 2, [ADR-0033](../plan/adr/0033-wellen-archivierung-als-unterkommando.md)
-Festlegung 3, [MR-072](../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
+Festlegung 3, [MR-072](../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
 [`AGENTS.md`](../../AGENTS.md) §3.6/§3.7 ·
 **Gutachten:** geprüft gegen Plan/ADR/Hard Rules und den ersten Report, nicht gegen DoD.
 

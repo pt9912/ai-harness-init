@@ -1950,6 +1950,11 @@ SMOKEEOF
 
 Nur fuer den E2E der Wellen-Archivierung angelegt.
 SMOKEEOF
+	cat >"$reviews/slice-999-review-ohne-verweis.md" <<'SMOKEEOF'
+# Review slice-999 ohne bleibenden Verweis
+
+Dieser Volltext liegt nach der Archivierung im ZIP.
+SMOKEEOF
 	cat >"$reviews/bleibt.md" <<'SMOKEEOF'
 # Review, der bleibt
 
@@ -2011,7 +2016,7 @@ SMOKEEOF
 	local zip_grund=""
 	if ! zip_grund="$(archiv_gueltig "$plan_done/$welle/archive.zip" \
 		"docs/plan/planning/done/$welle/$welle.md" "docs/plan/planning/done/$welle/slice-999-archiv-smoke.md" \
-		"docs/reviews/slice-999-review.md")"; then
+		"docs/reviews/slice-999-review.md" "docs/reviews/slice-999-review-ohne-verweis.md")"; then
 		echo "full-smoke: FEHLER — $kennung: die Archivierung meldet Vollzug, aber $welle/archive.zip ist nicht gelesen und vollstaendig: $zip_grund — der Traeger ist nicht gelaufen oder hat ein defektes Archiv abgelegt." >&2
 		exit 1
 	fi
@@ -2025,7 +2030,11 @@ SMOKEEOF
 	report_stub="$(cat "$reviews/slice-999-review.md" 2>/dev/null)" || report_stub=""
 	if [ -z "$report_stub" ] || ! grep -qF -- '> **ARCHIVIERT**' <<<"$report_stub" \
 		|| ! grep -qF -- 'unzip -p docs/plan/planning/done/'"$welle"'/archive.zip docs/reviews/slice-999-review.md' <<<"$report_stub"; then
-		echo "full-smoke: FEHLER — $kennung: der Review-Report des archivierten Slice liegt nicht als Stub am unveränderten Pfad $reviews/slice-999-review.md — ADR-0061 Festlegung 1 verlangt ihn dort, den vollen Inhalt im Archiv." >&2
+		echo "full-smoke: FEHLER — $kennung: der verlinkte Report braucht einen Stub am bisherigen Pfad $reviews/slice-999-review.md." >&2
+		exit 1
+	fi
+	if [ -e "$reviews/slice-999-review-ohne-verweis.md" ]; then
+		echo "full-smoke: FEHLER — $kennung: ein Report ohne bleibenden Verweis liegt noch im Arbeitsbaum." >&2
 		exit 1
 	fi
 	if ! grep -qF -- 'slice-999-review.md' "$reviews/bleibt.md"; then
@@ -2168,7 +2177,7 @@ SMOKEEOF
 }
 
 archivierung_im_ziel "$tmprepo" "golang"
-e2e_abdeckung "LH-FA-01 LH-QA-01 LH-QA-02" "Das Ziel archiviert real: Sperren, Vollzug, Fehlt-Fall des Traegers, der Schluessel altbestand, die Grenze aus der Commit-Abstammung und der Review-Report als Stub am unveranderten Pfad ([ADR-0061](../../docs/plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md) Festlegung 1, Verweis aus bleibt.md loest unverändert auf) — altbestand nimmt nur den Slice vor der Closure von welle-1, der nachgeholte Lauf welle-1 laesst den spaeteren flach liegen, ein realer git clone --depth 1 sperrt mit [flacher-klon] (synthetischer Altbestand, lineare Historie ohne Merge, Traeger aus dem Arbeitsbaum, nicht der gepinnte Release-Traeger); die Reproduzierbarkeit ist nur teilweise gemessen (QA-02: nur dass ein flacher Klon sperrt statt abweichend zu archivieren, nicht der Pin, nicht dieselbe Ausgabe ueber zwei Laeufe)" "WAVE=altbestand"
+e2e_abdeckung "LH-FA-01 LH-QA-01 LH-QA-02" "Das Ziel archiviert real: Sperren, Vollzug, Fehlt-Fall des Traegers, der Schluessel altbestand, die Grenze aus der Commit-Abstammung und die bedingte Report-Stub-Auswahl ([ADR-0126](../../docs/plan/adr/0126-report-stubs-nach-kursregel.md), verlinkter Report am bisherigen Pfad, unverlinkter Report allein im ZIP) — altbestand nimmt nur den Slice vor der Closure von welle-1, der nachgeholte Lauf welle-1 laesst den spaeteren flach liegen, ein realer git clone --depth 1 sperrt mit [flacher-klon] (synthetischer Altbestand, lineare Historie ohne Merge, Traeger aus dem Arbeitsbaum, nicht der gepinnte Release-Traeger); die Reproduzierbarkeit ist nur teilweise gemessen (QA-02: nur dass ein flacher Klon sperrt statt abweichend zu archivieren, nicht der Pin, nicht dieselbe Ausgabe ueber zwei Laeufe)" "WAVE=altbestand"
 
 # klon_traeger_fetch <klon> [<var=wert>...] — make traeger-fetch im Klon unter
 # ADOPTER-BEDINGUNG: der Pin des Laufs ist der des emittierten harness/mk/traeger.mk.

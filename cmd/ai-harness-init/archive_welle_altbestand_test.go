@@ -60,7 +60,7 @@ const doneRel = "docs/plan/planning/done/"
 func altbestandBaum(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	vorlagen := ".harness/baseline/v9.99.0/templates/docs/plan/planning/"
+	vorlagen := ".harness/baseline/v7.1.0/templates/docs/plan/planning/"
 	schreibeDatei(t, root, vorlagen+"archive-stub-slice.template.md", altbestandStub)
 	schreibeDatei(t, root, vorlagen+"archive-stub-wave.template.md", altbestandStub)
 	schreibeDatei(t, root, "docs/plan/planning/archive-stub-report.template.md", altbestandReportStub)

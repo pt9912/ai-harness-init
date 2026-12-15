@@ -8,7 +8,7 @@ Nachzug `3ab7a352`, reiner Move `ae474451` je [`AGENTS.md`](../../AGENTS.md) §3
 **Bezüge:** [ADR-0061](../plan/adr/0061-review-report-bekommt-beim-archivieren-einen-stub.md)
 Festlegungen 1/2 (+1), [ADR-0033](../plan/adr/0033-wellen-archivierung-als-unterkommando.md)
 Festlegung 3, [ADR-0037](../plan/adr/0037-bootstrap-stellt-den-tag-0-zustand-her.md) Festlegung 1,
-[MR-072](../../harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
+[MR-072](../../harness/conventions/done/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md),
 [MR-091](../../harness/conventions/MR-091-mutations-faelle-eines-slice-ab-neun-ueber-einen-ci-branch.md),
 [`LH-FA-02`](../../spec/lastenheft.md#lh-fa-02--zweiklassige-template-ablage-f3) ·
 **Gutachten:** geprüft gegen Plan/ADR/Hard Rules, nicht gegen DoD.

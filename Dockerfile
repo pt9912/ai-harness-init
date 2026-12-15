@@ -23,9 +23,7 @@ RUN mkdir -p "$GOMODCACHE" && go mod download
 # ---- test ------------------------------------------------------------------
 # ---- warm ------------------------------------------------------------------
 # Vorwaerm-Stufe (slice-057): uebersetzt die Standardbibliothek EINMAL in den
-# Kompilat-Cache DIESER SCHICHT. Das Modul hat keine externen Abhaengigkeiten, die
-# Standardbibliothek ist also der gesamte teilbare Anteil; die eigenen Pakete aendern
-# sich pro Lauf und bleiben ausserhalb.
+# Kompilat-Cache dieser Schicht. Die Pakete des Projekts werden darüber kompiliert.
 #
 # Warum eine Schicht und kein --mount=type=cache: der Mount ist in dieser Umgebung
 # zwar aktiv (eigenes Dateisystem im Build), aber sein Inhalt erreicht den naechsten

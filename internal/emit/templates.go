@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// isRecurring markiert die elf wiederkehrenden Templates (LH-FA-02, ab 0.8.0):
+// isRecurring markiert die wiederkehrenden Templates (LH-FA-02, ab 0.8.0):
 // sie werden NICHT (mehr) emittiert. Sie liegen aus dem Fetch bereits vendored unter
 // .harness/baseline/<tag>/templates/ und werden von dort je Artefakt kopiert (wie im
 // Dogfood, ADR-0005) — eine co-located .md-Kopie waere Redundanz und widerspraeche
@@ -37,7 +37,7 @@ import (
 //	  NNNN-title.template.md) und gate.template.md ("Kopiere nach
 //	  harness/sensors/<target>.md": eine je Gate mit mehr als einem Satz
 //	  Vertrag).
-//	VERBLEIB-SATZ ("… liegen bleibt (<verzeichnis>/)") — so nennen ihn die zwei
+//	VERBLEIB-SATZ ("… liegen bleibt (<verzeichnis>/)") — so nennen ihn die
 //	  Archiv-Stubs. Sie werden nicht an einen Ort kopiert, sondern bleiben an der
 //	  Stelle des archivierten Volltexts liegen: unter
 //	  docs/plan/planning/done/<wave-id>/, je archiviertem Slice bzw. je
@@ -88,7 +88,7 @@ func isRecurring(base string) bool {
 		"archive-stub-slice.template.md", "archive-stub-wave.template.md",
 		"observation.template.md", "gate.template.md":
 		return true
-	case "incident-runbook.template.md", "release-checklist.template.md":
+	case "incident-runbook.template.md", "release-checklist.template.md", "archive-stub-report.template.md":
 		return true
 	case "wave-results.template.md", "MR-NNN-title.template.md":
 		return true
@@ -180,10 +180,11 @@ func isBrownfieldOnly(rel string) bool {
 //
 // Geprueft wird die IDENTITAET des Satzes, nicht seine FORM — nach zwei
 // gescheiterten Struktur-Versuchen (Review-Befunde slice-026 F-3 und N-1):
-//   1. "ein in-scope-Template an der Wurzel" liess jede templatehaltige
-//      Unterebene durch.
-//   2. "an der Wurzel UND tiefer" ebenfalls: beide Eigenschaften sind fuer eine
-//      Vorfahren- wie fuer eine Nachfahren-Wurzelung konstruierbar.
+//  1. "ein in-scope-Template an der Wurzel" liess jede templatehaltige
+//     Unterebene durch.
+//  2. "an der Wurzel UND tiefer" ebenfalls: beide Eigenschaften sind fuer eine
+//     Vorfahren- wie fuer eine Nachfahren-Wurzelung konstruierbar.
+//
 // Der Grund ist grundsaetzlich: "welches Verzeichnis IST die templates-Wurzel"
 // ist keine Frage nach der Gestalt, sondern danach, WELCHER Satz hier liegt.
 // Formmerkmale koennen sie nicht beantworten.
@@ -449,33 +450,11 @@ func planTemplates(src fs.FS, name string) (map[string][]byte, error) {
 	// vorhanden. Kopiert statt aliasiert: der Plan-Wert ist eigenstaendig und
 	// teilt sich das Backing-Array nicht mit dem eingebetteten Paket-Global.
 	out[observationsReadmeTarget] = bytes.Clone(observationsReadme)
-	// Der Report-Stub als AUSFUELL-VORLAGE (Platzhalter bleiben): der Lauf im
-	// Ziel liest sie ueber AusVorlage/Kuerze, das die Hinweis-Bloecke zum
-	// Kopieren selbst entfernt — dieselbe Rollen-Verteilung wie bei den zwei
-	// vendored Stub-Vorlagen. skip-if-present gilt sie: ein Ziel, das seine
-	// Report-Stub-Form angepasst hat, ueberlebt unberuehrt.
-	out[reportStubVorlageTarget] = bytes.Clone(reportStubVorlage)
-	// Die Umzugs-Stub-Vorlage wie oben: Ausfüll-Vorlage mit Platzhaltern, tool-autoriert
+	// Die Umzugs-Stub-Vorlage ist eine Ausfüll-Vorlage mit Platzhaltern, tool-autoriert
 	// (ADR-0112 Festlegung 2 — der Kurs-Satz führt die Klasse nicht), skip-if-present
 	// durch die Idempotenz-Klasse des Laufs, Inhalt byte-gleich zur repo-eigenen
 	// Vorlage — die Kopplung haelt test/archiv-stub-vorlagen.bats.
 	out[umzugStubVorlageTarget] = bytes.Clone(umzugStubVorlage)
-	// Der Adaptions-Eintrag des Report-Stubs in der Adopter-Fassung (MR-Form): die
-	// emittierte Report-Stub-Vorlage trägt den Verweis auf ihn, und er reist mit
-	// dem Bootstrap ins Ziel — im Ziel löst `MR-072` auf, wo die Report-Stub-
-	// Vorlage ihn zitiert. Die drei kumulativen Bedingungen aus ADR-0037
-	// Festlegung 1 trägt er je einzeln: (a) das mitemittierte Regelwerk und die
-	// gestempelte `harness/conventions.md` führen `harness/conventions/` unbedingt
-	// im Indikativ — der Eintrag füllt den geführten Ort, er öffnet keinen neuen;
-	// (b) ohne den Bootstrap entsteht das Verzeichnis unverändert über den
-	// .gitkeep-Block weiter unten, der davon nicht berührt wird; (c) der Eintrag
-	// trägt keinen Platzhalter-Link und keinen Inline-Code-Pfad, der im frischen
-	// Ziel ins Leere zeigt — die Baseline-Stelle steht in Zitier-Fassung, und die
-	// Pfad-Nennung der Report-Stub-Vorlage trifft den Zielpfad, den dieser Lauf
-	// nebenbei legt. skip-if-present gilt durch die Idempotenz-Klasse des Satzes:
-	// ein Ziel, das den Eintrag an sein Repo angepasst hat, überlebt einen
-	// Re-Lauf unberührt.
-	out[mr072AdaptionTarget] = bytes.Clone(mr072Adaption)
 	return out, nil
 }
 
@@ -565,27 +544,8 @@ func structureGitkeeps() []string {
 //go:embed templates/observations/README.md
 var observationsReadme []byte
 
-// reportStubVorlage traegt die Report-Stub-Form tool-autoriert (dieselbe
-// Disposition wie observationsReadme: der Kurs-Satz fuehrt die Klasse nicht,
-// es gibt kein vendored Original — ADR-0061 Festlegung 2). Der Zielpfad ist
-// derselbe, an dem der Träger (archive-welle, internal/archive) sie liest.
-// DIE ZWEI FASSENGEN STEHEN BEWUSST NICHT AUF EINER KENUNG: die emittierte
-// Fassung traegt den Verweis auf den Adaptions-Eintrag (MR-072), der mit dem
-// Bootstrap reist; die repo-eigene Vorlage des Dogfoods bleibt bei der
-// Bestands-Kennung. Die Kopplung der Form (H1, Archiv-Zeiger, Feld-Block) und
-// die Fassungs-Trennung haelt test/archiv-stub-vorlagen.bats.
-//
-//go:embed templates/planning/archive-stub-report.template.md
-var reportStubVorlage []byte
-
-// reportStubVorlageTarget ist der Ziel-Relpfad der Report-Stub-Vorlage im
-// gebootstrappten Ziel. Sie liegt unter docs/plan/planning/ — der Ort, den
-// reportVorlagePfad liest — und nicht unter dem vendored Satz, weil die Klasse
-// dort nicht gefuehrt wird.
-const reportStubVorlageTarget = "docs/plan/planning/archive-stub-report.template.md"
-
 // umzugStubVorlage traegt die Umzugs-Stub-Form tool-autoriert (ADR-0112
-// Festlegung 2 — dieselbe Disposition wie reportStubVorlage). Der Zielpfad ist
+// Festlegung 2). Der Zielpfad ist
 // derselbe Ort, an dem der Träger (archive-welle, internal/archive) sie liest;
 // der Inhalt ist byte-gleich zur repo-eigenen Vorlage dieses Repos — die
 // Kopplung haelt test/archiv-stub-vorlagen.bats.
@@ -596,24 +556,6 @@ var umzugStubVorlage []byte
 // umzugStubVorlageTarget ist der Ziel-Relpfad der Umzugs-Stub-Vorlage im
 // gebootstrappten Ziel — planningVorlagePfad liest dort.
 const umzugStubVorlageTarget = "docs/plan/planning/archive-stub-umzug.template.md"
-
-// mr072Adaption traegt die Adopter-Fassung des Adaptions-Eintrags zum Report-
-// Stub (MR-072) als Datei unter harness/conventions/ — dieselbe Disposition wie
-// reportStubVorlage: tool-autoriert, der vendored Satz fuehrt keinen Eintrag von
-// sich aus. Der Stand im Ziel ist ein eigener: er gilt dort, wo die Report-Stub-
-// Vorlage ihn zitiert; er ist keine Kopie des Dogfood-Eintrags, dessen
-// Kennungsverweise dort nur hier aufloesen. Der Quell-Relpfad trägt die
-// .template.md-Form der mitgetragenen Kopien (dieselbe Klasse wie die zwei
-// Stub-Vorlagen: die Quelle dieses Laufs, nicht ein Artefakt dieses Repos),
-// der Zielpfad trägt den finalen Eintrags-Namen.
-//
-//go:embed templates/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.template.md
-var mr072Adaption []byte
-
-// mr072AdaptionTarget ist der Ziel-Relpfad des Adaptions-Eintrags — der Ort,
-// dessen Inline-Code-Nennung in der emittierten Report-Stub-Vorlage codepaths
-// im Ziel prueft: die Datei legt dieser Lauf nebenbei an.
-const mr072AdaptionTarget = "harness/conventions/MR-072-review-report-bekommt-beim-archivieren-einen-stub.md"
 
 // observationsReadmeTarget ist der Ziel-Relpfad des Registers (ADR-0037 Festlegung 2,
 // ADR-0034 Festlegung 1).
@@ -837,10 +779,10 @@ const (
 // jemand beheben kann.
 func initFragments() (map[string]string, error) {
 	out := map[string]string{
-		MakefilePath:       aggregatorMakefile,
-		BaselineMkPath:     baselineMk,
-		DocGateMkPath:      docGateMk,
-		EnvironmentMkPath:  environmentMk,
+		MakefilePath:      aggregatorMakefile,
+		BaselineMkPath:    baselineMk,
+		DocGateMkPath:     docGateMk,
+		EnvironmentMkPath: environmentMk,
 	}
 	for _, f := range enforceFiles() {
 		if !strings.HasSuffix(f.dst, ".mk") {
@@ -1198,7 +1140,7 @@ func unmaskQuotedCommentSyntax(s string, placeholders map[string]string) string 
 //     unmaskiert und die Regel kann bis zum naechsten echten Gegenstueck
 //     ausserhalb des Zitats Inhalt loeschen;
 //   - ein Backtick-LAUF der Laenge zwei oder mehr um ein Zitat der
-//     Kommentar-Syntax (z. B. "``<!--``", "Backtick-Lauf") faellt aus der
+//     Kommentar-Syntax (z. B. "“<!--“", "Backtick-Lauf") faellt aus der
 //     Paarungslogik von backtickSpanPattern (sie paart einzelne Backticks von
 //     links) und wird nicht als eine zusammenhaengende Spanne erkannt;
 //   - zwei einzelne, freistehende Backticks um eine echte Kommentar-Hilfe

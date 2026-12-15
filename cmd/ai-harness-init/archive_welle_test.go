@@ -134,6 +134,7 @@ func TestArchiveWelleSperrtAmFehlendenReportStubVorlagePfad(t *testing.T) {
 	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
 		t.Fatal(err)
 	}
+	schreibeDatei(t, root, "README.md", "[Review](docs/reviews/slice-100-a-eine-runde.md)\n")
 	g := &gitStumm{}
 	var out, errb bytes.Buffer
 	code := archiveWelleLauf(root, einCommit(t, root), "wave-10", "", false, "", indexAttrappe(t, root), g, &out, &errb)
@@ -159,7 +160,7 @@ func sperrenfreierBaum(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	done := filepath.Join(root, "docs", "plan", "planning", "done")
-	vorlagen := filepath.Join(root, ".harness", "baseline", "v9.99.0",
+	vorlagen := filepath.Join(root, ".harness", "baseline", "v7.1.0",
 		"templates", "docs", "plan", "planning")
 	stub := "# <Titel>\n\n> **ARCHIVIERT** — Volltext:\n" +
 		"> `unzip -p done/<wave-id>/archive.zip <pfad-im-archiv>`\n\n" +
@@ -168,12 +169,12 @@ func sperrenfreierBaum(t *testing.T) string {
 		"> `unzip -p done/<wave-id>/archive.zip <pfad-im-archiv>`\n\n" +
 		"**Archiviert mit:** <wave-id | altbestand>\n"
 	for pfad, inhalt := range map[string]string{
-		filepath.Join(vorlagen, "archive-stub-slice.template.md"): stub,
-		filepath.Join(vorlagen, "archive-stub-wave.template.md"):  stub,
+		filepath.Join(vorlagen, "archive-stub-slice.template.md"):                          stub,
+		filepath.Join(vorlagen, "archive-stub-wave.template.md"):                           stub,
 		filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md"): report,
-		filepath.Join(done, "wave-10-eine-welle.md"):            "# Welle wave-10: Der Plan\n\n## 1. Ziel\n",
-		filepath.Join(done, "wave-10-results.md"):               "# wave-10 — Ergebnisse\n\n**Abschluss:** 2026-06-06\n",
-		filepath.Join(done, "slice-100-a.md"):                    "# Slice slice-100: Der Gegenstand\n\n**Welle:** wave-10\n",
+		filepath.Join(done, "wave-10-eine-welle.md"):                                       "# Welle wave-10: Der Plan\n\n## 1. Ziel\n",
+		filepath.Join(done, "wave-10-results.md"):                                          "# wave-10 — Ergebnisse\n\n**Abschluss:** 2026-06-06\n",
+		filepath.Join(done, "slice-100-a.md"):                                              "# Slice slice-100: Der Gegenstand\n\n**Welle:** wave-10\n",
 	} {
 		if err := os.MkdirAll(filepath.Dir(pfad), 0o755); err != nil {
 			t.Fatal(err)
