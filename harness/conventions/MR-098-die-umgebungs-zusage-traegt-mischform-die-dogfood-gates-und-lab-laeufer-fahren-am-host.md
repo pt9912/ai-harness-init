@@ -18,7 +18,7 @@
   ([`MR-053`](../conventions.md#mr-053--ein-eintrag-datiert-seine-werkzeug-aussage-statt-den-lebenden-pin-zu-führen)),
   **nicht** die Rezept-Texte des Makefiles.
 - **Ersetzt-Baseline-Regel:** keine — das Baseline-Regelwerk
-  [`modul-14-docker-harness.md`](../../.harness/baseline/v7.0.0/regelwerk/modul-14-docker-harness.md)
+  [`modul-14-docker-harness.md`](../../.harness/baseline/v7.1.0/regelwerk/modul-14-docker-harness.md)
   stellt die Träger-Wahl ausdrücklich frei („Die Wahl trifft das Repo … Die Wahl
   ist eine Adaption der Baseline und steht als `MR-<NNN>`"); die Setzungen sind
   Adaption, keine Ersetzung.
@@ -38,7 +38,7 @@
      Image mit; die im Image adressierten Werkzeuge (der docker-getriebene
      Tool-Bau) bleiben über den Digest **adressiert, nicht verglichen** — die
      Lücke der Zeile „nur Host" aus
-     [`modul-14-docker-harness.md`](../../.harness/baseline/v7.0.0/regelwerk/modul-14-docker-harness.md) §Inventar, Stufen, Kontext, hier ausdrücklich benannt.
+     [`modul-14-docker-harness.md`](../../.harness/baseline/v7.1.0/regelwerk/modul-14-docker-harness.md) §Inventar, Stufen, Kontext, hier ausdrücklich benannt.
   3. **Grenze: die GNU-Werkzeuge-Annahme am Host ist Linux.** Für macOS bleibt
      die bestehende Nicht-Tragung der Host-Läufer — [`AGENTS.md`](../../AGENTS.md)
      §3.9 nennt den Umfang — mit ihrem Auflösungs-Trigger; wo Varianten
