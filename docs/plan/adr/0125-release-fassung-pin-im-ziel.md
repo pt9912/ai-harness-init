@@ -1,6 +1,6 @@
 # ADR-0125: Die Release-Fassung bestimmt den Träger-Pin im Ziel
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-15
 
@@ -59,3 +59,4 @@ Ein unabhängiger Reviewer bestätigt die Kopplung der Release-Fassung und den Z
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-15 | Proposed | Träger-Pin nach der Publikation von v0.12.0 |
+| 2026-12-15 | Accepted | [Review-Bericht](../../reviews/2026-12-15-release-fassung-pin-adr-0125-review.md) |
