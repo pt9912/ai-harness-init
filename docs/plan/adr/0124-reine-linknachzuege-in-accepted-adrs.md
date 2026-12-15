@@ -1,6 +1,6 @@
 # ADR-0124: Reine Linknachzüge in Accepted-ADRs sind zulässig
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-15
 
@@ -62,3 +62,4 @@ Neu prüfen, sobald der erste Fall auftritt, in dem dieselbe Zielstelle nach ein
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-15 | Proposed | Auftraggeber-Entscheidung zur Ablösung der Sonderregel beim Wechsel auf v7.1.0 |
+| 2026-12-15 | Accepted | Auftraggeber-Entscheidung. Der Acceptance-Trigger ist durch den [unabhängigen Review-Bericht](../../reviews/2026-12-15-rebaseline-v7-1-0-adr-0124-review.md) erfüllt. |

@@ -86,8 +86,11 @@ unter die Similarity-Schwelle.
 
 ### 3.4 ADRs sind nach Accepted immutable
 
-Korrekturen entstehen als neue ADR mit Supersedes, nicht durch
-Überschreiben.
+Inhaltliche Korrekturen entstehen als neue ADR mit `Supersedes`.
+Bei einer bytegleichen Git-Umbenennung darf das Ziel eines vorhandenen
+Markdown-Links nachgezogen werden. Linktext, Anker und Entscheidung bleiben
+dabei gleich. Das Verfahren und seine Grenzen stehen in
+[ADR-0124](docs/plan/adr/0124-reine-linknachzuege-in-accepted-adrs.md).
 
 ### 3.5 Gates nicht ohne ADR lockern
 
