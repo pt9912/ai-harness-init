@@ -1,0 +1,29 @@
+name: v0.12.0 macOS ARM release validation
+
+on:
+  push:
+    branches:
+      - release-validation/v0.12.0-macos-arm
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  start-smoke:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: 79045c482aa3b65503682d4ef4f00fdf7923f941
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: release-binaries
+          path: dist
+          github-token: ${{ github.token }}
+          run-id: 49509923626
+      - name: Checksum of the original workflow artifact
+        working-directory: dist
+        run: shasum -a 256 -c SHA256SUMS
+      - name: Start-Smoke on macOS ARM
+        run: bash harness/tools/start-smoke.sh dist/ai-harness-init-darwin-arm64
