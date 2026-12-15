@@ -6,7 +6,11 @@
 [`history-range-guard`](history-range-guard.md) vor den eigentlichen `vcs`-Modul-Lauf
 (`make doc-immutable`). Wie `history-range-guard` kein Gate, in keiner Prerequisite-Kette —
 die Range variiert pro Aufruf. Geprüft wird [`AGENTS.md`](../../AGENTS.md) §3.4: der Kern
-einer über die Range `Accepted` gebliebenen ADR ändert sich nicht.
+einer über die Range `Accepted` gebliebenen ADR bleibt nach Normalisierung
+der Linkziele unverändert. `vcs.follow-renames` setzt die Ziele eindeutig
+erkannter bytegleicher Git-Umbenennungen gleich. Linktext und Anker sind Teil
+des Vergleichs. Der Doku-Lauf prüft die Auflösung des Links am neuen Ort.
+[ADR-0124](../../docs/plan/adr/0124-reine-linknachzuege-in-accepted-adrs.md)
 
 ## Grenze — was das Grün nicht abdeckt
 

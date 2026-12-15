@@ -1,1 +1,1 @@
-../../.harness/baseline/v7.0.0/regelwerk/modul-01-entwicklungszyklus.md
+../../.harness/baseline/v7.1.0/regelwerk/modul-01-entwicklungszyklus.md

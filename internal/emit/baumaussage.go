@@ -33,7 +33,7 @@ const (
 // FAIL-CLOSED an den Tag gekoppelt, den der Bootstrap fetcht:
 // TestInventurMessTag_IstDerGefetchteStand haelt beide gegeneinander — ein Baseline-Sprung,
 // der den Stand hier stehen laesst, faerbt rot statt einen falschen Mess-Tag auszuliefern.
-const InventurMessTag = "v7.0.0"
+const InventurMessTag = "v7.1.0"
 
 // TraegerEintrag ist eine Zeile der Inventur.
 //
@@ -123,7 +123,7 @@ func traegerInventur() []TraegerEintrag {
 		{Modul: "modul-15-observability.md", Abschnitt: "§Doku-Konsistenz-Drift", Wert: TraegerLiegtBei,
 			Text: "Das Doku-Gate bringt Module mit, die Ziel-Ansprüche und Code-Pfade prüfen; die Zeile `modules:` in `.d-check.yml` führt sie nicht — ihre Aktivierung ist eine eigene Entscheidung."},
 		{Modul: "modul-16-produktiver-betrieb.md", Wert: TraegerLiegtBei,
-			Text: "Betriebs-Regeln ohne eigene Mechanik im Bootstrap — der Text ist sein eigener Träger und hängt an keinem Trigger."},
+			Text: "Modul 16, die Freigabe-Checkliste und das Incident-Runbook liegen im vendorten Baum. Das Projekt legt bei Bedarf eine Instanz der Vorlage an."},
 	}
 }
 

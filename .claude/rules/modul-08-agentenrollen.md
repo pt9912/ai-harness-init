@@ -1,1 +1,1 @@
-../../.harness/baseline/v7.0.0/regelwerk/modul-08-agentenrollen.md
+../../.harness/baseline/v7.1.0/regelwerk/modul-08-agentenrollen.md

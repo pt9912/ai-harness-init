@@ -28,8 +28,8 @@ import (
 // dazunimmt, sagt genau das zu. Der Ort steht im Template-Hinweis, und der Satz,
 // der ihn einfuehrt, hat drei Formen:
 //
-//	KOPIERE-SATZ ("Kopiere … nach <pfad>.md") — so nennen ihn acht der elf,
-//	  darunter wave-results.template.md ("… docs/plan/planning/done/
+//	KOPIERE-SATZ ("Kopiere … nach <pfad>.md" oder "Kopiere nach <pfad>"),
+//	  darunter die Runbook-Vorlagen mit repo-eigenem Zielpfad und wave-results.template.md ("… docs/plan/planning/done/
 //	  welle-<Kennung>-results.md": eine je Welle, neben die Welle-Plan-Datei, die
 //	  ihrerseits aus wave.template.md kommt und schon hier steht),
 //	  MR-NNN-title.template.md ("… harness/conventions/MR-<NNN>-<titel>.md …
@@ -87,6 +87,8 @@ func isRecurring(base string) bool {
 		"carveout.template.md", "review-report.template.md",
 		"archive-stub-slice.template.md", "archive-stub-wave.template.md",
 		"observation.template.md", "gate.template.md":
+		return true
+	case "incident-runbook.template.md", "release-checklist.template.md":
 		return true
 	case "wave-results.template.md", "MR-NNN-title.template.md":
 		return true

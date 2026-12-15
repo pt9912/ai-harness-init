@@ -81,27 +81,19 @@ in_scope() {
   }
 }
 
-@test "fixture: der reale Satz liefert genau 25 in-scope-Templates" {
-  # Die Zahl ist kein Selbstzweck: von 25 in-scope-Templates emittiert der Tool genau
-  # 12 als Singletons (inkl. der 2 Durchsetzungs-Skills und des
-  # Beobachtungs-Registers); ununemittiert bleiben 2 derivative Indexe
-  # (emit.isDerivativeIndex), 10 wiederkehrende (emit.isRecurring) und 1 modus-gebundenes
-  # Register (emit.isBrownfieldOnly). Der v7.0.0-Stand fuehrt neu
-  # harness/sensors/environment-check.template.md; sie ist Singleton nach dem
-  # stillen Default (ADR-0057 Festlegung 1) — die Adaption ihrer Sensor-Rolle
-  # traegt slice-c4-environment-check-v7-0-0. Bewegt sich die Zahl, hat upstream etwas
-  # hinzugefuegt oder entfernt — und die Aufzaehlungen brauchen dann eine Entscheidung,
-  # statt das Neue still als Singleton zu behandeln.
+@test "fixture: der reale Satz liefert genau 27 in-scope-Templates" {
+  # Die Zahl haelt die Klassifikation am realen Vorlagen-Satz fest: 11 Singletons,
+  # 2 derivative Indexe, 13 wiederkehrende Vorlagen und 1 Brownfield-Register.
   local n
   n="$(real_paths | in_scope | wc -l | tr -d ' ')"
-  [ "$n" -eq 25 ] || {
-    echo "in-scope-Templates: $n, erwartet 25"
+  [ "$n" -eq 27 ] || {
+    echo "in-scope-Templates: $n, erwartet 27"
     real_paths | in_scope
     return 1
   }
 }
 
-@test "fixture: die elf wiederkehrenden Templates existieren real" {
+@test "fixture: die dreizehn wiederkehrenden Templates existieren real" {
   # emit.isRecurring zaehlt sie namentlich auf (LH-FA-02). Ab 0.8.0 werden sie NICHT
   # emittiert, sondern aus der vendored Baseline je Artefakt kopiert (ADR-0005) —
   # verschwindet einer upstream, bricht genau dieses referenzierte Modell (der Nutzer
@@ -124,7 +116,9 @@ in_scope() {
     docs/plan/planning/archive-stub-slice.template.md \
     docs/plan/planning/archive-stub-wave.template.md \
     docs/plan/planning/observation.template.md \
-    harness/sensors/gate.template.md
+    harness/sensors/gate.template.md \
+    runbooks/incident-runbook.template.md \
+    runbooks/release-checklist.template.md
   do
     [ -f "$REAL/$rel" ] || { echo "wiederkehrendes Template fehlt real: $rel"; return 1; }
   done
@@ -134,8 +128,8 @@ in_scope() {
 # fuehrenden Blockquote den ersten Backtick-Ausdruck hinter einem der drei Anker,
 # die den Ort EINFUEHREN.
 #
-#   Kopiere-Satz  — "Kopiere … nach `<pfad>.md`": das Ziel ist eine Datei. So
-#                   nennen ihn sieben der zehn wiederkehrenden Vorlagen.
+#   Kopiere-Satz  — "Kopiere … nach `<pfad>.md`" oder bei freier Ortswahl
+#                   "Kopiere nach `<pfad>`".
 #   Verbleib-Satz — "… liegen bleibt (`<verzeichnis>/`)": das Ziel ist das
 #                   Verzeichnis, in dem die Kopie liegen bleibt. So nennen ihn die
 #                   zwei Archiv-Stubs, die nirgendwohin kopiert werden.
@@ -144,8 +138,8 @@ in_scope() {
 #                   festen Archiv-Ort. So nennt ihn observation.template.md, die
 #                   Vorlage einer einzelnen Beobachtung (ADR-0034).
 #
-# Alle drei Zweige verlangen vom gelesenen Ausdruck eine ENDUNG — .md beim
-# Kopiere-Satz, / bei Verbleib- und Lege-Satz. Ein Backtick-Ausdruck, der kein
+# Der Kopiere-Satz verlangt .md oder den Platzhalter <pfad>; Verbleib- und
+# Lege-Satz verlangen /. Ein Backtick-Ausdruck, der kein
 # Ort ist, ist damit kein Treffer, und ein
 # upstream umgeschriebener Ort faellt als OHNE-ZIEL auf, statt als falscher Wert
 # durchzugehen.
@@ -184,7 +178,7 @@ ziel_ort() {
   awk '/^>/ { inb = 1; sub(/^>[ \t]?/, ""); buf = buf " " $0; next }
        inb  { exit }
        END  { print buf }' "$1" \
-    | grep -oE 'Kopiere[^`]* nach [^`]*`[^`]+\.md`|liegen bleibt[[:space:]]*\([[:space:]]*`[^`]+/`|Lege[^`]* unter[[:space:]]*`[^`]+/`' \
+    | grep -oE 'Kopiere[^`]* nach [^`]*`(<pfad>|[^`]+\.md)`|liegen bleibt[[:space:]]*\([[:space:]]*`[^`]+/`|Lege[^`]* unter[[:space:]]*`[^`]+/`' \
     | head -1 \
     | sed 's/.*`\(.*\)`/\1/'
 }

@@ -44,6 +44,12 @@ block() {
   block | grep -qxF "  immutable-when: '^\\*\\*Status:\\*\\* Accepted'"
 }
 
+@test "vcs: Linknachzug folgt Git-Umbenennungen" {
+  [ "$(block | grep -cE '^  follow-renames:')" -eq 1 ]
+  block | grep -qxF '  follow-renames: true'
+  ! block | grep -Eq '^  ignore-link-targets:[[:space:]]*true'
+}
+
 @test "vcs: exclude-sections nimmt Geschichte aus dem Kern" {
   block | grep -qxF '  exclude-sections: [Geschichte]'
 }

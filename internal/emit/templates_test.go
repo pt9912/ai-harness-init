@@ -86,6 +86,8 @@ func courseSet() fs.FS {
 		// ebenfalls wiederkehrend, wieder ein Kopiere-Satz: eine Sensor-Datei je
 		// Gate mit mehr als einem Satz Vertrag (emit.isRecurring)
 		"harness/sensors/gate.template.md": f(hint + body),
+		"runbooks/incident-runbook.template.md":  f(hint + body),
+		"runbooks/release-checklist.template.md": f(hint + body),
 
 		// seit v7.0.0 upstream dazugekommen (Baseline-Vorlage harness/sensors/
 		// environment-check.template.md): als Singleton default-disponiert
