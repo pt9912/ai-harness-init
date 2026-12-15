@@ -2,8 +2,12 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/pt9912/ai-harness-init/internal/emit"
 )
 
 // TestVersionMeldetDieInjizierteFassung haelt die Ausgabe an den uebergebenen
@@ -25,6 +29,35 @@ func TestVersionMeldetDieInjizierteFassung(t *testing.T) {
 	}
 	if errb.Len() > 0 {
 		t.Errorf("stderr ist mit Injektion leer: %q", errb.String())
+	}
+}
+
+func TestBootstrapPinntDieInjizierteReleaseFassung(t *testing.T) {
+	const releaseTag = "v9.9.9-rc.1"
+	previous := fassung
+	defer func() { fassung = previous }()
+	src := testSources(t)
+	src.baseline, src.baselineSHA = baselineFixture(t, struct{ name, content string }{
+		"templates/project-readme.template.md", "# <Projektname>\n"})
+	src.docMK = docMKFixture(t)
+	for _, tag := range []string{releaseTag, ""} {
+		fassung = tag
+		ziel := gitRepo(t)
+		var out, errb bytes.Buffer
+		if code := run([]string{ziel}, ziel, src, &out, &errb); code != 0 {
+			t.Fatalf("Bootstrap mit Fassung %q: Exit %d, stderr: %s", tag, code, errb.String())
+		}
+		fragment, err := os.ReadFile(filepath.Join(ziel, emit.TraegerMkPath))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tag == "" {
+			if !bytes.Equal(fragment, emit.EnforceFile(emit.TraegerMkPath)) {
+				t.Fatal("Bootstrap ohne Fassung weicht von der Träger-Vorlage ab")
+			}
+		} else if !strings.Contains(string(fragment), "\nTRAEGER_TAG ?= "+tag+"\n") {
+			t.Errorf("der Bootstrap hat den eingetragenen Release-Tag %s nicht emittiert", tag)
+		}
 	}
 }
 

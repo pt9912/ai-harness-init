@@ -620,7 +620,7 @@ func emitAll(targetDir, skelDir, tag, name, lang, version, arch string, hasLang 
 	// Erfassungs-Block teilen diese eine Emissionsstelle, weil sie EINE Entscheidung
 	// sind. Scheitert die Ablage, schreibt Enforce keinen der drei, nennt den Grund auf
 	// notice und gibt kein Fehler zurueck — der Bootstrap endet erfolgreich.
-	if err := emit.Enforce(targetDir, notice); err != nil {
+	if err := emit.EnforceWithReleaseTag(targetDir, notice, fassung); err != nil {
 		return err
 	}
 	// Workflow-Commands (slice-033): die Slash-Command-Anleitung, sprach-agnostisch.

@@ -333,6 +333,15 @@ func PathClass(dst string) EnforceClass {
 // (spec/architecture.md §5), und ein liegengebliebener Wrapper ohne Traeger schweigt
 // ohnehin — das ist der Fall, fuer den es ihn gibt.
 func Enforce(targetDir string, notice io.Writer) error {
+	return EnforceWithReleaseTag(targetDir, notice, "")
+}
+
+// EnforceWithReleaseTag verwendet die Fassung des Release-Builds als Ziel-Pin.
+// Ein leerer Tag verwendet den veröffentlichten Pin aus der Vorlage.
+func EnforceWithReleaseTag(targetDir string, notice io.Writer, releaseTag string) error {
+	if releaseTag != "" && !traegerReleaseTag.MatchString(releaseTag) {
+		return fmt.Errorf("ungültiger Träger-Release-Tag %q", releaseTag)
+	}
 	captureErr := placeCarrier(targetDir)
 	captured := captureErr == nil
 	if !captured {
@@ -340,7 +349,7 @@ func Enforce(targetDir string, notice io.Writer) error {
 			"Das Repo ist ohne sie vollstaendig; ein erneuter Lauf des Werkzeugs legt sie an.\n", captureErr)
 	}
 	for _, f := range enforceFiles() {
-		content, err := enforceContent(f.src, captured)
+		content, err := enforceContent(f.src, captured, releaseTag)
 		if err != nil {
 			return err
 		}
@@ -376,17 +385,19 @@ func Enforce(targetDir string, notice io.Writer) error {
 	return FieldList(targetDir)
 }
 
-// enforceContent liefert den zu schreibenden Inhalt einer eingebetteten Quelle. Alle
-// bis auf die Hook-Konfiguration gehen verbatim durch; jene bekommt den Erfassungs-Block
-// genau dann, wenn der Traeger liegt (ADR-0022 Festlegung 5).
+// enforceContent ergaenzt die Hook-Konfiguration bei vorhandenem Traeger und
+// setzt im Träger-Fragment den Tag eines Release-Builds.
 //
 // FAIL-CLOSED an zwei Stellen: fehlt die Marke, oder ergibt das Ergebnis kein gueltiges
 // JSON, bricht der Emit ab. Eine still ungefuegte Konfiguration waere eine Erfassung,
 // die niemand ruft, bei gruenem Bootstrap.
-func enforceContent(src string, captured bool) ([]byte, error) {
+func enforceContent(src string, captured bool, releaseTag string) ([]byte, error) {
 	raw, err := enforceFS.ReadFile(src)
 	if err != nil {
 		return nil, fmt.Errorf("%s einbetten: %w", src, err)
+	}
+	if src == traegerMkSrc && releaseTag != "" {
+		return traegerMkWithTag(raw, releaseTag)
 	}
 	if src != settingsSrc || !captured {
 		return raw, nil

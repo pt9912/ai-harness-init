@@ -1,5 +1,10 @@
 package emit
 
+import (
+	"fmt"
+	"regexp"
+)
+
 // TraegerMkPath ist der Zielort des Fragments des Traeger-Fetch: das
 // Gate-Fragment-Verzeichnis des Ziels (ADR-0058 Festlegung 3, Muster MR-010). Das
 // Praefix ist die Adresse, unter der der Root-Aggregator die Fragmente per Glob
@@ -8,6 +13,16 @@ const TraegerMkPath = "harness/mk/traeger.mk"
 
 // traegerMkSrc ist der eingebettete Quellpfad des Fragments (enforceFS).
 const traegerMkSrc = "templates/enforce/traeger.mk"
+
+var traegerReleaseTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$`)
+var traegerPinLine = regexp.MustCompile(`(?m)^TRAEGER_TAG \?= [^\r\n]+$`)
+
+func traegerMkWithTag(content []byte, tag string) ([]byte, error) {
+	if len(traegerPinLine.FindAllIndex(content, 2)) != 1 {
+		return nil, fmt.Errorf("%s: genau eine TRAEGER_TAG-Zeile erwartet", traegerMkSrc)
+	}
+	return traegerPinLine.ReplaceAllLiteral(content, []byte("TRAEGER_TAG ?= "+tag)), nil
+}
 
 // traegerMkFile bildet das Fragment auf seinen Ziel-Relpfad ab — KONVERGENT wie die
 // uebrige tool-eigene Infrastruktur (ADR-0007 Festlegung 3), UNBEDINGT wie das

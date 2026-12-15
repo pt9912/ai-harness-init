@@ -11,9 +11,8 @@ import (
 // Fassungs-Wert injiziert nicht — er meldet auf --version den Fehlt-Fall laut,
 // nie einen leeren String und nie den Pin-Stand des Makefiles (der ist der Stand
 // des letzten Schnitts, nicht der des Bau-Moments; ADR-0063 Festlegung 2). Die
-// Injektion hat ihren eigenen Namen (TRAEGER_VERSION), den der Release-Workflow
-// auf denselben Wert setzt wie den Pin-Zug — TRAEGER_TAG bleibt die Fetch-Achse
-// und liest hier nichts.
+// Der Release-Workflow setzt TRAEGER_VERSION aus dem Tag-Ref. Der Bootstrap
+// verwendet dieselbe Fassung als Tag im emittierten Träger-Fragment.
 var fassung string
 
 // versionFehltMeldung ist der dokumentierte Wortlaut des Fehlt-Falls (ADR-0063

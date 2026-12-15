@@ -21,9 +21,9 @@
 # (keine Digest-Variable, kein Export).
 # Die Verifizierung liest der Fetch aus der SHA256SUMS desselben Releases; einen
 # zweiten Kanal mit Einzeldigests fuehrt das Ziel nicht.
-# Der Tag ist eine Release-Entscheidung: er wandert mit dem
-# Release-Schnitt, nicht mit jedem Bau.
-TRAEGER_TAG ?= v0.12.0
+# Der Release-Build setzt hier seinen Tag ein. Builds ohne Release-Fassung
+# verwenden den veröffentlichten Träger aus dieser Vorlage.
+TRAEGER_TAG ?= v0.11.0
 TRAEGER_CARRIER ?= .harness/state/bin/ai-harness-init
 
 export TRAEGER_TAG TRAEGER_CARRIER

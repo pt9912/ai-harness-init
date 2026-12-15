@@ -34,14 +34,8 @@ sechs Runnern, publiziert und zieht die Formel ins Tap nach (Schritt 7);
 ein `workflow_dispatch`-Lauf baut und startet und lädt nichts hoch.
 Die Schritt-Folge:
 
-1. **Den Tag in der Vorlage setzen, dann die Assets bauen und die
-   Prüfsummen erzeugen.** Zuerst zeigen `TRAEGER_TAG` in
-   `internal/emit/templates/enforce/traeger.mk` und der Tag-Wert in
-   `test/traeger-fetch.bats` auf den Tag, der geschnitten wird. Die Vorlage
-   ist im Binary eingebettet: ein Bau vor diesem Zug trägt den Tag des
-   vorigen Schnitts, und seine Digests sind nicht die der Binaries, die der
-   Release-Workflow am Tag baut. Dann baut `make release-artifacts-host DEST=dist
-   TRAEGER_VERSION=<tag>` die sechs Binaries der Plattform-Matrix — am HOST
+1. **Die Assets für den gewählten Tag bauen.** `make release-artifacts-host DEST=dist
+   TRAEGER_VERSION=<tag>` baut die sechs Binaries der Plattform-Matrix — am HOST
    cross-kompiliert, docker-los mit `CGO_ENABLED=0`/`-trimpath` (docker braucht
    kein Pflicht-Pfad mehr, [`ADR-0115`](../plan/adr/0115-release-bau-docker-los-in-ci.md)
    Festlegung 1; der gepinnte Image-Weg bleibt als opt-in Weg gepinnt —
@@ -53,35 +47,18 @@ Die Schritt-Folge:
    (`harness/tools/release-sums.sh`, Modus `generate`;
    [`ADR-0059`](../plan/adr/0059-sha256sums-reisen-als-release-asset-der-emit-pin-traegt-nur-den-tag.md)
    Festlegung 1). `TRAEGER_VERSION` ist der Wert, den der Release-Workflow am
-   Tag übergibt und den `--version` meldet
-   ([`ADR-0063`](../plan/adr/0063-das-werkzeug-sagt-seine-fassung.md)
-   Festlegung 1); ohne ihn baut der Lauf ein anderes Binary als der
-   Workflow, und die Homebrew-Formel entfällt — das Skeleton trägt den Tag.
+   Tag übergibt. `--version` meldet ihn, und der Bootstrap schreibt denselben
+   Tag als `TRAEGER_TAG` in das erzeugte Träger-Fragment
+   ([`ADR-0063`](../plan/adr/0063-das-werkzeug-sagt-seine-fassung.md) und
+   [`ADR-0125`](../plan/adr/0125-release-fassung-pin-im-ziel.md)).
+   Builds ohne Release-Fassung übernehmen den veröffentlichten Träger aus
+   `internal/emit/templates/enforce/traeger.mk`.
 
-2. **Digests messen und den Pin ziehen — aus der Publikation.** Der Bump
-   des Pin folgt der Publikation, nie umgekehrt
-   (slice-traeger-tag-nachzug-untergrenze-v1): die `SHA256SUMS` des
-   gepublishten Release sind die Quelle der Prüfsummen. `make release-warten`
-   wartet begrenzt, bis sie abrufbar ist; dann tragen `TRAEGER_TAG` und die
-   sechs `TRAEGER_SHA256_*`-Werte im Makefile die Einträge der Publikation,
-   fail-closed gekoppelt
-   ([`LH-QA-02`](../../spec/lastenheft.md#lh-qa-02--reproduzierbarkeit)), die
-   emittierte Vorlage und der Tag-Wert in `test/traeger-fetch.bats` denselben
-   Tag. Der Pin-Commit folgt dem Tag-Commit — der Tag trägt den Pin-Stand
-   nicht mehr; die Kopplung von Pin und Werkzeug-Fassung
-   ([`ADR-0058`](../plan/adr/0058-traeger-per-fetch-aus-dem-gepinnten-release.md)
-   Festlegung 2) hält der Pin gegen die Publikation, gemessen mit
-   `make traeger-pins-check TAG=<neu>` — er hält die sechs Pins von
-   `TRAEGER_TAG` gegen die `SHA256SUMS` des Tags, je gepaart nach dem Namen
-   des Assets. Die Formel am Tap-Kopf hält `make tap-check TAG=<neu>` gegen
-   das Asset des Tags. Für die Plattform des Aufrufers belegt `make
-   traeger-fetch` den Asset-Digest gegen seinen Pin, fail-closed vor der
-   Ablage. Die Kopplung an den nächsten Schnitt: das Binary, das der
-   Tag-Lauf baut, trägt die Vorlage des Quell-Stands — sein emittierter
-   Fragment-Default zeigt einen Schnitt zurück, und der nächste Schnitt hebt
-   ihn; die Fassungsmeldung `--version` kommt aus dem
-   Tag-Ref-Fassungs-Injektions-Kanal · seit
-   slice-traeger-tag-nachzug-untergrenze-v1.
+2. **Den veröffentlichten Träger für die Vorabprüfung prüfen.** Vor dem
+   Tag-Push halten `TRAEGER_TAG` im Makefile und der Vorlagen-Default denselben
+   bereits veröffentlichten Tag. `make traeger-pins-check` prüft die sechs
+   Makefile-Digests gegen dessen `SHA256SUMS`. Der Netzabruf in frischen
+   Arbeitskopien kann damit schon vor dem nächsten Release laufen.
 
 3. **Die Assets gegen die Prüfsummen halten.**
    `bash harness/tools/release-sums.sh verify <dir>` — fehlt die
@@ -140,13 +117,15 @@ Die Schritt-Folge:
    `gh release create <tag> <dir>/*` nach dem `verify`-Modus von Schritt 3 —
    fährt dieselbe Haltung vor der Publikation.
 
-   **Die sechs Pins gegen die Publikation halten.** Nach der Publikation, vor
-   der Meldung (Schritt 8): `make traeger-pins-check TAG=<tag>` holt die
-   `SHA256SUMS` des Tags im gepinnten Bild des Fetch (Netz an genau diesem
-   Aufruf), paart je Plattform den Dateinamen des Assets mit seinem Digest und
-   hält ihn gegen den `TRAEGER_SHA256_*`-Pin dieser Plattform im Makefile
-   (`harness/tools/traeger-pins-check.sh`, Vertrag in
-   [`harness/sensors/traeger-pins-check.md`](../../harness/sensors/traeger-pins-check.md)).
+   **Die Pins aus der Publikation nachziehen.** `make release-warten TRAEGER_TAG=<tag>`
+   wartet begrenzt auf das neue Release. Sobald die `SHA256SUMS` abrufbar ist,
+   zieht ein eigener Commit `TRAEGER_TAG` und die sechs `TRAEGER_SHA256_*`-Pins im
+   Makefile sowie den Tag in `internal/emit/templates/enforce/traeger.mk` nach.
+   Die Prüfsummen stammen aus der veröffentlichten `SHA256SUMS`. Der Bats-Test
+   vergleicht den veröffentlichten Tag im Makefile mit dem Vorlagen-Default.
+   Vor der Meldung in Schritt 8 prüft `make traeger-pins-check TAG=<tag>` alle
+   sechs Paare aus Assetname und Digest gegen die veröffentlichten Werte.
+   [Prüfvertrag für Träger-Pins](../../harness/sensors/traeger-pins-check.md)
    Ohne `TAG` gilt `TRAEGER_TAG`. Die Klasse ist der Exit des **Skripts**: **0**
    alle sechs gleich (die Ausgabe beginnt mit `traeger-pins-check: gleich`),
    **1** mindestens ein Pin weicht ab (je abweichende Plattform eine Zeile mit
@@ -168,8 +147,8 @@ Die Schritt-Folge:
    `gh run list --commit <tag-commit-sha>` nennt die Läufe am Tag-Commit;
    die Meldung des vollzogenen Schnitts geht erst, wenn der `ci`-Lauf
    eingetroffen ist. Die `ci`-Läufe am Release-Commit fahren **parallel zum
-   Release-Workflow**; ihr Job `full-smoke` holt den Traeger-Fetch am selben
-   Tag. Vor `make full-smoke` fährt er `make release-warten`
+   Release-Workflow**. Ihr Job `full-smoke` verwendet den im geprüften Commit
+   gepinnten Träger. Vor `make full-smoke` fährt er `make release-warten`
    (`harness/tools/release-warten.sh`): der Schritt fragt im gepinnten Bild des
    Fetch je Versuch `SHA256SUMS` und `ai-harness-init-linux-amd64` des
    `TRAEGER_TAG` ab, alle `TRAEGER_WARTEN_INTERVALL` Sekunden (Default 30), bis
@@ -180,10 +159,8 @@ Die Schritt-Folge:
    Fällen endet er mit Exit 0 — im
    ersten mit der Zeile `release-warten: Release <tag> fuehrt SHA256SUMS und …`,
    im zweiten mit `release-warten: GRENZE ERREICHT — …`, die Exit-Code und erste
-   stderr-Zeile des letzten Versuchs nennt. Hat der Release-Lauf
-   innerhalb der Grenze publiziert, läuft `full-smoke` danach gegen das
-   veröffentlichte Release; ein gemeinsamer Push von `main` und Tag wartet so
-   an beiden Läufen (main-Ref und Tag-Ref). Ist die Grenze überschritten, fällt
+   stderr-Zeile des letzten Versuchs nennt. Der CI-Lauf des Pin-Nachzugs
+   prüft den gerade veröffentlichten Träger. Ist die Grenze überschritten, fällt
    der Fetch in `full-smoke` mit 404: im Log steht der Fall als
    `AUSGANG LEITUNG` an der Stufe `make traeger-fetch im frischen Klon`, die
    Beleg-Zeile darunter trägt die Klasse *Release-Asset nicht abrufbar* und die
