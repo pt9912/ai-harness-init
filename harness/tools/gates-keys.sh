@@ -64,9 +64,9 @@
 #                       vendored Baum inkl. SHA256SUMS im Tag-Verzeichnis (am
 #                       Wurzelpfad liegt keine — der Eintrag dort entfaellt);
 #                       die Pin-Kopplung bleibt konservativ, sie ist lauf-fern.
-#   lint, build, test:  lesen das Rezept (Makefile), die Go-Quellen und go.mod
-#                       am Host-Weg — go.sum liegt im Bestand nicht (kein
-#                       Eintrag); Dockerfile bleibt als Image-Weg-Kopplung,
+#   lint, build, test:  lesen das Rezept, die Go-Quellen, die Modul-Pins
+#                       und den eingebetteten Lizenztext. Dockerfile trägt
+#                       die Image-Weg-Kopplung,
 #                       .dockerignore traegt docker vor beiden Stufen in den
 #                       Kontext (lint, build); der test-Check liest dazu die
 #                       Vorlagen-Baume der //go:embed-Direktiven und die
@@ -92,7 +92,7 @@
 #                       (Makefile); test/fixtures konservativ.
 #   host-bin:           go build kompiliert die cmd-Quellen samt ihrer
 #                       internal-Abhaengigkeiten und liest die Modul-Daten
-#                       (go.mod; go.sum liegt im Bestand nicht — kein Eintrag);
+#                       (go.mod, go.sum) sowie den eingebetteten Lizenztext;
 #                       Rest: die Plattform-Auswertung
 #                       (uname) und die Versions-Aufloesung (git).
 #   span-check:         liest sein Skript, das Rezept (Traeger-Pfad) und die
@@ -195,6 +195,8 @@ tafel_menge() {
         './Dockerfile' \
         './.dockerignore' \
         './go.mod' \
+        './go.sum' \
+        './cmd/ai-harness-init/goldmark.LICENSE' \
         './internal/*.go' \
         './cmd/*.go' \
         './internal/emit/templates/enforce/*.sh'
@@ -205,6 +207,8 @@ tafel_menge() {
         './Dockerfile' \
         './.dockerignore' \
         './go.mod' \
+        './go.sum' \
+        './cmd/ai-harness-init/goldmark.LICENSE' \
         './internal/*.go' \
         './cmd/*.go'
         ;;
@@ -218,6 +222,8 @@ tafel_menge() {
         './Makefile' \
         './Dockerfile' \
         './go.mod' \
+        './go.sum' \
+        './cmd/ai-harness-init/goldmark.LICENSE' \
         './internal/*.go' \
         './cmd/*.go' \
         './test/*' \
@@ -266,13 +272,13 @@ tafel_menge() {
         ;;
     host-bin)
       # go build kompiliert die cmd-Quellen samt internal-Abhaengigkeiten und
-      # liest die Modul-Daten (go.mod; go.sum liegt im Bestand nicht und der
-      # Eintrag entfaellt hier je Form der Menge) — ohne den Eintrag SKIPpt der
-      # Fast-Pfad am Bau-Drift, ohne den Bau zu fahren (Rezept-Form, nicht
-      # Traeger-Inhalt).
+      # liest die Modul-Pins sowie den von licenses.go eingebetteten Lizenztext.
+      # test/gates-keys.bats hält diese Eingaben über der tatsächlichen Menge.
       printf '%s\n' \
         './Makefile' \
         './go.mod' \
+        './go.sum' \
+        './cmd/ai-harness-init/goldmark.LICENSE' \
         './cmd/*.go' \
         './internal/*.go'
         ;;

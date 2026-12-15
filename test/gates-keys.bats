@@ -196,16 +196,11 @@ setup() {
 }
 
 @test "keys: die kompilierte Menge des host-bin deckt die Baubasis (Makefile, go.mod, go.sum, cmd- und internal-Quellen)" {
-	# Der Rezept-Form nach kompiliert `go build` die cmd-Quellen samt ihrer
-	# internal-Abhaengigkeiten und liest die Modul-Daten. Deckt die Menge einen
-	# Bestandteil nicht, SKIPpt der Fast-Pfad am Bau-Drift, ohne den Bau zu
-	# fahren. go.sum liegt im Bestand NICHT vor (der Modul-Kontext traegt keine
-	# Abhaengigkeit) — die Menge traegt den Eintrag nicht (Review F-3); der
-	# Form-Schritt unten schraenkt auf bestehende Dateien, ein kuenftiger
-	# go.sum-Beitrag ist ein Menge-Zuschlag mit eigener Begruendung am Eintrag.
+	# Die aktuelle Baubasis enthält die Modul-Prüfsummen und den per
+	# go:embed gelesenen Lizenztext im Release-Binary.
 	run bash "$KEYS" --wurzel "$REPO" menge host-bin
 	[ "$status" -eq 0 ]
-	for form in 'Makefile' 'go.mod' 'go.sum'; do
+	for form in 'Makefile' 'go.mod' 'go.sum' 'cmd/ai-harness-init/goldmark.LICENSE'; do
 		[ -f "$REPO/$form" ] || continue
 		echo "Baubasis [$form] (Zusage: eine Zeile der Menge)"
 		grep -qxF "$form" <<<"$output"
@@ -213,6 +208,15 @@ setup() {
 	echo "cmd-Quelle (Zusage: mindestens eine Zeile unter cmd/, internal-Quelle dito unter internal/)"
 	[ -n "$(grep '^cmd/' <<<"$output" | head -1)" ]
 	[ -n "$(grep '^internal/' <<<"$output" | head -1)" ]
+}
+
+@test "keys: Go-Prüfungen decken Modul-Prüfsummen und eingebettete Lizenz" {
+	for check in lint build test host-bin; do
+		run bash "$KEYS" --wurzel "$REPO" menge "$check"
+		[ "$status" -eq 0 ]
+		grep -qxF 'go.sum' <<<"$output"
+		grep -qxF 'cmd/ai-harness-init/goldmark.LICENSE' <<<"$output"
+	done
 }
 
 @test "keys: die Rezeptzeilen der Kante liegen in den Mengen (Makefile je Check)" {
