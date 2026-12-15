@@ -512,7 +512,7 @@ Der Bootstrap läuft in **Phasen**: Ein **Aufsetzen ohne Sprache** legt die doku
 **Eine Ausnahme ist zusammengefasst:** `.harness/baseline/` steht als **ein** Eintrag. Darunter liegt das mitgelieferte Regelwerk samt Vorlagen und Prüfsummen, ein Unterordner je Stand; seine Dateien zählt, im aufgesetzten Repository ausgeführt:
 
 ```bash
-find .harness/baseline -type f | wc -l    # 56
+find .harness/baseline -type f | wc -l    # 58
 ```
 
 **Drei Einträge hängen an der Erfassungsschicht** und sind im Baum mit *(Erfassung)* markiert: das Programm selbst unter `.harness/state/bin/`, der Hook, der bei Werkzeug-Aufrufen eines Agenten einen Span schreibt, und die Feldliste darüber. Das Aufsetzen legt sie gemeinsam an, wenn es die Programmdatei ablegen kann, und sonst keinen der drei; es meldet dann den Grund und endet trotzdem erfolgreich. Der Baum zeigt den Fall, in dem die Ablage gelingt. `.harness/state/` ist von `git` ausgenommen (`.harness/.gitignore`) und reist darum nicht mit einem Klon. Was die Erfassung aufzeichnet und wie Sie sie auslesen, steht unter [Was die Erfassung aufzeichnet](#was-die-erfassung-aufzeichnet).
@@ -605,7 +605,7 @@ mein-projekt/
 │   ├── rules/                         Kontext-Pointer, je Quelle aufgelöst
 │   │   ├── AGENTS.md -> ../../AGENTS.md
 │   │   ├── harness-README.md -> ../../harness/README.md
-│   │   └── regelwerk-README.md -> ../../.harness/baseline/v7.0.0/regelwerk/README.md
+│   │   └── regelwerk-README.md -> ../../.harness/baseline/v7.1.0/regelwerk/README.md
 │   ├── commands/                      Arbeitsabläufe für Agenten
 │   │   ├── plan-welle.md
 │   │   ├── implement-slice.md
