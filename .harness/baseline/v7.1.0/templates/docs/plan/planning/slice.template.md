@@ -84,16 +84,21 @@ Wer später etwas mitnimmt, das hier ausgeschlossen war, hat den Plan
 
 ## 2. Definition of Done
 
-<!-- BEDIENHINWEIS: je Zeile ein pruefbares Kriterium. -->
+<!-- BEDIENHINWEIS: je Zeile ein pruefbares Kriterium. Liefer-Punkte und
+Abnahme und Closure bleiben getrennte Listen: Nur die erste wird gezaehlt. -->
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Ziel-Form: Slice — **≤ 3 Liefer-Punkte**; mehr heißt: der Slice ist zu groß und
-gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — die
-Gate-Läufe und die fünf Closure-Pflichten darunter zählen nicht mit.
+gehört zurück zur Zerlegung. Gezählt wird nur, was mit dem Umfang wächst — alles unter *Abnahme und Closure* zählt nicht mit.
+
+### Liefer-Punkte
 
 - [ ] LH-FA-<NN> erfüllt, Test referenziert.
 - [ ] LH-QA-<NN> erfüllt, Messung dokumentiert.
 - [ ] LH-RB-<NN> erfüllt, Nachweis dokumentiert (nur wenn eine Randbedingung im Scope ist).
+
+### Abnahme und Closure
+
 - [ ] `make gates` grün.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des

@@ -1,5 +1,5 @@
 ## Die Harness-Dateien und ihre Form
-<!-- Quelle: [grundlagen/harness-dateien.md](https://github.com/pt9912/ai-harness-course/blob/v7.0.0/kurs/de/grundlagen/harness-dateien.md) -->
+<!-- Quelle: [grundlagen/harness-dateien.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/grundlagen/harness-dateien.md) -->
 
 ### Verzeichniskonvention
 

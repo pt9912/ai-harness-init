@@ -1,6 +1,6 @@
 ## Modul 16 — Produktiver Betrieb
 
-<!-- Quelle: [05-betrieb/modul-16-produktiver-betrieb.md](https://github.com/pt9912/ai-harness-course/blob/v7.0.0/kurs/de/05-betrieb/modul-16-produktiver-betrieb.md) -->
+<!-- Quelle: [05-betrieb/modul-16-produktiver-betrieb.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/05-betrieb/modul-16-produktiver-betrieb.md) -->
 
 ### Kernidee (Modul 16)
 
@@ -44,11 +44,18 @@ Freigabe-Checkliste ist das Audit-Artefakt dafür. Regeln:
   Checklisten-Pfad (alle Items mit Beleg) · Restrisiken (Zeiger auf
   Anti-Items + Folge-Slices) · Steering-Loop-Eintrag.
 
+Ziel-Form: [`../templates/runbooks/release-checklist.template.md`](../templates/runbooks/release-checklist.template.md)
+— Beleg-Slot je Item, ein Pflicht-Item pro Phase, Anti-Items, Incident-Klausel und Incident-Bereitschaft.
+Der Freigabe-Eintrag hat keine Vorlage.
+
 ### Rollback-vs-Fix-Forward-Regeln
 
 - **Drei Antwortoptionen bei produktivem Incident:** Rollback · Fix-Forward · Datenkorrektur. Drei *verschiedene* Antwortklassen, mit jeweils anderen Voraussetzungen (Rückwärtskompatibilität, Test-Coverage des Fix, Vorhandensein des Originaldatensatzes). Welche der drei greift, ist *vor* dem Incident im Runbook festzulegen — mit Triggern wie "DB-Migration rückwärtskompatibel?" und "Buggy-Daten bereits ausgeliefert?". Wer im Incident wählt, wählt typischerweise unter Stress die teuerste Option.
 - **Drei Anti-Rollback-Szenarien:** nicht-rückwärtskompatible DB-Migration, bereits erzeugte Buggy-Daten, ungetesteter Rollback-Pfad. Folge: Rollback gehört *vor* den Incident im Runbook entschieden — als bedingte Regel mit Trigger, nicht als Universal-Reflex. Wer im Incident entscheidet, entscheidet schlecht.
 - **Runbook-Form:** die Fälle als *bedingte Regeln* in einer Runbook-Tabelle ("**wenn** Migration nicht rückwärtskompatibel → **dann** kein Rollback").
+
+Ziel-Form: [`../templates/runbooks/incident-runbook.template.md`](../templates/runbooks/incident-runbook.template.md)
+— wer in den ersten 15 Minuten wählt, die bedingten Regeln, die drei Anti-Rollback-Szenarien, die Mindesttelemetrie (§Injection-Symptome und Telemetrie-Zuordnung).
 
 ### Injection-Symptome und Telemetrie-Zuordnung
 

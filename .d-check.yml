@@ -651,6 +651,8 @@ codepaths:
 # `make adr-immutable RANGE=<base>..<head>` (oder `STAGED=1`), das den
 # Historie-Vorlauf-Waechter `make history-range-guard` vorschaltet.
 vcs:
+  # ADR-0124: Gleichsetzung von Linkzielen bei bytegleichen Git-Umbenennungen.
+  follow-renames: true
   paths: ["docs/plan/adr/[0-9]*.md"]
   immutable-when: '^\*\*Status:\*\* Accepted'
   exclude-sections: [Geschichte]
@@ -702,8 +704,8 @@ commits:
 # Makefile-BASELINE_ZIP_SHA256 (MR-007; gemessen 0 Drift). test/sources-pin.bats koppelt beide
 # fail-closed (in gates) — Re-Baseline muss beide Pins bewegen.
 sources:
-  - url: https://github.com/pt9912/ai-harness-course/releases/download/v7.0.0/lab-regelwerk.zip
-    sha256: 34a7866d2b8fc6e95f526c4a2e936bbf9596a9304e82c397a3fddb8956eb6e0e
+  - url: https://github.com/pt9912/ai-harness-course/releases/download/v7.1.0/lab-regelwerk.zip
+    sha256: 84e86c4a095f143b752bc83af2eda48492379943636af31557b3cc4919c9811d
     unpack: none
 # trace: KEIN Modul — steuert nur `--trace`/`--require-complete` (`make doc-trace`/`make doc-complete`,
 # advisory, nicht in modules: und nicht in `make gates`). Der Default-Muster erwartet `FA-<Buchstaben>-<Zahl>`;

@@ -1,6 +1,6 @@
 # Regelwerk — der Kurs als Betriebsregelwerk, nach Modulen
 
-**Stand:** Kurs-Welle 168 · 2026-11-23.
+**Stand:** Kurs-Welle 171 · 2026-12-15.
 
 **Geltungsbereich:** getestet und gelebt mit **einem schreibenden Menschen plus
 Agenten** je Repository; die Mehr-Schreiber-Fassung ist entworfen, nicht
@@ -23,7 +23,7 @@ laden kann, ohne das ganze Regelwerk im Kontext zu halten.
 > **Was dieses Verzeichnis ist.** Das **kanonische Regelwerk-Artefakt** (login-frei
 > ausgeliefert als `lab-regelwerk.zip`, self-navigierbar). Es trägt keine eigene
 > Normativität: maßgeblich für den *Inhalt* bleibt der Kurs unter
-> [`/kurs/de/`](https://github.com/pt9912/ai-harness-course/blob/v7.0.0/kurs/de/README.md) — die Module der Phasen 01–05 plus die
+> [`/kurs/de/`](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/README.md) — die Module der Phasen 01–05 plus die
 > normativen Grundlagen-Abschnitte.
 >
 > **Was dieses Verzeichnis NICHT ist.** Eine eigene Quelle der Wahrheit. Wer hier
@@ -103,4 +103,4 @@ gepinnte GitHub-URLs umgeschrieben (`tools/rewrite-doc-links.py`).
 ## Lizenz
 
 Wie der übrige Kurs: Texte unter CC BY 4.0, Code-Artefakte unter MIT. Details in
-[`LICENSE.md`](https://github.com/pt9912/ai-harness-course/blob/v7.0.0/LICENSE.md).
+[`LICENSE.md`](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/LICENSE.md).

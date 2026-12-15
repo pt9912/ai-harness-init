@@ -1,6 +1,6 @@
 ## Modul 5 — Planning Harness
 
-<!-- Quelle: [02-planung/modul-05-planning-harness.md](https://github.com/pt9912/ai-harness-course/blob/v7.0.0/kurs/de/02-planung/modul-05-planning-harness.md) -->
+<!-- Quelle: [02-planung/modul-05-planning-harness.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/02-planung/modul-05-planning-harness.md) -->
 
 ### Kernidee (Modul 5)
 
@@ -240,7 +240,7 @@ Slices.
 Das ist die einzige Ausnahme davon, dass DoD-Häkchen Bedingung für `done/`
 sind — und sie gilt nur für die **Liefer-Punkte** der DoD: Die bleiben leer,
 denn geliefert hat dieser Slice nichts, und ein Haken behauptete es. Die
-Closure-Pflichten darunter (Notiz, Register, Risiko-Ausgänge, Paarungen)
+Closure-Pflichten unter *Abnahme und Closure* (Notiz, Register, Risiko-Ausgänge, Paarungen)
 werden abgehakt wie bei jeder Closure. §7 trägt dafür **eine Zeile mit
 geschlossenem Paar**, `Gegenstand:` — *übernommen von* `slice-<Kennung>`
 oder *entfallen:* Grund —, und gibt jedem Risiko aus §6 seinen Ausgang; das
@@ -331,6 +331,13 @@ Größen- und Schnitt-Regeln:
   ein Feld dafür — Kennung, wo das Zielelement eine trägt, sonst der
   `§`-Anker, und `—`, wenn der Slice keine Spec-Stelle berührt. Daneben trägt
   der Kopf `Verantwortlich:` (§Lifecycle als State Machine) und `Autor:`.
+- **§2 trennt zwei Listen.** Unter *Liefer-Punkte* steht, was mit dem Umfang
+  wächst und die Größen-Regel zählt; unter *Abnahme und Closure* steht, was die
+  Liefer-Punkte absichert und die Closure abschließt — namentlich Gate-Läufe,
+  Review, Closure-Notiz, Register, Risiko-Ausgänge und die drei Paarungen — und
+  nicht mitzählt. Bei einer Gegenstandsübernahme bleiben die Liefer-Punkte leer;
+  welche Pflichten dann gelten, steht in
+  [§Ein Slice, dessen Gegenstand ein anderer übernimmt](#ein-slice-dessen-gegenstand-ein-anderer-übernimmt).
 - **§1 nennt Ziel *und* Abgrenzung.** Was ein Slice ausdrücklich *nicht* tut,
   gehört neben sein Ziel — das ist die **Out-of-Scope**-Disziplin des
   Lastenhefts ([Modul 3](modul-03-spec.md)) auf den Slice-Plan angewandt, und
