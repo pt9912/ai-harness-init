@@ -1,6 +1,6 @@
 ## Modul 2 — Harness-Bootstrap
 
-<!-- Quelle: [01-spec-und-architektur/modul-02-harness-bootstrap.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/01-spec-und-architektur/modul-02-harness-bootstrap.md) -->
+<!-- Quelle: [01-spec-und-architektur/modul-02-harness-bootstrap.md](https://github.com/pt9912/ai-harness-course/blob/v7.2.0/kurs/de/01-spec-und-architektur/modul-02-harness-bootstrap.md) -->
 
 ### Harness-Einordnung (Modul 2)
 
@@ -286,7 +286,8 @@ Pinnen ohne Überwachung ist die halbe Maßnahme (Doktrin „pinnen und
   mehrere vendored Vorlagen über ihren Lebenszyklus trägt — Slice
   `slice.template.md` **und** `archive-stub-slice.template.md`, Welle
   `wave.template.md`, `wave-results.template.md` **und**
-  `archive-stub-wave.template.md`
+  `archive-stub-wave.template.md`, Review-Report `review-report.template.md`
+  **und** `archive-stub-report.template.md`
   ([Modul 6 §Wellen-Closure-Prozedur, Schritt 4](modul-06-roadmap.md#wellen-closure-prozedur-modul-6)) —,
   gilt die Append-only-Logik für **jede** von ihnen: Auch ein Archiv-Stub ist
   eine eingefrorene historische Form und wird bei einem neuen Baseline-Stand

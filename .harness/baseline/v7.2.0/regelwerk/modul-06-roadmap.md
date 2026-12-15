@@ -1,6 +1,6 @@
 ## Modul 6 — Roadmap Engineering
 
-<!-- Quelle: [02-planung/modul-06-roadmap.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/02-planung/modul-06-roadmap.md) -->
+<!-- Quelle: [02-planung/modul-06-roadmap.md](https://github.com/pt9912/ai-harness-course/blob/v7.2.0/kurs/de/02-planung/modul-06-roadmap.md) -->
 
 ### Kernidee (Modul 6)
 
@@ -300,13 +300,21 @@ ihrer Schritte in
    Die **Ergebnisnotiz** bleibt vollständig und flach. Slice-Dateien und
    Welle-Plan bleiben als **gekürzter Stub** im Wellen-Verzeichnis:
    Überschrift, Archiv-Zeiger, Zustand, und die Kennungen, die den Vorgang
-   überlebt haben Der Stub des **Welle-Plans**
+   überlebt haben. Der Stub des **Welle-Plans**
    trägt statt der Kennungen den Zeiger auf seine Ergebnisnotiz und die Zahl
    der archivierten Vorgänge — die Zahl, gegen die sich die Vollständigkeit
-   des Archivs abzählen lässt. Review-Reports bekommen keinen Stub; sie haben keine
-   Identität jenseits ihres Slice. Ziel-Form:
-   [`archive-stub-slice.template.md`](../templates/docs/plan/planning/archive-stub-slice.template.md)
-   und [`archive-stub-wave.template.md`](../templates/docs/plan/planning/archive-stub-wave.template.md).
+   des Archivs abzählen lässt. Ein **Review-Report** bekommt einen Stub nur dann,
+   wenn nach dem Lauf noch ein Verweis auf seine Datei bleibt — aus einer Datei,
+   die selbst nicht archiviert wird: ein verbleibender Slice, eine ADR, ein
+   anderer Report. Dann stehen am bisherigen Pfad Überschrift, Archiv-Zeiger
+   und Zustand; der vollständige Report liegt im Archiv. Bleibt kein Verweis,
+   genügt die Ablage im Archiv: Der Report hat keine Identität jenseits seines
+   Slice. Die Reichweite ist die **Erreichbarkeit der Datei**, nicht ihr
+   Inhalt — ein gekürzter Stub trägt nur die Abschnittsanker, die er selbst
+   führt. Ziel-Form:
+   [`archive-stub-slice.template.md`](../templates/docs/plan/planning/archive-stub-slice.template.md),
+   [`archive-stub-wave.template.md`](../templates/docs/plan/planning/archive-stub-wave.template.md)
+   und [`archive-stub-report.template.md`](../templates/docs/reviews/archive-stub-report.template.md).
 
    **Eingesammelt wird nach der Welle, nicht nach dem Verzeichnis:** die
    Slices, deren `Welle:` diese Welle nennt, **und** die wellenlosen, die seit

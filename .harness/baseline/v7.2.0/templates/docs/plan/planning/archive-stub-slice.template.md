@@ -36,7 +36,8 @@ Risiko-Ausgaenge, DoD-Tabelle und Abnahme gehen ins Archiv — sie stehen
 ohnehin dort, wo sie gelesen werden: im Beobachtungs-Register, als ADR, als
 Folge-Slice. Genau die nennt `Hervorgegangen:`.
 
-Review-Reports bekommen KEINEN Stub — sie liegen im Archiv unter ihrem Slice.
+Review-Reports bekommen nur einen Stub, wenn ein Verweis auf ihre Datei bleibt
+— dafuer gilt `archive-stub-report.template.md`.
 -->
 
 > **ARCHIVIERT** — Volltext:

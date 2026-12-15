@@ -1,6 +1,6 @@
 ## Modul 10 — Review Harness
 
-<!-- Quelle: [04-qualitaet/modul-10-review-harness.md](https://github.com/pt9912/ai-harness-course/blob/v7.1.0/kurs/de/04-qualitaet/modul-10-review-harness.md) -->
+<!-- Quelle: [04-qualitaet/modul-10-review-harness.md](https://github.com/pt9912/ai-harness-course/blob/v7.2.0/kurs/de/04-qualitaet/modul-10-review-harness.md) -->
 
 ### Drei Review-Arten — wogegen wird geprüft
 
@@ -147,16 +147,18 @@ Findings nach Output-Schema, Negativbefunde, Kategorie-Summary,
 Verdikt — liefert
 [`review-report.template.md`](../templates/docs/reviews/review-report.template.md);
 **Mit der Closure der Welle, die seinen Slice einsammelt, wandert der Report
-vollständig ins Archiv — ohne Stub** ([Modul 6](modul-06-roadmap.md), Schritt
-4). Er hat keine Identität jenseits seines Slice; wer ihn sucht, sucht ihn
-unter dem Slice, den er geprüft hat. **In einem Repo ohne Wellen archiviert ihn
-die Slice-Closure selbst** — dieselbe, die seinen Slice schließt, nach den
+vollständig ins Archiv** ([Modul 6](modul-06-roadmap.md), Schritt 4). Einen
+**Stub** am bisherigen Pfad bekommt er nur, wenn danach noch ein Verweis auf
+seine Datei bleibt; sonst genügt das Archiv. Er hat keine Identität jenseits
+seines Slice; wer ihn sucht, sucht ihn unter dem Slice, den er geprüft hat.
+**In einem Repo ohne Wellen archiviert ihn die Slice-Closure selbst** — dieselbe, die seinen Slice schließt, nach den
 Paarungen, nach `done/slice-<Kennung>-archive.zip` ([Modul 6](modul-06-roadmap.md),
 *Wann Arbeit eine Welle braucht*). Er wartet nicht auf ein Ereignis, das es
 dort nie gibt. **Ein Rang-Dokument, das einen einzelnen
 Report als Beleg verlinkt, hat damit ein Problem, das älter ist als das
 Archiv** — es macht ein Zeitdokument zur Quelle. Die Aussage gehört an den
-zitierenden Ort, die Report-Kennung bleibt im Text.
+zitierenden Ort, die Report-Kennung bleibt im Text. Der Stub ist der Rest für
+Verweise, die der Archivierung vorausgingen, kein Freibrief, neue zu setzen.
 
 **Der Report ist ein Lauf-Beleg, kein Wissensspeicher**: Konsument ist der
 Implementer im selben Zyklus, danach der Audit. Über Läufe hinweg wird er

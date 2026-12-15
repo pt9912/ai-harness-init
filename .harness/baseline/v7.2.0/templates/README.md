@@ -5,13 +5,13 @@ unabhängig davon, ob dein Repo Go, Python, Kotlin, Java oder C# nutzt.
 
 ## Übersicht
 
-Diese Tabelle listet die **26 Dokument-Skelette** (Phase 0 → 1 beim
-Bootstrap — das Repo füllt sie). Das Verzeichnis trägt **30 Dateien in drei
-Klassen**, nicht 30 gleichartige Vorlagen:
+Diese Tabelle listet die **27 Dokument-Skelette** (Phase 0 → 1 beim
+Bootstrap — das Repo füllt sie). Das Verzeichnis trägt **31 Dateien in drei
+Klassen**, nicht 31 gleichartige Vorlagen:
 
 | Klasse | Anzahl | Wo |
 |---|---|---|
-| **Dokument-Skelette** — Artefakte, die das Repo kopiert und ausfüllt | 26 | Tabelle unten |
+| **Dokument-Skelette** — Artefakte, die das Repo kopiert und ausfüllt | 27 | Tabelle unten |
 | **Skill-Dateien** — Urteilsgrundlage eines Agenten, nicht Artefakt | 2 | [§Skill-Dateien](#skill-dateien) |
 | **Tooling-Dateien** (`Makefile`, `.d-check.yml`) | 2 | [§Gate-Baseline](#gate-baseline) |
 
@@ -29,6 +29,7 @@ Klassen**, nicht 30 gleichartige Vorlagen:
 | [`docs/plan/planning/observation.template.md`](docs/plan/planning/observation.template.md) | **Eine** Beobachtung des Registers — `observation.md` · `state.md` · `evidence/<vorgangs-id>.md`; der Zähler wird aus den Evidence-Dateien abgeleitet, nicht geführt | [Modul 6](../regelwerk/modul-06-roadmap.md#das-beobachtungs-register-modul-6) |
 | [`docs/plan/planning/archive-stub-slice.template.md`](docs/plan/planning/archive-stub-slice.template.md) | Gekürzter Stub an der Stelle eines archivierten Slice-Volltexts | [Modul 6](../regelwerk/modul-06-roadmap.md) |
 | [`docs/plan/planning/archive-stub-wave.template.md`](docs/plan/planning/archive-stub-wave.template.md) | Gekürzter Stub an der Stelle eines archivierten Welle-Plans | [Modul 6](../regelwerk/modul-06-roadmap.md) |
+| [`docs/reviews/archive-stub-report.template.md`](docs/reviews/archive-stub-report.template.md) | Gekürzter Stub an der Stelle eines archivierten Review-Reports — nur wenn nach dem Archivieren ein Verweis auf die Datei bleibt | [Modul 6](../regelwerk/modul-06-roadmap.md) |
 | [`docs/plan/planning/reconciliation.template.md`](docs/plan/planning/reconciliation.template.md) | Reconciliation-Register: die offenen Funde der Brownfield-Inventur; nur für Repos im BF-Bootstrap | [Modul 2](../regelwerk/modul-02-harness-bootstrap.md) |
 | [`docs/plan/planning/README.template.md`](docs/plan/planning/README.template.md) | Planning-Index: Slice-Lifecycle + Slice-vs-Welle-Konvention | [Modul 5](../regelwerk/modul-05-planning-harness.md) |
 | [`docs/plan/carveouts/carveout.template.md`](docs/plan/carveouts/carveout.template.md) | Dokumentierte Ausnahme mit Auflösungs-Trigger | [Modul 7](../regelwerk/modul-07-carveouts.md) |
@@ -90,7 +91,8 @@ Die Templates haben zwei Lebenszyklen:
 - **Wiederkehrend** — als `.template.md` **co-located** im Repo behalten;
   jede neue Instanz wird daneben kopiert: `adr/NNNN-title`, `slice`,
   `wave`, `carveout`, `review-report`, `archive-stub-slice`,
-  `archive-stub-wave` (die beiden entstehen bei jeder Wellen-Closure neu).
+  `archive-stub-wave`, `archive-stub-report` (die ersten beiden entstehen bei
+  jeder Wellen-Closure neu, der Report-Stub nur bei bleibendem Verweis).
 
 Wiederkehrende Templates bleiben also dauerhaft im Repo (z. B.
 `docs/plan/adr/NNNN-title.template.md` neben den echten ADRs). Damit ihre
