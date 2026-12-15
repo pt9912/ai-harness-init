@@ -1,6 +1,6 @@
 # ADR-0126: Report-Stubs folgen der Kursregel für bleibende Verweise
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-15
 
@@ -14,14 +14,14 @@
 
 ## Kontext
 
-Seit Kurs v7.2.0 schreibt die Kursregel einen Report-Stub bei einem nach der Archivierung verbleibenden Dateiverweis vor. Die Kursvorlage steht im Baseline-Bundle unter `templates/docs/reviews/archive-stub-report.template.md`. Die bisherige Lieferung erzeugt Stubs für sämtliche archivierten Reports und legt im Ziel die eigene Vorlage und MR-072 ab.
+Seit Kurs v7.2.0 schreibt die Kursregel einen Report-Stub bei einem nach der Archivierung verbleibenden Dateiverweis vor. Die Kursvorlage steht im Baseline-Bundle unter `templates/docs/reviews/archive-stub-report.template.md`. Die bisherige Lieferung erzeugt Stubs für sämtliche archivierten Reports und legt im Ziel die eigene Vorlage und [MR-072](../../../harness/conventions.md#mr-072) ab.
 
 ## Entscheidung
 
 1. Bei Baselines ab v7.2.0 entscheidet ein Markdown-Link aus einer verbleibenden, versionierten Datei über den Stub. Die Archivmenge der Welle ist als Verweisquelle ausgeschlossen. Links müssen auf den Report-Pfad im selben Repository auflösen. Die Auswahl schützt den Dateipfad. Die Vorlage trägt keine Abschnittsüberschriften.
-2. Jeder Report liegt mit seinem Volltext im ZIP. Der Lauf prüft das ZIP vor der Kürzung oder Löschung. Ein Report mit verbleibendem Link bekommt den Stub am bisherigen Pfad. Die übrigen Reports werden aus dem Arbeitsbaum entfernt. Die Inhaltsänderungen landen gemeinsam im zweiten Commit.
+2. Jeder Report liegt mit seinem Volltext im ZIP. Der Lauf prüft das ZIP vor der Kürzung oder Löschung. Ein Report mit verbleibendem Link bekommt den Stub am bisherigen Pfad. Die übrigen Reports werden aus dem Arbeitsbaum entfernt. Die Inhaltsänderungen landen gemeinsam im zweiten Commit. Ein Report außerhalb des Git-Index sperrt vor dem ersten Move.
 3. Vorschau und Schreibpfad verwenden dieselbe Auswahl und die Report-Stub-Vorlage aus der adoptierten Baseline. Die Vorlage ist bei einem ausgewählten Stub Voraussetzung vor dem Schreibzugriff. Repositories mit Baselines vor v7.2.0 behalten ihre bestehende Adopter-Vorlage und Stub-Auswahl.
-4. Ein frischer Bootstrap ab v7.2.0 bezieht die Report-Stub-Vorlage aus dem Baseline-Bundle. Die eigene Vorlage und MR-072 entfallen aus der Standardemission.
+4. Ein frischer Bootstrap ab v7.2.0 bezieht die Report-Stub-Vorlage aus dem Baseline-Bundle. Die eigene Vorlage und [MR-072](../../../harness/conventions.md#mr-072) entfallen aus der Standardemission.
 
 ## Verglichene Alternativen
 
@@ -46,3 +46,4 @@ Ein unabhängiger Reviewer bestätigt die Übereinstimmung von Kursregel, Auswah
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-15 | Proposed | Kurs-Release v7.2.0 |
+| 2026-12-15 | Accepted | [Review-Bericht](../../reviews/2026-12-15-report-stubs-adr-0126-review.md) |

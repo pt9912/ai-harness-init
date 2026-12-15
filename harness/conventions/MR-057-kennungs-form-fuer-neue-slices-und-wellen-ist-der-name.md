@@ -19,7 +19,7 @@
   Fork**, aus demselben Grund wie bei [`MR-000`](../conventions.md#mr-000--baseline-aussage):
   Dieser Eintrag ist die **Deklaration, die die Baseline selbst verlangt**, nicht eine Adaption
   neben anderen.
-  [`grundlagen-source-precedence.md`](../../.harness/baseline/v7.1.0/regelwerk/grundlagen-source-precedence.md#vergabe-woher-die-nächste-kennung-kommt)
+  [`grundlagen-source-precedence.md`](../../.harness/baseline/v7.2.0/regelwerk/grundlagen-source-precedence.md#vergabe-woher-die-nächste-kennung-kommt)
   §Vergabe setzt *„Welle- und Slice-Kennungen sind Namen, nicht Nummern — unabhängig von der
   Schreiberzahl"* und verlangt daneben ausdrücklich *„Welche Form gilt, deklariert das Repo — in
   `harness/conventions.md`"*. Gemessen am adoptierten Stand `v6.9.0`, weil
