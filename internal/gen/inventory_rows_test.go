@@ -161,9 +161,8 @@ func TestInventoryRows_SollTragtDieDogfoodForm(t *testing.T) {
 	// Makefile); ihre Form liest der Pinsync, nicht dieser Waechter. Die Zeilen der
 	// Emission werden fuer DIESE Version gebaut — ihre Soll-Form muss der Lab-Form
 	// byte-genau folgen, sonst faerbt der Abgleich (go-Soll unter dem eigenen Pin).
-	const version = "1.27.4"
 	emitZeilen := map[string]string{}
-	for _, z := range gen.InventoryRows("go", version) {
+	for _, z := range gen.InventoryRows("go", gen.DefaultGoVersion) {
 		emitZeilen[zeilenWerkzeug(z)] = z
 	}
 	for _, name := range []string{"go", "golangci-lint"} {

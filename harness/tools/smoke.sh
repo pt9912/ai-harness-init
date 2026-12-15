@@ -26,7 +26,7 @@
 # Go-Gates in EINEM Lauf) — das ist slice-024 (LH-FA-01 Happy-Path).
 set -euo pipefail
 
-GO_VERSION="${GO_VERSION:-1.27.4}"
+GO_VERSION="${GO_VERSION:-1.27.5}"
 # ARTIFACT_TARGET waehlt, WIE das Binary auf den Host kommt: `host-bin` (Default,
 # go am Host, je Lauf frisch — ADR-0109) oder die Docker-Formen `artifact`/
 # `artifact-host` (opt-in Weg, byte-identisch, slice-048/LH-QA-04; s. Makefile).

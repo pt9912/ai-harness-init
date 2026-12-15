@@ -19,7 +19,7 @@ ACTIONLINT_IMAGE ?= rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520
 # abgeleitet) hält den Wert gegen diese Stelle und belegt am Host, dass
 # `go` exakt diese Fassung trägt. Die Dockerfile-Stages (opt-in) lesen ihn als
 # --build-arg; die Go-Gates leben im Makefile (NICHT d-check.mk).
-GO_VERSION ?= 1.27.4
+GO_VERSION ?= 1.27.5
 GOLANGCI_LINT_VERSION ?= v2.15.0
 
 # Vendored Baseline (MR-007): Regelwerk UND Templates liegen committet unter
