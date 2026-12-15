@@ -1,10 +1,8 @@
 package archive
 
 import (
-	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"path"
 	"path/filepath"
 	"slices"
@@ -38,40 +36,15 @@ func planeReportStubs(root, vorlagen string, b Bestand, dateien []string) (repor
 			return plan, fmt.Errorf("%s fehlt im Git-Index. Vor der Archivierung versionieren", report)
 		}
 	}
-	var err error
-	plan.vorlage, plan.alt, err = reportVorlage(root, vorlagen, plan.vorlage)
-	if err != nil {
-		return plan, err
-	}
-	if plan.alt {
+	if alteReportBaseline(vorlagen) {
+		plan.vorlage = planningVorlagePfad(root, stubVorlageReport)
+		plan.alt = true
 		for _, report := range b.Reviews {
 			plan.behalten[report] = true
 		}
 		return plan, nil
 	}
 	return plan, sammleBleibendeReportLinks(root, b, suchraum, plan.behalten)
-}
-
-func reportVorlage(root, vorlagen, kursVorlage string) (string, bool, error) {
-	_, err := os.Stat(kursVorlage)
-	if err == nil {
-		return kursVorlage, false, nil
-	}
-	if !errors.Is(err, os.ErrNotExist) {
-		return kursVorlage, false, fmt.Errorf("%s prüfen: %w", kursVorlage, err)
-	}
-	if !alteReportBaseline(vorlagen) {
-		return kursVorlage, false, nil
-	}
-	alt := planningVorlagePfad(root, stubVorlageReport)
-	_, err = os.Stat(alt)
-	if errors.Is(err, os.ErrNotExist) {
-		return alt, false, nil
-	}
-	if err != nil {
-		return alt, false, fmt.Errorf("%s prüfen: %w", alt, err)
-	}
-	return alt, true, nil
 }
 
 func sammleBleibendeReportLinks(root string, b Bestand, suchraum []string, behalten map[string]bool) error {

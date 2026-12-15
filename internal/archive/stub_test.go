@@ -655,7 +655,6 @@ func TestVorschauSperrtOhneFehlendeStubVorlageNamentlich(t *testing.T) {
 	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
 		t.Fatal(err)
 	}
-	schreibe(t, filepath.Join(root, "README.md"), "[Review](docs/reviews/slice-100-a-eine-runde.md)\n")
 	b := vorschauVon(t, root, "wave-10", "")
 	var s *archive.Sperre
 	for i := range b.Sperren {

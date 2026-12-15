@@ -68,7 +68,18 @@ func gitLauf(t *testing.T, root string, args ...string) string {
 // selbst, und ein Container ohne globale git-Konfiguration haette sonst keine.
 func echtesRepo(t *testing.T, zusatz map[string]string) string {
 	t.Helper()
+	return echtesRepoMitBaseline(t, "v7.1.0", zusatz)
+}
+
+func echtesRepoMitBaseline(t *testing.T, tag string, zusatz map[string]string) string {
+	t.Helper()
 	root := sperrenfreierBaum(t)
+	if tag != "v7.1.0" {
+		basis := filepath.Join(root, ".harness", "baseline")
+		if err := os.Rename(filepath.Join(basis, "v7.1.0"), filepath.Join(basis, tag)); err != nil {
+			t.Fatal(err)
+		}
+	}
 	schreibeDatei(t, root, echterReport, "# Review slice-100 — Runde 1\n")
 	for rel, inhalt := range zusatz {
 		schreibeDatei(t, root, rel, inhalt)
@@ -207,12 +218,12 @@ func TestArchiveWelleEchtArchiviertMitReportVerweisAusFremdemRang(t *testing.T) 
 func TestArchiveWelleEchtBehaeltNurReportsMitBleibendemLink(t *testing.T) {
 	const ohneLink = "docs/reviews/2026-01-02-slice-100-review.md"
 	const nurArchivLink = "docs/reviews/2026-01-03-slice-100-review.md"
-	root := echtesRepo(t, map[string]string{
+	root := echtesRepoMitBaseline(t, "v7.2.0", map[string]string{
 		"docs/reviews/2026-01-04-slice-200-review.md": "# Bleibender Report\n\n[Erste Runde][runde]\n\n[runde]: " + filepath.Base(echterReport) + "\n",
 		"docs/notizen.md": "Nur Dateiname: " + ohneLink + "\n\n`[Beispiel](../" + ohneLink + ")`\n",
 		ohneLink:          "# Zweite Runde\n\n[Untereinander](" + filepath.Base(nurArchivLink) + ")\n",
 		nurArchivLink:     "# Dritte Runde\n",
-		".harness/baseline/v7.1.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n\n> **ARCHIVIERT** — Volltext:\n> `unzip -p done/<wave-id>/archive.zip docs/reviews/<datei>.md`\n\n**Slice:** <slice-Kennung>\n**Archiviert mit:** <wave-id> · **Geschlossen:** <JJJJ-MM-TT>\n",
+		".harness/baseline/v7.2.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n\n> **ARCHIVIERT** — Volltext:\n> `unzip -p done/<wave-id>/archive.zip docs/reviews/<datei>.md`\n\n**Slice:** <slice-Kennung>\n**Archiviert mit:** <wave-id> · **Geschlossen:** <JJJJ-MM-TT>\n",
 	})
 	aus, fehler, code := traegerLauf(t, root, "archive-welle", "wave-10")
 	if code != 0 {
@@ -247,9 +258,9 @@ func TestArchiveWelleEchtBehaeltNurReportsMitBleibendemLink(t *testing.T) {
 }
 
 func TestArchiveWelleEchtSchuetztIgnoriertenReportVorDemMove(t *testing.T) {
-	root := echtesRepo(t, map[string]string{
+	root := echtesRepoMitBaseline(t, "v7.2.0", map[string]string{
 		".gitignore": "/" + echterReport + "\n",
-		".harness/baseline/v7.1.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n",
+		".harness/baseline/v7.2.0/templates/docs/reviews/archive-stub-report.template.md": "# <Überschrift des Reports, unverändert>\n",
 	})
 	vorher := commitZahl(t, root)
 	aus, fehler, code := traegerLauf(t, root, "archive-welle", "wave-10")

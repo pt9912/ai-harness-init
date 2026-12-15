@@ -100,7 +100,7 @@ func vorlagenSperren(root, vorlagen string, b Bestand, reports reportStubPlan, u
 	}
 	var fehlt []string
 	for _, p := range kandidaten {
-		if _, err := os.Stat(p); err != nil && errors.Is(err, os.ErrNotExist) {
+		if info, err := os.Stat(p); err != nil || !info.Mode().IsRegular() {
 			fehlt = append(fehlt, pfadRelativZu(root, p))
 		}
 	}
@@ -109,7 +109,7 @@ func vorlagenSperren(root, vorlagen string, b Bestand, reports reportStubPlan, u
 	}
 	return []Sperre{{
 		Kennung: "vorlage",
-		Grund: fmt.Sprintf("%d Stub-Vorlage(n) fehlen — der schreibende Lauf schriebe die Stubs erst nach Commit 1 und braeche am \"Vorlage fehlt\"-Ausgang",
+		Grund: fmt.Sprintf("%d Stub-Vorlage(n) fehlen oder sind keine regulären Dateien",
 			len(fehlt)),
 		Zeilen: fehlt,
 	}}

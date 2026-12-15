@@ -134,7 +134,6 @@ func TestArchiveWelleSperrtAmFehlendenReportStubVorlagePfad(t *testing.T) {
 	if err := os.Remove(filepath.Join(root, "docs", "plan", "planning", "archive-stub-report.template.md")); err != nil {
 		t.Fatal(err)
 	}
-	schreibeDatei(t, root, "README.md", "[Review](docs/reviews/slice-100-a-eine-runde.md)\n")
 	g := &gitStumm{}
 	var out, errb bytes.Buffer
 	code := archiveWelleLauf(root, einCommit(t, root), "wave-10", "", false, "", indexAttrappe(t, root), g, &out, &errb)
